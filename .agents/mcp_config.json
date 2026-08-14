@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "git-inspector": {
+      "command": "uvx",
+      "args": ["mcp-server-git"]
+    },
+    "project-sqlite": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-sqlite",
+        "--db-path",
+        "c:/Users/FUJITSU/Downloads/ai-riser/dataset/project_cache.db"
+      ]
+    }
+  }
+}
