@@ -1,91 +1,162 @@
-# Báo cáo Trừu tượng hóa Ý tưởng & Định hướng Phát triển Sản phẩm
+# Sơ Đồ Mối Tương Quan Thực Thể (Entity Relationship Diagram - ERD)
 
-## Dự án: AI Debt Evader Tracking & Risk Scoring System
+## Bộ Dữ Liệu Tín Dụng & Giao Dịch Ngân Hàng (Banking & Finance Dataset)
 
-## 1. Bối cảnh & Tầm nhìn Sản phẩm (Executive Summary)
-
-Trong lĩnh vực Tài chính cá nhân và Tín dụng (Fintech/Banking), **nợ xấu (Bad Debt)** và đặc biệt là **hành vi cố ý trốn nợ (Credit Evading Behavior)** gây ra thiệt hại tài chính nghiêm trọng cho các tổ chức cho vay.
-
-Sản phẩm được định vị là **Hệ thống AI Phân tích Rủi ro & Theo dõi Dấu hiệu Trốn nợ Tín dụng**, giải quyết bài toán cốt lõi:
-
-> *Làm thế nào để chuyển đổi dữ liệu giao dịch lịch sử và chuỗi thời gian thanh toán thành điểm số rủi ro trốn nợ thực thời (Real-time Evader Risk Score) và tự động xuất hồ sơ giải thích rủi ro bằng trí tuệ nhân tạo (GenAI Natural Language Profiling)?*
-
-Sản phẩm được thiết kế tham gia cuộc thi **AI Riser Vietnam 2026: Vibe Coding Day** (Do **GDG Cloud HCMC** và **Google for Developers** bảo trợ), tuân thủ định hướng `#BuildwithGoogleAI`.
+Tài liệu này mô tả chi tiết sơ đồ thực thể mối quan hệ (ERD), từ điển dữ liệu và kiến trúc liên kết giữa các bảng dữ liệu trong thư mục `dataset/Bài 7_ Banking & Finance`.
 
 ---
 
-## 2. Kiến trúc Giải pháp & Trừu tượng hóa Công nghệ
-
-Sản phẩm bao gồm 3 tầng kiến trúc độc lập và tương hỗ:
+## 1. Sơ Đồ ERD (Mermaid Diagram)
 
 ```mermaid
-graph TD
-    subgraph Tầng Dữ liệu & Đặc trưng
-        A1["UCI Credit Card (30k rows - 24 features)"]
-        A2["Home Credit Spec Matrix (885 features)"]
-    end
+erDiagram
+    users_data ||--o{ cards_data : "so huu"
+    users_data ||--o{ transactions_data : "thuc hien"
+    cards_data ||--o{ transactions_data : "phat sinh"
+    mcc_codes ||--o{ transactions_data : "phan loai nganh hang"
 
-    subgraph Tầng Core ML Engine
-        B1["Pipeline Tiền xử lý & Outlier Handling"]
-        B2["LightGBM / XGBoost Predictor"]
-        B3["Phân tầng Rủi ro: Low / Medium / High / Critical"]
-    end
+    users_data {
+        int id PK "Client ID"
+        int current_age "Tuoi hien tai"
+        int retirement_age "Tuoi nghi huu"
+        int birth_year "Nam sinh"
+        int birth_month "Thang sinh"
+        string gender "Gioi tinh"
+        string address "Dia chi nha"
+        string latitude "Vi do"
+        float longitude "Kinh do"
+        string per_capita_income "Thu nhap binh quan dau nguoi USD"
+        string yearly_income "Thu nhap hang nam USD"
+        string total_debt "Tong du no USD"
+        int credit_score "Diem tin dung FICO"
+        int num_credit_cards "So luong the tin dung"
+    }
 
-    subgraph Tầng Google GenAI & Deployment
-        C1["Google Gemini API / AI Studio"]
-        C2["Natural Language Risk Report Generator"]
-        C3["FastAPI / Cloud Run Serverless Service"]
-    end
+    cards_data {
+        int id PK "Card ID"
+        int client_id FK "users_data.id"
+        string card_brand "Thuong hieu the"
+        string card_type "Loai the"
+        int card_number "So the"
+        string expires "Ngay het han"
+        int cvv "Ma CVV"
+        string has_chip "Trang thai Chip"
+        int num_cards_issued "So the da phat hanh"
+        string credit_limit "Han muc tin dung USD"
+        string acct_open_date "Ngay mo tai khoan"
+        int year_pin_last_changed "Nam doi PIN gan nhat"
+    }
 
-    A1 --> B1
-    A2 --> B1
-    B1 --> B2
-    B2 --> B3
-    B3 --> C1
-    C1 --> C2
-    C2 --> C3
+    mcc_codes {
+        int mcc_id PK "MCC ID"
+        string Description "Mo ta nganh hang"
+    }
+
+    transactions_data {
+        int id PK "Transaction ID"
+        string date "Thoi gian giao dich"
+        int client_id FK "users_data.id"
+        int card_id FK "cards_data.id"
+        float amount "So tien giao dich USD"
+        string use_chip "Hinh thuc quet the"
+        int merchant_id "Merchant ID"
+        string merchant_city "Thanh pho merchant"
+        string merchant_state "Bang merchant"
+        float zip "Ma buu chinh zip"
+        int mcc FK "mcc_codes.mcc_id"
+        string errors "Loi giao dich phat sinh"
+    }
 ```
 
-### 2.1. Tầng Core ML Predictor (Engine Dự báo & Phân loại)
+---
 
-* **Bài toán**: Phân loại nhị phân trên dữ liệu mất cân bằng nghiêm trọng (Imbalanced Data).
-* **Thuật toán**: Ensemble Gradient Boosting (LightGBM & XGBoost).
-* **Tiêu chí Đánh giá**: Tối ưu chỉ số **PR-AUC** (Precision-Recall Area Under Curve) và $F_\beta$ score với $\beta = 2$:
+## 2. Chi Tiết Mối Quan Hệ Giữa Các Bảng (Relationships & Foreign Keys)
 
-  $$
-  F_2 = 5 \cdot \frac{\text{Precision} \cdot \text{Recall}}{(4 \cdot \text{Precision}) + \text{Recall}}
-  $$
-
-  *(Ý nghĩa toán học: Đặt trọng số cao gấp 2 lần cho Recall nhằm hạn chế tối đa việc bỏ sót ca trốn nợ - False Negative).*
-
-### 2.2. Tầng GenAI & Explainable AI (#BuildwithGoogleAI)
-
-* **Vấn đề**: Các mô hình Machine Learning truyền thống là "Hộp đen" (Black-box), chuyên viên thẩm định khó hiểu lý do vì sao một khách hàng bị gắn cờ trốn nợ.
-* **Giải pháp GenAI**: Tích hợp **Google Gemini API** nhận đầu vào là điểm số rủi ro, SHAP values và 885 đặc trưng hành vi để tự động tạo:
-  - **Hồ sơ Hành vi Rủi ro (Risk Profile Summary)** bằng tiếng Việt tự nhiên.
-  - **Khuyến nghị Hành động (Actionable Recommendations)** cho bộ phận thu hồi nợ/thẩm định.
+| Bảng Gốc (Parent Entity) | Khóa Chính (PK) | Bảng Phụ (Child Entity) | Khóa Ngoại (FK) | Loại Quan Hệ | Ý Nghĩa Nghiệp Vụ |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`users_data`** | `id` | **`cards_data`** | `client_id` | **1 : N** (Một - Nhiều) | Một khách hàng có thể sở hữu một hoặc nhiều thẻ thanh toán (Credit, Debit, Prepaid). Khi một khách hàng bị xóa hoặc cập nhật thông tin định danh, các liên kết thẻ được duy trì đồng bộ. |
+| **`users_data`** | `id` | **`transactions_data`** | `client_id` | **1 : N** (Một - Nhiều) | Một khách hàng thực hiện nhiều giao dịch thanh toán hoặc rút tiền theo chuỗi thời gian (Time-series). |
+| **`cards_data`** | `id` | **`transactions_data`** | `card_id` | **1 : N** (Một - Nhiều) | Một thẻ thanh toán cụ thể phát sinh nhiều bản ghi giao dịch qua máy POS, ATM hoặc cổng trực tuyến E-commerce. |
+| **`mcc_codes`** | `mcc_id` | **`transactions_data`** | `mcc` | **1 : N** (Một - Nhiều) | Một mã danh mục người bán (Merchant Category Code) phân loại lĩnh vực hoạt động cho nhiều giao dịch thanh toán khác nhau. |
 
 ---
 
-## 3. Lộ trình Phát triển 2 Giai đoạn (Product Roadmap)
+## 3. Tổng Quan Dữ Liệu & Từ Điển Dữ Liệu Chi Tiết (Data Dictionary)
 
-| Giai đoạn                                          | Mục tiêu Kỹ thuật                                                                                                                                                      | Sản phẩm Đầu ra (Deliverables)                                                                                           |
-| :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
-| **Giai đoạn 1** *(Baseline Engine)*        | Nạp & tiền xử lý tập dữ liệu**UCI Credit Card** (30,000 bản ghi). Trích xuất chuỗi đặc trưng trễ hạn 6 tháng (`PAY_0` $\rightarrow$ `PAY_6`). | - Pipeline nạp dữ liệu sạch.- Mô hình LightGBM Baseline.- Đánh giá ROC-AUC / PR-AUC chuẩn.                         |
-| **Giai đoạn 2** *(Advanced GenAI & Cloud)* | Khai thác ma trận**Home Credit Spec** (885 features). Tích hợp **Gemini API** xuất báo cáo ngôn ngữ tự nhiên.                                       | - Engine phân tích 885 đặc trưng.- Module tự động tạo báo cáo Gemini.- Sẵn sàng đóng gói Docker / Cloud Run. |
+### 3.1. Bảng `users_data` (Thông Tin Khách Hàng)
+
+* **Mô tả bảng (Table Description)**: Bảng lưu trữ hồ sơ định danh, nhân khẩu học, dữ liệu tài chính cá nhân và mức độ tín nhiệm (Creditworthiness) của khách hàng. Phục vụ việc phân khúc khách hàng (Customer Segmentation), đánh giá rủi ro tín dụng (Credit Risk Scoring) và xây dựng mô hình dự báo khả năng chi trả hoặc vỡ nợ.
+* **Số lượng bản ghi**: 2,000 dòng.
+
+| Tên Trường (Field Name) | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Ý Nghĩa Nghiệp Vụ (Field Description) |
+| :--- | :--- | :--- | :--- |
+| `id` | `int64` | **PK**, Not Null | Khóa chính, mã định danh duy nhất của từng khách hàng (Client ID). |
+| `current_age` | `int64` | Not Null | Độ tuổi hiện tại của khách hàng tại thời điểm ghi nhận dữ liệu. |
+| `retirement_age` | `int64` | Not Null | Độ tuổi dự kiến nghỉ hưu của khách hàng. |
+| `birth_year` | `int64` | Not Null | Năm sinh của khách hàng. |
+| `birth_month` | `int64` | Not Null | Tháng sinh của khách hàng (1 - 12). |
+| `gender` | `object` | Not Null | Giới tính của khách hàng (`Male` / `Female`). |
+| `address` | `object` | Not Null | Địa chỉ cư trú chi tiết của khách hàng (Tên đường, số nhà). |
+| `latitude` | `object` | Nullable | Tọa độ vĩ độ địa lý nơi cư trú của khách hàng (Dạng chuỗi, cần ép kiểu float khi xử lý phân tích không gian Geospatial). |
+| `longitude` | `float64` | Nullable | Tọa độ kinh độ địa lý nơi cư trú của khách hàng. |
+| `per_capita_income` | `object` | Not Null | Thu nhập bình quân đầu người tại khu vực hoặc hộ gia đình của khách hàng (Kèm ký tự tiền tệ `$`). |
+| `yearly_income` | `object` | Not Null | Tổng thu nhập hàng năm của cá nhân khách hàng (Kèm ký tự tiền tệ `$`). |
+| `total_debt` | `object` | Not Null | Tổng dư nợ hiện tại của khách hàng trên toàn hệ thống tín dụng (Kèm ký tự tiền tệ `$`). |
+| `credit_score` | `int64` | Not Null | Điểm tín dụng cá nhân theo thang đo chuẩn FICO (300 - 850), phản ánh mức độ rủi ro tín dụng. |
+| `num_credit_cards` | `int64` | Not Null | Tổng số lượng thẻ tín dụng mà khách hàng đang sở hữu. |
 
 ---
 
-## 4. Điểm Cần Góp ý & Định hướng Lại (Key Feedback Request Points)
+### 3.2. Bảng `cards_data` (Thông Tin Thẻ Thanh Toán)
 
-Nhờ Anh tham khảo và cho ý kiến định hướng ở 3 góc nhìn sau:
+* **Mô tả bảng (Table Description)**: Bảng quản lý chi tiết danh mục các thẻ thanh toán do ngân hàng hoặc tổ chức tài chính phát hành cho khách hàng, bao gồm các thuộc tính kỹ thuật thẻ, hạn mức tín dụng và trạng thái bảo mật vận hành.
+* **Số lượng bản ghi**: 6,146 dòng.
 
-1. **Góc nhìn Bài toán Kinh doanh (Business Value Fit)**:
+| Tên Trường (Field Name) | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Ý Nghĩa Nghiệp Vụ (Field Description) |
+| :--- | :--- | :--- | :--- |
+| `id` | `int64` | **PK**, Not Null | Khóa chính, mã định danh duy nhất của thẻ phát hành (Card ID). |
+| `client_id` | `int64` | **FK**, Not Null | Khóa ngoại tham chiếu đến `users_data.id`, xác định chủ sở hữu hợp pháp của thẻ. |
+| `card_brand` | `object` | Not Null | Thương hiệu hoặc tổ chức phát hành thẻ quốc tế (`Visa`, `Mastercard`, `Amex`, `Discover`). |
+| `card_type` | `object` | Not Null | Loại hình nghiệp vụ của thẻ (`Debit`, `Credit`, `Prepaid`). |
+| `card_number` | `int64` | Not Null | Dãy số thẻ (Đã qua xử lý mã hóa bảo mật, băm hoặc làm mờ PAN). |
+| `expires` | `object` | Not Null | Ngày hoặc tháng thẻ hết hạn hiệu lực (Định dạng `YYYY-MM-DD` hoặc `MM/YYYY`). |
+| `cvv` | `int64` | Not Null | Mã xác thực bảo mật gồm 3 hoặc 4 chữ số (Card Verification Value). |
+| `has_chip` | `object` | Not Null | Trạng thái tích hợp chip bảo mật vi mạch EMV trên thẻ vật lý (`YES` / `NO`). |
+| `num_cards_issued` | `int64` | Not Null | Số lượng thẻ phôi hoặc thẻ phụ đã từng được phát hành liên kết với tài khoản thẻ này. |
+| `credit_limit` | `object` | Nullable | Hạn mức tín dụng tối đa được cấp cho thẻ (Áp dụng đối với Credit Card, kèm ký tự tiền tệ `$`). |
+| `acct_open_date` | `object` | Not Null | Ngày mở hoặc kích hoạt tài khoản thẻ (Định dạng `YYYY-MM-DD`). |
+| `year_pin_last_changed` | `int64` | Not Null | Năm gần nhất khách hàng thực hiện cập nhật hoặc đổi mã PIN thẻ. |
 
-   - Hướng đi tập trung vào **phát hiện & theo dõi dấu hiệu trốn nợ (Evader Tracking)** có đủ khác biệt và ấn tượng so với các bài toán chấm điểm tín dụng (Credit Scoring) thông thường trên thị trường hiện nay không?
-2. **Góc nhìn Công nghệ Google (#BuildwithGoogleAI)**:
+---
 
-   - Việc kết hợp **ML Engine (LightGBM)** với **GenAI (Google Gemini API)** để làm phần Explainable AI & Natural Language Reporting đã đủ bật lên yếu tố "Build with Google AI" cho bài thi chưa, hay nên bổ sung thêm thành phần GenAI/Agentic AI khác?
-3. **Tối ưu hóa Tài nguyên & Phạm vi Demo tại Vibe Coding Day**:
+### 3.3. Bảng `mcc_codes` (Danh Mục Ngành Hàng Merchant)
 
-   - Để demo trực quan và thuyết phục nhất trong thời gian ngắn tại sự kiện, nên ưu tiên tập trung hoàn thiện sâu phần **GenAI Risk Report** hay phần **Web Dashboard giao diện trực quan**?
+* **Mô tả bảng (Table Description)**: Bảng tra cứu (Lookup Table) danh mục mã phân loại người bán (Merchant Category Code - MCC) theo tiêu chuẩn quốc tế ISO 18245, dùng để định danh nhóm ngành nghề kinh doanh, sản phẩm dịch vụ và mục đích chi tiêu của merchant.
+* **Số lượng bản ghi**: 109 dòng.
+
+| Tên Trường (Field Name) | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Ý Nghĩa Nghiệp Vụ (Field Description) |
+| :--- | :--- | :--- | :--- |
+| `mcc_id` | `int64` | **PK**, Not Null | Khóa chính, mã định danh ngành hàng gồm 4 chữ số tiêu chuẩn (MCC ID). |
+| `Description` | `object` | Not Null | Tên chi tiết và mô tả ngành nghề kinh doanh của đơn vị chấp nhận thanh toán (Ví dụ: Siêu thị, Vé máy bay, Nhà hàng, Khách sạn, Dịch vụ tiện ích,...). |
+
+---
+
+### 3.4. Bảng `transactions_data` (Lịch Sử Giao Dịch)
+
+* **Mô tả bảng (Table Description)**: Bảng dữ liệu sự kiện giao dịch (Fact / Transaction Table) ghi nhận toàn bộ lịch sử chi tiêu, rút tiền, quẹt thẻ và thanh toán trực tuyến. Dữ liệu này là nền tảng phục vụ phát hiện gian lận (Fraud Detection), phân tích thói quen tiêu dùng khách hàng, tối ưu hóa hạn mức tín dụng và kiểm toán nghiệp vụ ngân hàng.
+* **Số lượng bản ghi**: 157,224 dòng.
+
+| Tên Trường (Field Name) | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Ý Nghĩa Nghiệp Vụ (Field Description) |
+| :--- | :--- | :--- | :--- |
+| `id` | `int64` | **PK**, Not Null | Khóa chính, mã định danh duy nhất của giao dịch thanh toán (Transaction ID). |
+| `date` | `object` | Not Null | Thời điểm phát sinh giao dịch (Định dạng chuẩn `YYYY-MM-DD HH:MM:SS`). |
+| `client_id` | `int64` | **FK**, Not Null | Khóa ngoại tham chiếu đến `users_data.id`, xác định khách hàng thực hiện giao dịch. |
+| `card_id` | `int64` | **FK**, Not Null | Khóa ngoại tham chiếu đến `cards_data.id`, xác định thẻ vật lý hoặc phi vật lý được sử dụng. |
+| `amount` | `float64` | Not Null | Giá trị tiền tệ của giao dịch (Đơn vị: USD; giá trị dương đại diện cho giao dịch mua hàng/rút tiền, giá trị âm đại diện cho hoàn tiền/refund). |
+| `use_chip` | `object` | Not Null | Phương thức truyền tải thông tin thanh toán (`Chip Transaction`, `Swipe Transaction`, `Online Transaction`). |
+| `merchant_id` | `int64` | Not Null | Mã số định danh duy nhất của đơn vị chấp nhận thẻ (Merchant ID). |
+| `merchant_city` | `object` | Nullable | Tên thành phố nơi đặt trụ sở hoặc thiết bị POS của merchant (`ONLINE` nếu là giao dịch thương mại điện tử). |
+| `merchant_state` | `object` | Nullable | Tên bang nơi merchant đăng ký hoạt động. |
+| `zip` | `float64` | Nullable | Mã bưu chính (ZIP code) tại địa điểm vật lý diễn ra giao dịch. |
+| `mcc` | `int64` | **FK**, Not Null | Khóa ngoại tham chiếu đến `mcc_codes.mcc_id`, xác định phân loại ngành nghề chi tiêu của giao dịch. |
+| `errors` | `object` | Nullable | Ghi nhận lỗi kỹ thuật hoặc từ chối nghiệp vụ phát sinh trong quá trình xử lý giao dịch (Ví dụ: `Insufficient Balance`, `Bad PIN`, `Technical Error`, hoặc `NULL` nếu thành công). |
