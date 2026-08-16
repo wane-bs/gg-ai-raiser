@@ -1,162 +1,155 @@
-# Sơ Đồ Mối Tương Quan Thực Thể (Entity Relationship Diagram - ERD)
+# Executive Product Concept & Technical Architecture
+## AI Debt Evader Tracking & Risk Warning System
 
-## Bộ Dữ Liệu Tín Dụng & Giao Dịch Ngân Hàng (Banking & Finance Dataset)
-
-Tài liệu này mô tả chi tiết sơ đồ thực thể mối quan hệ (ERD), từ điển dữ liệu và kiến trúc liên kết giữa các bảng dữ liệu trong thư mục `dataset/Bài 7_ Banking & Finance`.
+> **Đơn vị dự thi**: GDG Cloud HCMC - AI Riser Vietnam 2026: Vibe Coding Day  
+> **Chủ đề**: `#BuildwithGoogleAI` | `#VibeCoding`  
+> **Tài liệu**: Bản đề xuất sản phẩm cấp quản lý & Kiến trúc sơ đồ dữ liệu thực thể (ERD)
 
 ---
 
-## 1. Sơ Đồ ERD (Mermaid Diagram)
+## 1. 🎯 Tổng Quan Sản Phẩm & Tầm Nhìn Chiến Lược
+
+Trong hệ thống ngân hàng và tín dụng cá nhân, hành vi cố ý trốn nợ và nợ xấu gây tổn thất tài chính nghiêm trọng. **AI Debt Evader Tracking & Risk Warning System** giải quyết triệt để vấn đề này thông qua mô hình lai (**Hybrid Architecture**):
+
+1. **Predictive Analytics Engine**: Tự động trích xuất các chỉ số rủi ro tài chính ($\text{DTI}$, $\text{Credit Utilization}$) và hành vi bất thường (Transaction Errors, High-risk MCCs) từ dữ liệu Banking & Finance.
+2. **Google GenAI Profiler Engine**: Tích hợp **Google Gemini API** để tự động chuyển đổi các chỉ số rủi ro phức tạp (SHAP feature importance) thành **Báo cáo Đánh giá Rủi ro bằng Tiếng Việt tự nhiên**, đồng thời tự động đề xuất phương án cơ cấu nợ hoặc thông báo can thiệp.
+
+---
+
+## 2. 🏗️ Sơ Đồ Mối Tương Quan Thực Thể (Entity Relationship Diagram - ERD)
+
+Bộ dữ liệu cốt lõi của hệ thống bao gồm 4 thực thể chính liên kết chặt chẽ theo mô hình quan hệ (Relational Model):
 
 ```mermaid
 erDiagram
-    users_data ||--o{ cards_data : "so huu"
-    users_data ||--o{ transactions_data : "thuc hien"
-    cards_data ||--o{ transactions_data : "phat sinh"
-    mcc_codes ||--o{ transactions_data : "phan loai nganh hang"
+    users_data ||--o{ cards_data : "sở hữu (1-N)"
+    users_data ||--o{ transactions_data : "thực hiện (1-N)"
+    cards_data ||--o{ transactions_data : "phát sinh (1-N)"
+    mcc_codes ||--o{ transactions_data : "phân loại (1-N)"
 
     users_data {
         int id PK "Client ID"
-        int current_age "Tuoi hien tai"
-        int retirement_age "Tuoi nghi huu"
-        int birth_year "Nam sinh"
-        int birth_month "Thang sinh"
-        string gender "Gioi tinh"
-        string address "Dia chi nha"
-        string latitude "Vi do"
-        float longitude "Kinh do"
-        string per_capita_income "Thu nhap binh quan dau nguoi USD"
-        string yearly_income "Thu nhap hang nam USD"
-        string total_debt "Tong du no USD"
-        int credit_score "Diem tin dung FICO"
-        int num_credit_cards "So luong the tin dung"
+        int current_age "Tuổi hiện tại"
+        int retirement_age "Tuổi nghỉ hưu"
+        int birth_year "Năm sinh"
+        int birth_month "Tháng sinh"
+        string gender "Giới tính"
+        string address "Địa chỉ nhà"
+        string latitude "Vĩ độ"
+        float longitude "Kinh độ"
+        string per_capita_income "Thu nhập bình quân đầu người USD"
+        string yearly_income "Thu nhập hàng năm USD"
+        string total_debt "Tổng dư nợ USD"
+        int credit_score "Điểm tín dụng FICO"
+        int num_credit_cards "Số lượng thẻ tín dụng"
     }
 
     cards_data {
         int id PK "Card ID"
         int client_id FK "users_data.id"
-        string card_brand "Thuong hieu the"
-        string card_type "Loai the"
-        int card_number "So the"
-        string expires "Ngay het han"
-        int cvv "Ma CVV"
-        string has_chip "Trang thai Chip"
-        int num_cards_issued "So the da phat hanh"
-        string credit_limit "Han muc tin dung USD"
-        string acct_open_date "Ngay mo tai khoan"
-        int year_pin_last_changed "Nam doi PIN gan nhat"
+        string card_brand "Thương hiệu thẻ"
+        string card_type "Loại thẻ"
+        int card_number "Số thẻ"
+        string expires "Ngày hết hạn"
+        int cvv "Mã CVV"
+        string has_chip "Trạng thái Chip"
+        int num_cards_issued "Số thẻ đã phát hành"
+        string credit_limit "Hạn mức tín dụng USD"
+        string acct_open_date "Ngày mở tài khoản"
+        int year_pin_last_changed "Năm đổi PIN gần nhất"
     }
 
     mcc_codes {
         int mcc_id PK "MCC ID"
-        string Description "Mo ta nganh hang"
+        string Description "Mô tả ngành hàng"
     }
 
     transactions_data {
         int id PK "Transaction ID"
-        string date "Thoi gian giao dich"
+        string date "Thời gian giao dịch"
         int client_id FK "users_data.id"
         int card_id FK "cards_data.id"
-        float amount "So tien giao dich USD"
-        string use_chip "Hinh thuc quet the"
+        float amount "Số tiền giao dịch USD"
+        string use_chip "Hình thức quẹt thẻ"
         int merchant_id "Merchant ID"
-        string merchant_city "Thanh pho merchant"
+        string merchant_city "Thành phố merchant"
         string merchant_state "Bang merchant"
-        float zip "Ma buu chinh zip"
+        float zip "Mã bưu chính zip"
         int mcc FK "mcc_codes.mcc_id"
-        string errors "Loi giao dich phat sinh"
+        string errors "Lỗi giao dịch phát sinh"
     }
 ```
 
 ---
 
-## 2. Chi Tiết Mối Quan Hệ Giữa Các Bảng (Relationships & Foreign Keys)
+## 3. 📑 Chi Tiết Từ Điển Dữ Liệu (Data Dictionary)
 
-| Bảng Gốc (Parent Entity) | Khóa Chính (PK) | Bảng Phụ (Child Entity) | Khóa Ngoại (FK) | Loại Quan Hệ | Ý Nghĩa Nghiệp Vụ |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`users_data`** | `id` | **`cards_data`** | `client_id` | **1 : N** (Một - Nhiều) | Một khách hàng có thể sở hữu một hoặc nhiều thẻ thanh toán (Credit, Debit, Prepaid). Khi một khách hàng bị xóa hoặc cập nhật thông tin định danh, các liên kết thẻ được duy trì đồng bộ. |
-| **`users_data`** | `id` | **`transactions_data`** | `client_id` | **1 : N** (Một - Nhiều) | Một khách hàng thực hiện nhiều giao dịch thanh toán hoặc rút tiền theo chuỗi thời gian (Time-series). |
-| **`cards_data`** | `id` | **`transactions_data`** | `card_id` | **1 : N** (Một - Nhiều) | Một thẻ thanh toán cụ thể phát sinh nhiều bản ghi giao dịch qua máy POS, ATM hoặc cổng trực tuyến E-commerce. |
-| **`mcc_codes`** | `mcc_id` | **`transactions_data`** | `mcc` | **1 : N** (Một - Nhiều) | Một mã danh mục người bán (Merchant Category Code) phân loại lĩnh vực hoạt động cho nhiều giao dịch thanh toán khác nhau. |
+### 3.1. Bảng `users_data` (Thông Tin Khách Hàng - 2,000 bản ghi)
+Lưu trữ hồ sơ định danh, nhân khẩu học, thu nhập và điểm tín dụng FICO.
+
+| Tên Trường | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Nghiệp Vụ |
+| :--- | :--- | :--- | :--- |
+| `id` | `int64` | **PK**, Not Null | Mã định danh duy nhất của khách hàng (Client ID). |
+| `current_age` | `int64` | Not Null | Độ tuổi hiện tại của khách hàng. |
+| `retirement_age` | `int64` | Not Null | Độ tuổi dự kiến nghỉ hưu. |
+| `birth_year` | `int64` | Not Null | Năm sinh. |
+| `birth_month` | `int64` | Not Null | Tháng sinh (1 - 12). |
+| `gender` | `object` | Not Null | Giới tính (`Male` / `Female`). |
+| `address` | `object` | Not Null | Địa chỉ cư trú. |
+| `latitude` | `object` | Nullable | Vĩ độ nơi cư trú. |
+| `longitude` | `float64` | Nullable | Kinh độ nơi cư trú. |
+| `per_capita_income` | `object` | Not Null | Thu nhập bình quân đầu người tại khu vực (USD). |
+| `yearly_income` | `object` | Not Null | Tổng thu nhập hàng năm (USD). |
+| `total_debt` | `object` | Not Null | Tổng dư nợ hiện tại (USD). |
+| `credit_score` | `int64` | Not Null | Điểm tín dụng cá nhân chuẩn FICO (300 - 850). |
+| `num_credit_cards` | `int64` | Not Null | Tổng số lượng thẻ tín dụng đang sở hữu. |
 
 ---
 
-## 3. Tổng Quan Dữ Liệu & Từ Điển Dữ Liệu Chi Tiết (Data Dictionary)
+### 3.2. Bảng `cards_data` (Thông Tin Thẻ - 6,146 bản ghi)
+Quản lý chi tiết danh mục thẻ phát hành, loại thẻ và hạn mức tín dụng.
 
-### 3.1. Bảng `users_data` (Thông Tin Khách Hàng)
-
-* **Mô tả bảng (Table Description)**: Bảng lưu trữ hồ sơ định danh, nhân khẩu học, dữ liệu tài chính cá nhân và mức độ tín nhiệm (Creditworthiness) của khách hàng. Phục vụ việc phân khúc khách hàng (Customer Segmentation), đánh giá rủi ro tín dụng (Credit Risk Scoring) và xây dựng mô hình dự báo khả năng chi trả hoặc vỡ nợ.
-* **Số lượng bản ghi**: 2,000 dòng.
-
-| Tên Trường (Field Name) | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Ý Nghĩa Nghiệp Vụ (Field Description) |
+| Tên Trường | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Nghiệp Vụ |
 | :--- | :--- | :--- | :--- |
-| `id` | `int64` | **PK**, Not Null | Khóa chính, mã định danh duy nhất của từng khách hàng (Client ID). |
-| `current_age` | `int64` | Not Null | Độ tuổi hiện tại của khách hàng tại thời điểm ghi nhận dữ liệu. |
-| `retirement_age` | `int64` | Not Null | Độ tuổi dự kiến nghỉ hưu của khách hàng. |
-| `birth_year` | `int64` | Not Null | Năm sinh của khách hàng. |
-| `birth_month` | `int64` | Not Null | Tháng sinh của khách hàng (1 - 12). |
-| `gender` | `object` | Not Null | Giới tính của khách hàng (`Male` / `Female`). |
-| `address` | `object` | Not Null | Địa chỉ cư trú chi tiết của khách hàng (Tên đường, số nhà). |
-| `latitude` | `object` | Nullable | Tọa độ vĩ độ địa lý nơi cư trú của khách hàng (Dạng chuỗi, cần ép kiểu float khi xử lý phân tích không gian Geospatial). |
-| `longitude` | `float64` | Nullable | Tọa độ kinh độ địa lý nơi cư trú của khách hàng. |
-| `per_capita_income` | `object` | Not Null | Thu nhập bình quân đầu người tại khu vực hoặc hộ gia đình của khách hàng (Kèm ký tự tiền tệ `$`). |
-| `yearly_income` | `object` | Not Null | Tổng thu nhập hàng năm của cá nhân khách hàng (Kèm ký tự tiền tệ `$`). |
-| `total_debt` | `object` | Not Null | Tổng dư nợ hiện tại của khách hàng trên toàn hệ thống tín dụng (Kèm ký tự tiền tệ `$`). |
-| `credit_score` | `int64` | Not Null | Điểm tín dụng cá nhân theo thang đo chuẩn FICO (300 - 850), phản ánh mức độ rủi ro tín dụng. |
-| `num_credit_cards` | `int64` | Not Null | Tổng số lượng thẻ tín dụng mà khách hàng đang sở hữu. |
+| `id` | `int64` | **PK**, Not Null | Mã định danh duy nhất của thẻ phát hành (Card ID). |
+| `client_id` | `int64` | **FK**, Not Null | Tham chiếu đến `users_data.id`. |
+| `card_brand` | `object` | Not Null | Thương hiệu phát hành (`Visa`, `Mastercard`, `Amex`, `Discover`). |
+| `card_type` | `object` | Not Null | Loại hình thẻ (`Debit`, `Credit`, `Prepaid`). |
+| `card_number` | `int64` | Not Null | Dãy số thẻ (Đã qua xử lý mã hóa). |
+| `expires` | `object` | Not Null | Ngày hết hạn thẻ. |
+| `cvv` | `int64` | Not Null | Mã CVV bảo mật. |
+| `has_chip` | `object` | Not Null | Trạng thái tích hợp chip EMV (`YES` / `NO`). |
+| `num_cards_issued` | `int64` | Not Null | Số lượng thẻ liên kết. |
+| `credit_limit` | `object` | Nullable | Hạn mức tín dụng tối đa (USD). |
+| `acct_open_date` | `object` | Not Null | Ngày mở tài khoản thẻ. |
+| `year_pin_last_changed` | `int64` | Not Null | Năm đổi PIN gần nhất. |
 
 ---
 
-### 3.2. Bảng `cards_data` (Thông Tin Thẻ Thanh Toán)
+### 3.3. Bảng `mcc_codes` (Danh Mục Ngành Hàng Merchant - 109 bản ghi)
+Tra cứu mã phân loại ngành hàng người bán theo tiêu chuẩn ISO 18245.
 
-* **Mô tả bảng (Table Description)**: Bảng quản lý chi tiết danh mục các thẻ thanh toán do ngân hàng hoặc tổ chức tài chính phát hành cho khách hàng, bao gồm các thuộc tính kỹ thuật thẻ, hạn mức tín dụng và trạng thái bảo mật vận hành.
-* **Số lượng bản ghi**: 6,146 dòng.
-
-| Tên Trường (Field Name) | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Ý Nghĩa Nghiệp Vụ (Field Description) |
+| Tên Trường | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Nghiệp Vụ |
 | :--- | :--- | :--- | :--- |
-| `id` | `int64` | **PK**, Not Null | Khóa chính, mã định danh duy nhất của thẻ phát hành (Card ID). |
-| `client_id` | `int64` | **FK**, Not Null | Khóa ngoại tham chiếu đến `users_data.id`, xác định chủ sở hữu hợp pháp của thẻ. |
-| `card_brand` | `object` | Not Null | Thương hiệu hoặc tổ chức phát hành thẻ quốc tế (`Visa`, `Mastercard`, `Amex`, `Discover`). |
-| `card_type` | `object` | Not Null | Loại hình nghiệp vụ của thẻ (`Debit`, `Credit`, `Prepaid`). |
-| `card_number` | `int64` | Not Null | Dãy số thẻ (Đã qua xử lý mã hóa bảo mật, băm hoặc làm mờ PAN). |
-| `expires` | `object` | Not Null | Ngày hoặc tháng thẻ hết hạn hiệu lực (Định dạng `YYYY-MM-DD` hoặc `MM/YYYY`). |
-| `cvv` | `int64` | Not Null | Mã xác thực bảo mật gồm 3 hoặc 4 chữ số (Card Verification Value). |
-| `has_chip` | `object` | Not Null | Trạng thái tích hợp chip bảo mật vi mạch EMV trên thẻ vật lý (`YES` / `NO`). |
-| `num_cards_issued` | `int64` | Not Null | Số lượng thẻ phôi hoặc thẻ phụ đã từng được phát hành liên kết với tài khoản thẻ này. |
-| `credit_limit` | `object` | Nullable | Hạn mức tín dụng tối đa được cấp cho thẻ (Áp dụng đối với Credit Card, kèm ký tự tiền tệ `$`). |
-| `acct_open_date` | `object` | Not Null | Ngày mở hoặc kích hoạt tài khoản thẻ (Định dạng `YYYY-MM-DD`). |
-| `year_pin_last_changed` | `int64` | Not Null | Năm gần nhất khách hàng thực hiện cập nhật hoặc đổi mã PIN thẻ. |
+| `mcc_id` | `int64` | **PK**, Not Null | Mã định danh ngành hàng 4 chữ số (MCC ID). |
+| `Description` | `object` | Not Null | Tên chi tiết và mô tả ngành nghề kinh doanh. |
 
 ---
 
-### 3.3. Bảng `mcc_codes` (Danh Mục Ngành Hàng Merchant)
+### 3.4. Bảng `transactions_data` (Lịch Sử Giao Dịch - 157,224 bản ghi)
+Ghi nhận toàn bộ lịch sử chi tiêu, phương thức quẹt thẻ và các lỗi giao dịch phát sinh (`errors`).
 
-* **Mô tả bảng (Table Description)**: Bảng tra cứu (Lookup Table) danh mục mã phân loại người bán (Merchant Category Code - MCC) theo tiêu chuẩn quốc tế ISO 18245, dùng để định danh nhóm ngành nghề kinh doanh, sản phẩm dịch vụ và mục đích chi tiêu của merchant.
-* **Số lượng bản ghi**: 109 dòng.
-
-| Tên Trường (Field Name) | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Ý Nghĩa Nghiệp Vụ (Field Description) |
+| Tên Trường | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Nghiệp Vụ |
 | :--- | :--- | :--- | :--- |
-| `mcc_id` | `int64` | **PK**, Not Null | Khóa chính, mã định danh ngành hàng gồm 4 chữ số tiêu chuẩn (MCC ID). |
-| `Description` | `object` | Not Null | Tên chi tiết và mô tả ngành nghề kinh doanh của đơn vị chấp nhận thanh toán (Ví dụ: Siêu thị, Vé máy bay, Nhà hàng, Khách sạn, Dịch vụ tiện ích,...). |
-
----
-
-### 3.4. Bảng `transactions_data` (Lịch Sử Giao Dịch)
-
-* **Mô tả bảng (Table Description)**: Bảng dữ liệu sự kiện giao dịch (Fact / Transaction Table) ghi nhận toàn bộ lịch sử chi tiêu, rút tiền, quẹt thẻ và thanh toán trực tuyến. Dữ liệu này là nền tảng phục vụ phát hiện gian lận (Fraud Detection), phân tích thói quen tiêu dùng khách hàng, tối ưu hóa hạn mức tín dụng và kiểm toán nghiệp vụ ngân hàng.
-* **Số lượng bản ghi**: 157,224 dòng.
-
-| Tên Trường (Field Name) | Kiểu Dữ Liệu | Ràng Buộc | Mô Tả Ý Nghĩa Nghiệp Vụ (Field Description) |
-| :--- | :--- | :--- | :--- |
-| `id` | `int64` | **PK**, Not Null | Khóa chính, mã định danh duy nhất của giao dịch thanh toán (Transaction ID). |
-| `date` | `object` | Not Null | Thời điểm phát sinh giao dịch (Định dạng chuẩn `YYYY-MM-DD HH:MM:SS`). |
-| `client_id` | `int64` | **FK**, Not Null | Khóa ngoại tham chiếu đến `users_data.id`, xác định khách hàng thực hiện giao dịch. |
-| `card_id` | `int64` | **FK**, Not Null | Khóa ngoại tham chiếu đến `cards_data.id`, xác định thẻ vật lý hoặc phi vật lý được sử dụng. |
-| `amount` | `float64` | Not Null | Giá trị tiền tệ của giao dịch (Đơn vị: USD; giá trị dương đại diện cho giao dịch mua hàng/rút tiền, giá trị âm đại diện cho hoàn tiền/refund). |
-| `use_chip` | `object` | Not Null | Phương thức truyền tải thông tin thanh toán (`Chip Transaction`, `Swipe Transaction`, `Online Transaction`). |
-| `merchant_id` | `int64` | Not Null | Mã số định danh duy nhất của đơn vị chấp nhận thẻ (Merchant ID). |
-| `merchant_city` | `object` | Nullable | Tên thành phố nơi đặt trụ sở hoặc thiết bị POS của merchant (`ONLINE` nếu là giao dịch thương mại điện tử). |
-| `merchant_state` | `object` | Nullable | Tên bang nơi merchant đăng ký hoạt động. |
-| `zip` | `float64` | Nullable | Mã bưu chính (ZIP code) tại địa điểm vật lý diễn ra giao dịch. |
-| `mcc` | `int64` | **FK**, Not Null | Khóa ngoại tham chiếu đến `mcc_codes.mcc_id`, xác định phân loại ngành nghề chi tiêu của giao dịch. |
-| `errors` | `object` | Nullable | Ghi nhận lỗi kỹ thuật hoặc từ chối nghiệp vụ phát sinh trong quá trình xử lý giao dịch (Ví dụ: `Insufficient Balance`, `Bad PIN`, `Technical Error`, hoặc `NULL` nếu thành công). |
+| `id` | `int64` | **PK**, Not Null | Mã định danh duy nhất của giao dịch (Transaction ID). |
+| `date` | `object` | Not Null | Thời điểm phát sinh giao dịch (`YYYY-MM-DD HH:MM:SS`). |
+| `client_id` | `int64` | **FK**, Not Null | Tham chiếu đến `users_data.id`. |
+| `card_id` | `int64` | **FK**, Not Null | Tham chiếu đến `cards_data.id`. |
+| `amount` | `float64` | Not Null | Giá trị tiền tệ giao dịch (USD). |
+| `use_chip` | `object` | Not Null | Phương thức thanh toán (`Chip`, `Swipe`, `Online`). |
+| `merchant_id` | `int64` | Not Null | Mã định danh duy nhất của merchant. |
+| `merchant_city` | `object` | Nullable | Thành phố merchant. |
+| `merchant_state` | `object` | Nullable | Bang merchant. |
+| `zip` | `float64` | Nullable | Mã bưu chính ZIP. |
+| `mcc` | `int64` | **FK**, Not Null | Tham chiếu đến `mcc_codes.mcc_id`. |
+| `errors` | `object` | Nullable | Ghi nhận lỗi kỹ thuật hoặc từ chối nghiệp vụ (`Insufficient Balance`, `Bad PIN`,...). |

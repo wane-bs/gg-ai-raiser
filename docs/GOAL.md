@@ -17,16 +17,16 @@
    - Repository phải được quản lý bằng Git với lịch sử commit rõ ràng, thể hiện quy trình phát triển theo tinh thần Vibe Coding.
    - Tệp `.gitignore` phải loại trừ toàn bộ dữ liệu thô dung lượng lớn (`*.csv`, `*.xls`) và các tệp môi trường cục bộ.
 2. **Cấu trúc Thư mục chuẩn Modular**:
-   - `src/`: Chứa mã nguồn logic xử lý (Data loader, Feature engineering, Model training, Evader tracking).
+   - `src/`: Chứa mã nguồn logic xử lý (Data loader, Feature engineering, Model training, Risk tracking).
    - `configs/`: Tệp cấu hình tham số mô hình và hệ thống.
    - `docs/`: Tài liệu kỹ thuật, quy chế và báo cáo thiết kế.
    - `notebooks/`: Thử nghiệm EDA và đánh giá mô hình.
 3. **Tài liệu README.md**:
-   - Mô tả bài toán, giải pháp kỹ thuật, lý do lựa chọn bộ dữ liệu (UCI Credit Card & Home Credit).
+   - Mô tả bài toán, giải pháp kỹ thuật, cấu trúc bộ dữ liệu Banking & Finance (`users_data`, `cards_data`, `transactions_data`, `mcc_codes`).
    - Hướng dẫn chi tiết cách cài đặt môi trường và khởi chạy sản phẩm (`python`, `pytest`, `fastapi`, ...).
 
 ### 2.2. Yêu cầu về Ứng dụng Công nghệ Google AI Ecosystem (#BuildwithGoogleAI)
-1. **ML/DL Engine**: Mô hình phân loại rủi ro (LightGBM/XGBoost) kết hợp phân tích chuỗi thời gian trễ hạn thanh toán.
+1. **ML/DL Engine**: Mô hình phân loại rủi ro (LightGBM/XGBoost) kết hợp phân tích ma trận đặc trưng tài chính (DTI, Utilization Rate, Transaction Errors, High-Risk MCCs).
 2. **Google AI Integration**: Sử dụng **Gemini API** / **Google AI Studio** hoặc **Gemma** để tổng hợp hồ sơ rủi ro, tự động tạo báo cáo giải thích lý do cảnh báo trốn nợ (Explainable AI / Natural Language Report).
 3. **Triển khai (Deployment)**: Sẵn sàng đóng gói container hoặc dịch vụ API để đưa lên **Google Cloud Run** / Serverless Backend.
 
