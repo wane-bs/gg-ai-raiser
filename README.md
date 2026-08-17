@@ -28,6 +28,13 @@ graph TD
 
 ---
 
+## 💻 SmartShield Web Dashboard UI (Stitch Powered)
+Hệ thống đã được tích hợp giao diện **Cyber-Glassmorphism UI** hiển thị trọn vẹn 3 tầng rủi ro:
+* **Địa chỉ Dashboard**: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
+* **Swagger API Docs**: [http://localhost:8080/docs](http://localhost:8080/docs)
+
+---
+
 ## 2. 💡 Chi Tiết 3 Tầng Kiến Trúc Nghiệp Vụ
 
 ### **Tầng 1: Static Onboarding Verification & eKYC Assurance (Risk Tech Engine)**

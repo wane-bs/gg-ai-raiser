@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartShield - 3-Tier Risk Engine Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome & Chart.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0D1117',
+                        glassBg: 'rgba(22, 27, 34, 0.75)',
+                        glassBorder: 'rgba(255, 255, 255, 0.1)',
+                        neonCyan: '#00F2FE',
+                        neonRed: '#FF3B30',
+                        neonAmber: '#FF9500',
+                        neonGreen: '#34C759',
+                        geminiPurple: '#7B2CBF'
+                    },
+                    fontFamily: {
+                        sora: ['Sora', 'sans-serif'],
+                        geist: ['Geist', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0D1117;
+            color: #E6EDF3;
+            font-family: 'Geist', sans-serif;
+        }
+        .glass-card {
+            background: rgba(22, 27, 34, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+        }
+        .neon-glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
+        }
+        .neon-glow-red {
+            box-shadow: 0 0 15px rgba(255, 59, 48, 0.3);
+        }
+        .pulse-green {
+            box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.7);
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(52, 199, 89, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="glass-card sticky top-0 z-50 mx-4 mt-4 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-shield-halved text-neonCyan text-2xl"></i>
+                <span class="font-sora text-xl font-bold tracking-wider text-white">SMARTSHIELD</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-950 text-neonCyan border border-cyan-800">ENGINE v1.0</span>
+            </div>
+            <div class="h-6 w-px bg-gray-700"></div>
+            <!-- Gemini Badge -->
+            <div class="flex items-center space-x-2 px-3 py-1 rounded-full bg-gradient-to-r from-purple-900 to-indigo-900 border border-purple-500/30 text-xs font-semibold text-purple-200">
+                <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+                <span>Google Gemini API #BuildwithGoogleAI</span>
+            </div>
+        </div>
+
+        <!-- Live Status & Search -->
+        <div class="flex items-center space-x-6">
+            <div class="flex items-center space-x-2 bg-gray-900/80 px-3 py-1.5 rounded-lg border border-gray-800">
+                <span class="w-2.5 h-2.5 rounded-full bg-neonGreen pulse-green"></span>
+                <span class="text-xs font-mono text-gray-300">SYSTEM: ONLINE</span>
+            </div>
+            <div class="relative">
+                <input type="text" id="clientSearchInput" value="HC-99812" placeholder="Search Client ID..." 
+                    class="bg-gray-900 border border-gray-700 rounded-lg pl-9 pr-4 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-neonCyan font-mono">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-500 text-xs"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- DASHBOARD TABS -->
+    <div class="mx-4 mt-4 flex border-b border-gray-800 space-x-2">
+        <button id="tabOverviewBtn" onclick="switchTab('overview')" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-neonCyan text-neonCyan flex items-center space-x-2">
+            <i class="fa-solid fa-chart-line"></i><span>1. Executive Overview</span>
+        </button>
+        <button id="tabDiagnosticBtn" onclick="switchTab('diagnostic')" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center space-x-2">
+            <i class="fa-solid fa-microscope"></i><span>2. 3-Tier Risk Diagnostic</span>
+        </button>
+        <button id="tabGeminiBtn" onclick="switchTab('gemini')" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center space-x-2">
+            <i class="fa-solid fa-brain"></i><span>3. Gemini GenAI XAI & Action</span>
+        </button>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 mx-4 my-4">
+
+        <!-- TAB 1: EXECUTIVE OVERVIEW -->
+        <section id="tabOverview" class="space-y-6">
+            <!-- 4 KPI CARDS -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="glass-card p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-400 font-mono">TOTAL RISK AUDITS</p>
+                        <h3 class="text-2xl font-bold font-sora text-white mt-1">12,450</h3>
+                        <span class="text-xs text-neonGreen font-mono"><i class="fa-solid fa-arrow-trend-up"></i> +12% today</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-cyan-950/60 border border-cyan-800 flex items-center justify-center text-neonCyan text-xl">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-400 font-mono">GEOFRAUD ALERTS</p>
+                        <h3 class="text-2xl font-bold font-sora text-neonRed mt-1">142</h3>
+                        <span class="text-xs text-neonRed font-mono"><i class="fa-solid fa-triangle-exclamation"></i> High Kinematic Speed</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-red-950/60 border border-red-800 flex items-center justify-center text-neonRed text-xl">
+                        <i class="fa-solid fa-plane-triangle"></i>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-400 font-mono">ATO & BUST-OUT INTERCEPT</p>
+                        <h3 class="text-2xl font-bold font-sora text-neonAmber mt-1">89</h3>
+                        <span class="text-xs text-neonAmber font-mono"><i class="fa-solid fa-lock"></i> Velocity Triggered</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-amber-950/60 border border-amber-800 flex items-center justify-center text-neonAmber text-xl">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-400 font-mono">GEMINI REPORTS GENERATED</p>
+                        <h3 class="text-2xl font-bold font-sora text-purple-300 mt-1">3,120</h3>
+                        <span class="text-xs text-purple-400 font-mono"><i class="fa-solid fa-sparkles"></i> GenAI Profiler</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-purple-950/60 border border-purple-800 flex items-center justify-center text-purple-300 text-xl">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LIVE TRANSACTION STREAM TABLE -->
+            <div class="glass-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold font-sora flex items-center space-x-2">
+                        <i class="fa-solid fa-wave-pulse text-neonCyan"></i>
+                        <span>Live Continuous Risk Stream</span>
+                    </h2>
+                    <span class="text-xs font-mono text-gray-400">Real-time telemetry stream</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-800 text-xs font-mono text-gray-400 bg-gray-900/50">
+                                <th class="p-3">TIMESTAMP</th>
+                                <th class="p-3">CLIENT ID</th>
+                                <th class="p-3">GEOFRAUD VELOCITY</th>
+                                <th class="p-3">ATO VELOCITY</th>
+                                <th class="p-3">BUST-OUT INDEX</th>
+                                <th class="p-3">RISK TIER</th>
+                                <th class="p-3 text-right">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-800/60 text-sm font-mono" id="overviewTableBody">
+                            <tr class="hover:bg-gray-800/40">
+                                <td class="p-3 text-gray-400">2026-08-17 19:35:10</td>
+                                <td class="p-3 font-semibold text-white">HC-99812</td>
+                                <td class="p-3 text-neonRed">845.2 km/h <i class="fa-solid fa-plane text-xs"></i></td>
+                                <td class="p-3 text-neonAmber">3 Failed PINs</td>
+                                <td class="p-3 text-neonRed">85% Limit Used</td>
+                                <td class="p-3"><span class="px-2.5 py-1 rounded-full bg-red-950 text-neonRed border border-red-800 text-xs font-bold">HIGH (87.5%)</span></td>
+                                <td class="p-3 text-right">
+                                    <button onclick="switchTab('diagnostic')" class="px-3 py-1 rounded bg-cyan-950 text-neonCyan border border-cyan-800 hover:bg-cyan-900 text-xs font-semibold">
+                                        Inspect Profile
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40">
+                                <td class="p-3 text-gray-400">2026-08-17 19:34:45</td>
+                                <td class="p-3 font-semibold text-white">HC-44019</td>
+                                <td class="p-3 text-gray-300">12.5 km/h</td>
+                                <td class="p-3 text-neonGreen">0 Failed PINs</td>
+                                <td class="p-3 text-gray-300">24% Limit Used</td>
+                                <td class="p-3"><span class="px-2.5 py-1 rounded-full bg-green-950 text-neonGreen border border-green-800 text-xs font-bold">LOW (12.0%)</span></td>
+                                <td class="p-3 text-right">
+                                    <button onclick="switchTab('diagnostic')" class="px-3 py-1 rounded bg-gray-900 text-gray-300 border border-gray-700 hover:bg-gray-800 text-xs font-semibold">
+                                        Inspect Profile
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40">
+                                <td class="p-3 text-gray-400">2026-08-17 19:33:12</td>
+                                <td class="p-3 font-semibold text-white">HC-10582</td>
+                                <td class="p-3 text-gray-300">0.0 km/h</td>
+                                <td class="p-3 text-neonAmber">2 Failed PINs</td>
+                                <td class="p-3 text-neonAmber">68% Limit Used</td>
+                                <td class="p-3"><span class="px-2.5 py-1 rounded-full bg-amber-950 text-neonAmber border border-amber-800 text-xs font-bold">MEDIUM (45.8%)</span></td>
+                                <td class="p-3 text-right">
+                                    <button onclick="switchTab('diagnostic')" class="px-3 py-1 rounded bg-gray-900 text-gray-300 border border-gray-700 hover:bg-gray-800 text-xs font-semibold">
+                                        Inspect Profile
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: DEEP-DIVE 3-TIER RISK DIAGNOSTIC -->
+        <section id="tabDiagnostic" class="hidden space-y-6">
+            <!-- CLIENT SUMMARY HEADER -->
+            <div class="glass-card p-6 border-l-4 border-neonRed flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center space-x-3">
+                        <h2 class="text-xl font-bold font-sora text-white">Client ID: HC-99812</h2>
+                        <span class="px-3 py-1 rounded-full bg-red-950 text-neonRed border border-red-800 text-xs font-bold neon-glow-red">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i>HIGH RISK ASSESSMENT (87.5%)
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-400 font-mono mt-1">Full 3-Tier Risk Diagnostic Telemetry • Credit Limit: $50,000 • Balance: $42,500</p>
+                </div>
+                <div class="flex space-x-3">
+                    <button onclick="switchTab('gemini')" class="px-4 py-2 rounded bg-purple-900/80 text-purple-200 border border-purple-600 hover:bg-purple-800 text-xs font-semibold flex items-center space-x-2">
+                        <i class="fa-solid fa-brain"></i><span>View Gemini XAI Report</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3-TIER GRID LAYOUT -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- TẦNG 1: STATIC ONBOARDING -->
+                <div class="glass-card p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                        <h3 class="font-sora font-bold text-neonCyan flex items-center space-x-2">
+                            <span class="w-6 h-6 rounded-full bg-cyan-950 border border-cyan-800 flex items-center justify-center text-xs">1</span>
+                            <span>Onboarding & eKYC</span>
+                        </h3>
+                        <span class="text-xs font-mono text-neonGreen"><i class="fa-solid fa-check-circle"></i> Validated</span>
+                    </div>
+                    <div class="space-y-3 font-mono text-xs">
+                        <div class="bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
+                            <span class="text-gray-400">AVS Zipcode Match:</span>
+                            <span class="text-neonGreen font-bold">MATCHED (ZIP 700000)</span>
+                        </div>
+                        <div class="bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
+                            <span class="text-gray-400">Haversine Geo Distance:</span>
+                            <span class="text-neonCyan font-bold">0.4 km (Safe Radius)</span>
+                        </div>
+                        <div class="bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
+                            <span class="text-gray-400">Synthetic ID Check:</span>
+                            <span class="text-neonGreen font-bold">CLEARED (Age 34)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TẦNG 2: CONTINUOUS BEHAVIORAL ENGINE -->
+                <div class="glass-card p-5 space-y-4 border border-red-900/40">
+                    <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                        <h3 class="font-sora font-bold text-neonRed flex items-center space-x-2">
+                            <span class="w-6 h-6 rounded-full bg-red-950 border border-red-800 flex items-center justify-center text-xs">2</span>
+                            <span>Behavioral Telemetry</span>
+                        </h3>
+                        <span class="text-xs font-mono text-neonRed font-bold"><i class="fa-solid fa-triangle-exclamation"></i> 3 Alerts</span>
+                    </div>
+                    <div class="space-y-3 font-mono text-xs">
+                        <div class="bg-red-950/40 p-3 rounded border border-red-900 text-red-200">
+                            <div class="flex justify-between font-bold text-neonRed">
+                                <span><i class="fa-solid fa-plane text-xs"></i> Kinematic Geofraud:</span>
+                                <span>845.2 km/h</span>
+                            </div>
+                            <p class="text-[11px] text-gray-400 mt-1">Txn #1 (HCM) -> Txn #2 (Hanoi) in 15 mins. Impossible travel speed.</p>
+                        </div>
+                        <div class="bg-amber-950/40 p-3 rounded border border-amber-900 text-amber-200">
+                            <div class="flex justify-between font-bold text-neonAmber">
+                                <span><i class="fa-solid fa-key text-xs"></i> ATO Velocity:</span>
+                                <span>3 Failed PINs</span>
+                            </div>
+                            <p class="text-[11px] text-gray-400 mt-1">High frequency security errors within 5 min window.</p>
+                        </div>
+                        <div class="bg-red-950/40 p-3 rounded border border-red-900 text-red-200">
+                            <div class="flex justify-between font-bold text-neonRed">
+                                <span><i class="fa-solid fa-credit-card text-xs"></i> Bust-Out Index:</span>
+                                <span>85% Limit Used</span>
+                            </div>
+                            <p class="text-[11px] text-gray-400 mt-1">Rapid credit line exhaustion cash withdrawal spike.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TẦNG 3: PREDICTIVE ML SHAP DRIVERS -->
+                <div class="glass-card p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                        <h3 class="font-sora font-bold text-purple-300 flex items-center space-x-2">
+                            <span class="w-6 h-6 rounded-full bg-purple-950 border border-purple-800 flex items-center justify-center text-xs">3</span>
+                            <span>Predictive SHAP Drivers</span>
+                        </h3>
+                        <span class="text-xs font-mono text-purple-400">XGBoost + SHAP</span>
+                    </div>
+                    <div class="space-y-3 font-mono text-xs">
+                        <div>
+                            <div class="flex justify-between text-gray-300 mb-1">
+                                <span>Kinematic Speed (+0.32)</span>
+                                <span class="text-neonRed font-bold">36.5%</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden">
+                                <div class="h-full bg-neonRed" style="width: 36.5%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-gray-300 mb-1">
+                                <span>Bust-Out Utilization (+0.28)</span>
+                                <span class="text-neonRed font-bold">32.0%</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden">
+                                <div class="h-full bg-neonRed" style="width: 32.0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-gray-300 mb-1">
+                                <span>ATO Security Errors (+0.20)</span>
+                                <span class="text-neonAmber font-bold">22.8%</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden">
+                                <div class="h-full bg-neonAmber" style="width: 22.8%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-gray-300 mb-1">
+                                <span>Demographic Anomaly (+0.05)</span>
+                                <span class="text-neonCyan font-bold">5.7%</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden">
+                                <div class="h-full bg-neonCyan" style="width: 5.7%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: GEMINI GENAI XAI & ACTION AUDIT -->
+        <section id="tabGemini" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- MAIN LEFT: GEMINI REPORT CARD (2 COLS) -->
+                <div class="md:col-span-2 glass-card p-6 space-y-4 border border-purple-500/30">
+                    <div class="flex items-center justify-between border-b border-gray-800 pb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-600 to-indigo-700 flex items-center justify-center text-white text-xl">
+                                <i class="fa-solid fa-sparkles"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold font-sora text-white">Google Gemini XAI Diagnostic Report</h2>
+                                <p class="text-xs text-purple-300 font-mono">Báo cáo giải thích lý do rủi ro bằng Tiếng Việt tự nhiên (#BuildwithGoogleAI)</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded bg-purple-950 text-purple-300 border border-purple-800 text-xs font-mono">Client ID: HC-99812</span>
+                    </div>
+
+                    <!-- VIETNAMESE REPORT CONTENT BOX -->
+                    <div class="bg-gray-950 p-5 rounded-lg border border-purple-900/50 font-mono text-sm leading-relaxed text-purple-100 space-y-3">
+                        <div class="border-b border-purple-900/40 pb-2 flex justify-between font-bold">
+                            <span class="text-neonRed">[BÁO CÁO CHẨN ĐOÁN RỦI RO CHI TIẾT]</span>
+                            <span class="text-xs text-gray-400">2026-08-17 19:35:10 UTC</span>
+                        </div>
+                        <p><strong classtext-white">Mức độ rủi ro:</strong> <span class="text-neonRed font-bold">CAO (Xác suất trốn nợ / gian lận: 87.5%)</span></p>
+                        
+                        <div>
+                            <strong class="text-purple-300">Phân tích hành vi & Bất thường:</strong>
+                            <ul class="list-disc list-inside text-xs space-y-1 text-gray-300 mt-1 pl-2">
+                                <li>Phát hiện <strong class="text-neonRed">Kinematic Geofraud</strong>: Khoảng cách giữa 2 giao dịch liên tiếp là 1,150 km trong 15 phút ($v = 845.2\text{ km/h}$), vượt quá giới hạn vận tốc di chuyển vật lý của con người.</li>
+                                <li>Phát hiện <strong class="text-neonAmber">ATO Velocity Alert</strong>: Khách hàng có 3 lần nhập sai mã PIN/OTP liên tiếp trong 5 phút gần đây.</li>
+                                <li>Phát hiện <strong class="text-neonRed">Bust-Out Index Risk</strong>: Dư nợ rút tiền mặt tăng vọt chiếm 85% hạn mức thẻ tín dụng ($42,500 / $50,000) trong vòng 48 giờ.</li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <strong class="text-purple-300">Khuyến nghị vận hành (Smart Action Triggers):</strong>
+                            <ul class="list-disc list-inside text-xs space-y-1 text-neonCyan mt-1 pl-2">
+                                <li>Kích hoạt lệnh KHÓA THẺ TÍN DỤNG tự động lập tức để ngăn chặn tổn thất.</li>
+                                <li>Chuyển toàn bộ hồ sơ giao dịch sang bộ phận Thẩm định Fraud Ops (Field Investigation).</li>
+                                <li>Kích hoạt hệ thống Voicebot nhắc nợ tự động qua kênh ưu tiên.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT SIDE PANEL: SMART ACTIONS & DYNAMIC CUTOFF -->
+                <div class="space-y-6">
+                    <!-- DYNAMIC CUTOFF SCORING WIDGET -->
+                    <div class="glass-card p-5 space-y-4">
+                        <h3 class="font-sora font-bold text-sm text-neonCyan flex items-center space-x-2">
+                            <i class="fa-solid fa-sliders"></i><span>Dynamic Cut-off Calibration</span>
+                        </h3>
+                        <p class="text-xs text-gray-400 font-mono">Tự động điều chỉnh ngưỡng duyệt vay bảo đảm $CLV > CAC$.</p>
+                        <div class="space-y-3 font-mono text-xs">
+                            <div class="flex justify-between text-gray-300">
+                                <span>High Risk Cutoff:</span>
+                                <span class="text-neonRed font-bold" id="cutoffVal">0.70</span>
+                            </div>
+                            <input type="range" min="0.5" max="0.9" step="0.05" value="0.70" class="w-full accent-neonCyan"
+                                oninput="document.getElementById('cutoffVal').innerText = this.value">
+                        </div>
+                    </div>
+
+                    <!-- SMART ACTION CONTROL PANEL -->
+                    <div class="glass-card p-5 space-y-4 border border-red-900/50">
+                        <h3 class="font-sora font-bold text-sm text-white flex items-center space-x-2">
+                            <i class="fa-solid fa-bolt text-neonRed"></i><span>Smart Action Trigger Panel</span>
+                        </h3>
+                        <div class="space-y-2">
+                            <button onclick="triggerAction('Lock Card')" class="w-full py-2.5 rounded bg-red-950 border border-red-700 hover:bg-red-900 text-neonRed font-mono font-bold text-xs flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-lock"></i><span>LOCK CARD IMMEDIATELY</span>
+                            </button>
+                            <button onclick="triggerAction('Fraud Ops Transfer')" class="w-full py-2.5 rounded bg-amber-950 border border-amber-700 hover:bg-amber-900 text-neonAmber font-mono font-bold text-xs flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-user-gear"></i><span>TRIGGER FRAUD OPS REVIEW</span>
+                            </button>
+                            <button onclick="triggerAction('Voicebot Alert')" class="w-full py-2.5 rounded bg-cyan-950 border border-cyan-700 hover:bg-cyan-900 text-neonCyan font-mono font-bold text-xs flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-phone-volume"></i><span>SEND AUTOMATED VOICEBOT</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="glass-card mx-4 mb-4 p-4 text-center text-xs font-mono text-gray-500">
+        SmartShield Risk Engine • GDG Cloud HCMC AI Riser 2026 • Powered by Google Gemini API & FastAPI
+    </footer>
+
+    <!-- INTERACTIVE SCRIPT -->
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.getElementById('tabOverview').classList.add('hidden');
+            document.getElementById('tabDiagnostic').classList.add('hidden');
+            document.getElementById('tabGemini').classList.add('hidden');
+
+            // Reset buttons
+            document.getElementById('tabOverviewBtn').className = "px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center space-x-2";
+            document.getElementById('tabDiagnosticBtn').className = "px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center space-x-2";
+            document.getElementById('tabGeminiBtn').className = "px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center space-x-2";
+
+            // Show active tab
+            if (tabName === 'overview') {
+                document.getElementById('tabOverview').classList.remove('hidden');
+                document.getElementById('tabOverviewBtn').className = "px-5 py-2.5 text-sm font-semibold border-b-2 border-neonCyan text-neonCyan flex items-center space-x-2";
+            } else if (tabName === 'diagnostic') {
+                document.getElementById('tabDiagnostic').classList.remove('hidden');
+                document.getElementById('tabDiagnosticBtn').className = "px-5 py-2.5 text-sm font-semibold border-b-2 border-neonCyan text-neonCyan flex items-center space-x-2";
+            } else if (tabName === 'gemini') {
+                document.getElementById('tabGemini').classList.remove('hidden');
+                document.getElementById('tabGeminiBtn').className = "px-5 py-2.5 text-sm font-semibold border-b-2 border-neonCyan text-neonCyan flex items-center space-x-2";
+            }
+        }
+
+        function triggerAction(actionName) {
+            alert(`[SMARTSHIELD ACTION EXECUTION]\n\nHành động "${actionName}" đã được kích hoạt thành công cho Client ID: HC-99812!`);
+        }
+    </script>
+</body>
+</html>

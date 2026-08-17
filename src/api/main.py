@@ -35,6 +35,15 @@ app = FastAPI(
 report_generator = XAIReportGenerator()
 shap_explainer = RiskSHAPExplainer()
 
+from fastapi.responses import HTMLResponse
+import os
+
+@app.get("/dashboard", response_class=HTMLResponse, tags=["Dashboard UI"])
+def get_dashboard():
+    html_path = os.path.join(os.path.dirname(__file__), "dashboard.html")
+    with open(html_path, "r", encoding="utf-8") as f:
+        return f.read()
+
 @app.get("/health", tags=["Health"])
 def health_check():
     return {
