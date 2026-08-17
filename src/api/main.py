@@ -1,0 +1,241 @@
+"""
+Main FastAPI Application for SmartShield Engine
+Continuous Identity Assurance & Behavioral Risk Engine
+"""
+
+from fastapi import FastAPI, HTTPException, status
+from typing import Dict, Any, List
+from datetime import datetime, timezone
+import pandas as pd
+import numpy as np
+
+from src.api.schemas import (
+    OnboardingVerifyRequest,
+    BehavioralMonitorRequest,
+    FullRiskAssessmentRequest,
+    RiskAssessmentResponse
+)
+from src.data.avs_validator import AVSValidator
+from src.data.demographic_checker import DemographicChecker
+from src.features.kinematic_geofraud import KinematicGeofraudDetector
+from src.features.ato_velocity import ATOVelocityDetector
+from src.features.bustout_detector import BustOutDetector
+from src.models.cutoff_optimizer import CutoffOptimizer
+from src.models.shap_explainer import RiskSHAPExplainer
+from src.tracking.xai_report_generator import XAIReportGenerator
+from src.tracking.smart_action_trigger import SmartActionTrigger
+
+app = FastAPI(
+    title="SmartShield - Continuous Identity Assurance & Behavioral Risk Engine",
+    description="Hệ thống giám sát rủi ro 3 tầng kết hợp Machine Learning truyền thống và Google Gemini API (#BuildwithGoogleAI)",
+    version="1.0.0"
+)
+
+# Khởi tạo Report Generator
+report_generator = XAIReportGenerator()
+shap_explainer = RiskSHAPExplainer()
+
+@app.get("/health", tags=["Health"])
+def health_check():
+    return {
+        "status": "healthy",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "service": "SmartShield Risk Engine",
+        "engine_version": "1.0.0"
+    }
+
+@app.post("/api/v1/onboarding/verify", tags=["Layer 1: Static Onboarding"])
+def verify_onboarding(data: OnboardingVerifyRequest):
+    """
+    Tầng 1: Static Onboarding Verification & eKYC Assurance (AVS + Demographic Check).
+    """
+    demographics = DemographicChecker.validate_demographics(
+        current_age=data.current_age,
+        birth_year=data.birth_year,
+        retirement_age=data.retirement_age,
+        yearly_income=data.yearly_income
+    )
+    
+    avs = AVSValidator.validate_avs(
+        user_zipcode=data.user_zipcode,
+        user_lat=data.user_lat,
+        user_lon=data.user_lon,
+        errors=data.errors
+    )
+    
+    is_valid = demographics["is_demographics_valid"] and avs["is_avs_valid"]
+    combined_flags = demographics["flags"] + avs["avs_flags"]
+
+    return {
+        "client_id": data.client_id,
+        "is_onboarding_valid": is_valid,
+        "is_synthetic_id_risk": demographics["is_synthetic_id"] or avs["is_suspicious"],
+        "demographics_result": demographics,
+        "avs_result": avs,
+        "flags": combined_flags
+    }
+
+@app.post("/api/v1/behavioral/monitor", tags=["Layer 2: Continuous Behavioral"])
+def monitor_behavior(data: BehavioralMonitorRequest):
+    """
+    Tầng 2: Continuous Behavioral Engine (Kinematic Geofraud, ATO Velocity & Bust-Out).
+    """
+    # 1. Đánh giá Kinematic Geofraud nếu có >= 2 giao dịch
+    geofraud_result = {"is_kinematic_fraud": False, "velocity_kmh": 0.0}
+    if len(data.recent_transactions) >= 2:
+        t1, t2 = data.recent_transactions[-2], data.recent_transactions[-1]
+        try:
+            time1 = datetime.fromisoformat(t1.timestamp)
+            time2 = datetime.fromisoformat(t2.timestamp)
+            geofraud_result = KinematicGeofraudDetector.calculate_velocity(
+                prev_lat=t1.lat,
+                prev_lon=t1.lon,
+                prev_time=time1,
+                curr_lat=t2.lat,
+                curr_lon=t2.lon,
+                curr_time=time2
+            )
+        except Exception:
+            pass
+
+    # 2. Đánh giá ATO Velocity
+    events = []
+    for tx in data.recent_transactions:
+        try:
+            tx_time = datetime.fromisoformat(tx.timestamp)
+            events.append({"timestamp": tx_time, "error_type": tx.error_type})
+        except Exception:
+            pass
+
+    current_time = datetime.now(timezone.utc)
+    ato_result = ATOVelocityDetector.evaluate_ato_risk(
+        recent_events=events,
+        current_time=current_time,
+        year_pin_last_changed=data.year_pin_last_changed
+    )
+
+    # 3. Đánh giá Bust-Out
+    mccs = [tx.mcc for tx in data.recent_transactions]
+    last_amount = data.recent_transactions[-1].amount if data.recent_transactions else 0.0
+    bustout_result = BustOutDetector.evaluate_bustout_risk(
+        credit_limit=data.credit_limit,
+        current_balance=data.current_balance,
+        recent_mccs=mccs,
+        transaction_amount=last_amount
+    )
+
+    all_flags = []
+    if geofraud_result.get("is_kinematic_fraud"):
+        all_flags.append(f"GEOFRAUD_DETECTED (Speed {geofraud_result.get('velocity_kmh')} km/h)")
+    all_flags.extend(ato_result.get("ato_flags", []))
+    all_flags.extend(bustout_result.get("bustout_flags", []))
+
+    return {
+        "client_id": data.client_id,
+        "geofraud_result": geofraud_result,
+        "ato_result": ato_result,
+        "bustout_result": bustout_result,
+        "behavioral_flags": all_flags,
+        "is_suspicious_behavior": (
+            geofraud_result.get("is_kinematic_fraud", False) or
+            ato_result.get("is_ato_alert", False) or
+            bustout_result.get("is_bustout_alert", False)
+        )
+    }
+
+@app.post(
+    "/api/v1/predict-risk",
+    response_model=RiskAssessmentResponse,
+    tags=["Layer 3: Full Predictive & GenAI Profiler"]
+)
+def predict_full_risk(data: FullRiskAssessmentRequest):
+    """
+    Quy trình đánh giá rủi ro 3 tầng tích hợp toàn diện của SmartShield.
+    """
+    try:
+        # 1. Tầng 1: Onboarding
+        onb_res = verify_onboarding(data.onboarding_data)
+        
+        # 2. Tầng 2: Behavioral
+        beh_res = monitor_behavior(data.behavioral_data)
+
+        # 3. Tầng 3A: Tính toán xác suất rủi ro tổng hợp
+        base_prob = 0.10 # Base default baseline
+        
+        # Tăng xác suất rủi ro dựa trên các cờ cảnh báo tầng 1 & 2
+        if onb_res["is_synthetic_id_risk"]:
+            base_prob += 0.35
+        if beh_res["geofraud_result"].get("is_kinematic_fraud"):
+            base_prob += 0.30
+        if beh_res["ato_result"].get("is_ato_alert"):
+            base_prob += 0.25
+        if beh_res["bustout_result"].get("is_bustout_alert"):
+            base_prob += 0.30
+
+        calculated_risk_prob = min(0.98, max(0.02, base_prob))
+        
+        # Phân tầng rủi ro & Dynamic Cut-off
+        tier_data = CutoffOptimizer.calibrate_business_tiers(
+            probability=calculated_risk_prob,
+            high_risk_threshold=0.70,
+            medium_risk_threshold=0.35
+        )
+        risk_tier = tier_data["risk_tier"]
+        
+        combined_flags = onb_res["flags"] + beh_res["behavioral_flags"]
+
+        # Trích xuất SHAP / Top contributors
+        features_dict = {
+            "credit_utilization": beh_res["bustout_result"]["credit_utilization"],
+            "high_risk_mcc_count": len(beh_res["bustout_result"]["matched_high_risk_mccs"]),
+            "ato_security_errors": beh_res["ato_result"]["error_count_in_window"],
+            "kinematic_speed_kmh": beh_res["geofraud_result"]["velocity_kmh"],
+            "demographic_anomaly": 1 if onb_res["is_synthetic_id_risk"] else 0
+        }
+        df_sample = pd.DataFrame([features_dict])
+        
+        # Tạo top SHAP feature mock/heuristic dựa trên độ lệch
+        top_shap = []
+        for col, val in features_dict.items():
+            if val > 0:
+                top_shap.append({
+                    "feature": col,
+                    "value": val,
+                    "shap_value": round(float(val) * 0.15, 4),
+                    "abs_importance": round(float(val) * 0.15, 4)
+                })
+        top_shap.sort(key=lambda x: x["abs_importance"], reverse=True)
+        top_shap = top_shap[:5]
+
+        # Xác định hành động vận hành
+        actions = SmartActionTrigger.determine_actions(
+            risk_tier=risk_tier,
+            behavioral_flags=combined_flags
+        )
+
+        # 4. Tầng 3B: Báo cáo XAI Gemini (#BuildwithGoogleAI)
+        xai_report = report_generator.generate_report(
+            client_id=data.client_id,
+            risk_tier=risk_tier,
+            risk_probability=calculated_risk_prob,
+            top_shap_features=top_shap,
+            behavioral_flags=combined_flags,
+            recommended_actions=actions
+        )
+
+        return RiskAssessmentResponse(
+            client_id=data.client_id,
+            risk_level=risk_tier,
+            risk_probability=round(calculated_risk_prob, 4),
+            is_approved=(risk_tier == "LOW"),
+            flags=combined_flags,
+            top_shap_features=top_shap,
+            recommended_actions=actions,
+            xai_diagnostic_report=xai_report
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Lỗi xử lý rủi ro SmartShield: {str(e)}"
+        )

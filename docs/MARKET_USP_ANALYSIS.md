@@ -1,59 +1,49 @@
-# Phân Tích Thị Trường & Điểm Độc Đáo (Market & USP Analysis)
-## SmartShield Engine - Financial Risk & Anti-Fraud Solution
+# Báo Cáo Phân Tích Thị Trường & Unique Selling Proposition (USP)
+## SmartShield: Continuous Identity Assurance & Behavioral Risk Engine
 
-> **Sản phẩm**: SmartShield - Digital Onboarding & Continuous Identity Assurance Engine  
-> **Đơn vị ứng dụng**: Anti-Fraud | Risk Technology (Home Credit Vietnam)  
-> **Tài liệu**: Phân tích thị trường tài chính số, giá trị cạnh tranh độc đáo (USP) và ma trận tác động kinh doanh.
-
----
-
-## 1. 🌐 Bối Cảnh Thị Trường Tài Chính Số Tại Việt Nam
-
-Thị trường tài chính tiêu dùng và vay số (Digital Lending, BNPL, Thẻ tín dụng) tại Việt Nam đang tăng trưởng bứt phá với mục tiêu chuyển đổi số toàn diện:
-- **Tốc độ số hóa Onboarding**: Các tổ chức tài chính như Home Credit yêu cầu quy trình tiếp nhận và duyệt vay diễn ra **tức thì (SLA dưới 2 phút)** để giữ chân khách hàng.
-- **Thách thức bùng nổ gian lận**: Việc đẩy mạnh eKYC mở ra kẽ hở cho các hình thức tấn công công nghệ cao:
-  1. **Synthetic Identity Fraud**: Tội phạm kết hợp thông tin giả và thật để vượt qua các bước xác thực định danh tĩnh.
-  2. **First-Payment Default (FPD)**: Khách hàng mở khoản vay/thẻ tín dụng với mục đích xù nợ ngay ở kỳ thanh toán đầu tiên.
-  3. **Account Takeover (ATO) & Bust-Out**: Kẻ gian chiếm đoạt tài khoản (đổi PIN, dò CVV) hoặc người vay cố ý nuôi hạn mức rồi rút sạch tiền trước khi bùng nợ.
+> **Cuộc thi**: GDG Cloud HCMC AI Riser 2026  
+> **Chủ đề**: Tối ưu hóa hành trình Onboarding và kiểm soát rủi ro tín dụng đa tầng (`#BuildwithGoogleAI`)
 
 ---
 
-## 2. 💎 Điểm Độc Đáo Của Sản Phẩm (Unique Selling Proposition - USP)
+## 1. 🌐 Bối Cảnh Thị Trường & Điểm Nghẽn (Market Pain Points)
 
-SmartShield tạo ra sự khác biệt vượt trội so với các giải pháp chống gian lận truyền thống nhờ 3 trụ cột USP:
-
-```mermaid
-graph LR
-    A["Giải pháp Chống Gian Lận Truyền Thống<br/>(Static eKYC Check tại điểm Onboarding)"] -->|SmartShield Evolution| B["SmartShield Continuous Engine"]
-    
-    subgraph USP ["3 Trụ Cột Độc Đáo (USP)"]
-        B --> USP1["1. Continuous eKYC & Behavioral Monitoring<br/>(Giám sát liên tục vận tốc Kinematic Geofraud & ATO Velocity)"]
-        B --> USP2["2. Dynamic Cut-off Scoring<br/>(Tự động hiệu chỉnh ngưỡng duyệt theo bài toán CLV > CAC)"]
-        B --> USP3["3. Explainable AI Profiler (#BuildwithGoogleAI)<br/>(Gemini API tự động hóa báo cáo chẩn đoán bằng Tiếng Việt)"]
-    end
-```
-
-### 1. Giám Sát Hành Vi Liên Tục (Continuous Behavioral Assurance)
-Không chỉ dừng lại ở bước kiểm tra tĩnh ban đầu (eKYC OCR/Liveness), SmartShield duy trì việc tính toán các chỉ số vận tốc hành vi liên tục trong suốt vòng đời tài khoản:
-- **Kinematic Geofraud**: Phát hiện khoảng cách di chuyển bất khả thi giữa các điểm giao dịch $v > 800\text{ km/h}$.
-- **ATO Rolling Velocity**: Theo dõi tần suất lỗi `Bad PIN`, `Bad CVV` trong các cửa sổ trượt 15–60 phút.
-
-### 2. Tự Động Hiệu Chỉnh Ngưỡng Duyệt Duy Trì NIM (Dynamic Cut-offs)
-Mô hình không chặn đứng cơ hội kinh doanh một cách cứng nhắc, mà linh hoạt điều chỉnh ngưỡng cắt rủi ro (Dynamic Cut-offs) để đảm bảo:
-
-$$\text{CLV} > \text{CAC}$$
-
-Tối ưu hóa biên lợi nhuận thuần đã điều chỉnh rủi ro ($\text{Risk-Adjusted NIM}$).
-
-### 3. Báo Cáo Chẩn Đoán Explainable AI Tiếng Việt Tự Nhiên
-Tích hợp mạnh mẽ **Google Gemini API** để giải thích lý do tại sao hệ thống cảnh báo mức Rủi ro Cao (dựa trên điểm đóng góp SHAP), đồng thời tự động đề xuất phương án xử lý tức thì cho đội ngũ Fraud Ops.
+Tại thị trường tài chính tiêu dùng và ngân hàng số Việt Nam:
+1. **Gian lận danh tính giả mạo (Synthetic Identity Fraud)**: Kẻ gian cắt ghép thông tin thật/giả (AVS, CCCD, tuổi/thu nhập) qua mắt các luồng eKYC tĩnh truyền thống.
+2. **Chiếm đoạt tài khoản (Account Takeover - ATO) & Bùng nợ có tổ chức (Bust-Out Fraud)**: Kẻ gian sau khi chiếm quyền sẽ thực hiện rút tiền mặt hoặc thanh toán dịch vụ tài chính qua các MCC rủi ro cao (4829, 5094, 7995) rồi tẩu tán tài sản trước khi ngân hàng phát hiện.
+3. **Mô hình Black-box khó giải trình (Lack of Explainability)**: Các mô hình ML phức tạp chỉ đưa ra điểm số xác suất mà không giải thích nguyên nhân rõ ràng bằng tiếng Việt cho cán bộ thẩm định / thu hồi nợ.
 
 ---
 
-## 3. 📈 Ma Trận Đánh Giá Tác Động Tài Chính & Vận Hành (ROI & Impact Matrix)
+## 2. 💡 Unique Selling Proposition (USP) - Điểm Độc Đáo Của SmartShield
 
-| Trụ Cột Đánh Giá | Chỉ Số Mục Tiêu (Target KPIs) | Phương Pháp Đo Lường Của Data Analyst | Tác Động Nghiệp Vụ Thực Tế |
-| :---- | :---- | :---- | :---- |
-| **Kiểm Soát Rủi Ro** | $\text{FPD} \le 1.0\%$ (so với baseline 1.8%) | Theo dõi tỷ lệ vỡ nợ kỳ 1 theo từng Cohort giải ngân hàng tháng (Vintage Analysis). | Giảm trực tiếp tổn thất do trốn nợ và mở hồ sơ ảo; hạ $\text{Cost of Risk (CoR)}$ danh mục. |
-| **Hiệu Quả Vận Hành** | SLA Onboarding $< 2$ phút; Tỷ lệ tự động duyệt $\ge 75\%$ | Đo lường thời gian xử lý từ lúc gửi ảnh eKYC đến khi trả kết quả phê duyệt. | Tối ưu hóa chi phí vận hành ($\text{OpEx}$), giảm áp lực thẩm định thủ công. |
-| **Trải Nghiệm Khách Hàng** | Tỷ lệ từ chối nhầm (False Positive) $< 3\%$ | Theo dõi tỷ lệ khiếu nại và phúc tra hồ sơ bị chặn bởi Rule Engine. | Tránh làm đứt gãy hành trình khách hàng tốt, bảo vệ doanh thu ($\text{Yield}$) và tăng trưởng $\text{CLV}$. |
+| Tiêu Chí So Sánh | Giải Pháp Truyền Thống | SmartShield Engine (AI Riser 2026) |
+|---|---|---|
+| **Cơ chế eKYC** | eKYC tĩnh tại thời điểm mở thẻ/vay | **Continuous Identity Assurance**: Giám sát hành vi liên tục qua thời gian thực |
+| **Phát hiện Geofraud** | Kiểm tra IP/Vị trí tĩnh | **Kinematic Geofraud Engine**: Đo vận tốc vật lý $v = \frac{\Delta d}{\Delta t} > 800\text{ km/h}$ |
+| **Phát hiện Bust-Out** | Sau khi nợ xấu quá hạn (DPD 30+) | **Early Bust-Out Velocity**: Cảnh báo tức thì khi $\text{Credit Utilization} > 90\%$ + High-risk MCC |
+| **Giải trình quyết định** | Điểm số xác suất thô (Black-box) | **GenAI Profiler (#BuildwithGoogleAI)**: Báo cáo XAI tiếng Việt tự nhiên chuẩn hành động |
+| **Bài toán kinh tế** | Cắt ngưỡng cố định (Fixed Cut-off) | **Dynamic Cut-off**: Tối ưu hóa $F_2$-score & thỏa mãn điều kiện kinh doanh $\text{CLV} > \text{CAC}$ |
+
+---
+
+## 3. 📐 Mô Hình Toán Học & Chỉ Số Tối Ưu
+
+### Chỉ số $F_\beta$ Score ($\beta=2$):
+Trong bài toán kiểm soát rủi ro và phát hiện bùng nợ, tổn thất do bỏ sót khách trốn nợ (False Negative) lớn hơn rất nhiều so với từ chối nhầm (False Positive). Vì vậy, hệ thống tối ưu hóa hàm $F_2$:
+$$F_2 = 5 \times \frac{\text{Precision} \times \text{Recall}}{4 \times \text{Precision} + \text{Recall}}$$
+
+### Chỉ số PR-AUC:
+Do tỷ lệ gian lận và nợ xấu thuộc nhóm thiểu số mất cân bằng nghiêm trọng ($< 5\%$), hệ thống sử dụng đường cong PR-AUC thay cho ROC-AUC:
+$$\text{PR-AUC} = \int_{0}^{1} p(r) \, dr$$
+
+### Khoảng cách Địa lý Haversine:
+$$d = 2 R \arcsin\left(\sqrt{\sin^2\left(\frac{\Delta \text{lat}}{2}\right) + \cos(\text{lat}_1)\cos(\text{lat}_2)\sin^2\left(\frac{\Delta \text{lon}}{2}\right)}\right)$$
+
+---
+
+## 4. 🤖 Ứng Dụng Google Gemini API (#BuildwithGoogleAI)
+
+SmartShield khai thác mô hình **Gemini 2.5 Flash** để:
+- Chuyển đổi dữ liệu top SHAP features và lịch sử giao dịch trễ hạn thành báo cáo chẩn đoán XAI chuẩn ngôn ngữ tự nhiên tiếng Việt.
+- Tự động phân luồng hành động vận hành (Smart Action Trigger): Khóa thẻ tức thì, yêu cầu sinh trắc học bổ sung hoặc chuyển hồ sơ Fraud Ops.
