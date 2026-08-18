@@ -38,7 +38,7 @@ graph TD
 * **Logic xử lý**:
   - **Kinematic Geofraud**: Phát hiện khoảng cách và vận tốc di chuyển bất khả thi giữa 2 giao dịch liên tiếp $v = \frac{\Delta d}{\Delta t} > 800\text{ km/h}$.
   - **Brute-force & ATO Alert**: Đếm tần suất xuất hiện chuỗi lỗi `Bad PIN`, `Bad CVV`, `Bad Expiration` trong cửa sổ trượt 15–60 phút, đặc biệt ngay sau khi đổi mã PIN (`year_pin_last_changed`).
-  - **Bust-Out Detector**: Cảnh báo khi tỷ lệ sử dụng hạn mức $\text{Credit Utilization} > 90\%$ đi kèm các giao dịch tại nhóm MCC rủi ro cao (**4829** Chuyển tiền, **5094** Vàng bạc, **7995** Cờ bạc).
+  - **Bust-Out Detector**: Cảnh báo khi tỷ lệ sử dụng hạn mức $\text{Credit Utilization} > 90\%$ đi kèm các giao dịch tại mọi nhóm MCC có rủi ro (**4829** Chuyển tiền, **5094** Vàng bạc, **7995** Cờ bạc, 7393 (Detective/Security), 8111 (Legal Services), 5813 (Drinking Places), 5921 (Package Stores), 5816 (Digital Goods - Games)).
 
 ### **Tầng 3: Intelligent Decisioning & XAI Dashboard (Analytics & BI Layer)**
 * **Mục tiêu**: Chuyển hóa điểm rủi ro phức tạp thành hành động vận hành thực tế và báo cáo bằng tiếng Việt tự nhiên.
