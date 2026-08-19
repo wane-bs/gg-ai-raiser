@@ -2,6 +2,7 @@ Dựa trên đặc tính dữ liệu sau khi làm sạch (1,845 khách hàng, 14
 
 Mỗi khung đều có cấu trúc nhãn mục tiêu cụ thể để bạn dễ dàng đưa vào so sánh thực nghiệm giữa **Phân loại (Classification)**, **Hồi quy (Regression)** và **Phân cụm (Clustering)**.
 
+Thực hiện backtest và kiểm thử trên cả 3 gợi ý và framework để xem coi đâu là phương pháp tối ưu.
 ---
 
 ## Gợi Ý 1: Khung Phân Tầng Rủi Ro & Dấu Hiệu Trốn Nợ (Early-Warning & Evader Framework)
