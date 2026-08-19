@@ -367,11 +367,35 @@ axes[2, 0].set_title(f'Debt-to-Income (DIT) vs Age (r = {corr_age_dit:.4f})')
 axes[2, 0].set_xlabel('Age')
 axes[2, 0].set_ylabel('DIT Ratio')
 
-# Subplot 6: Line plot xu hướng DIT trung bình theo năm Onboarding
-sns.lineplot(x='first_card_year', y='dit', data=dit_by_onboard_year, ax=axes[2, 1], color='darkorange', marker='o', linewidth=2.5)
-axes[2, 1].set_title('Mean DIT by First Card Onboarding Year')
-axes[2, 1].set_xlabel('Onboarding Year')
-axes[2, 1].set_ylabel('Mean DIT Ratio')
+# Subplot 6: Phân tích tương quan DIT với tổng thu nhập năm thực tế combo với line chart về độ tuổi của user
+df_age_grouped = df_users_valid.groupby('current_age').agg({
+    'dit': 'mean',
+    'yearly_income_num': 'mean'
+}).reset_index()
+corr_dit_income = df_users_valid['dit'].corr(df_users_valid['yearly_income_num'])
+
+ax1 = axes[2, 1]
+color_dit = 'darkorange'
+ax1.set_xlabel('Age')
+ax1.set_ylabel('Mean DIT Ratio', color=color_dit)
+sns.lineplot(x='current_age', y='dit', data=df_age_grouped, ax=ax1, color=color_dit, marker='o', linewidth=2, label='Mean DIT')
+ax1.tick_params(axis='y', labelcolor=color_dit)
+ax1.yaxis.grid(False)
+
+ax2 = ax1.twinx()
+color_income = 'teal'
+ax2.set_ylabel('Mean Yearly Income ($)', color=color_income)
+sns.lineplot(x='current_age', y='yearly_income_num', data=df_age_grouped, ax=ax2, color=color_income, marker='s', linewidth=2, label='Mean Income')
+ax2.tick_params(axis='y', labelcolor=color_income)
+ax2.get_yaxis().set_major_formatter(plt.FuncFormatter(lambda x, loc: "{:,}".format(int(x))))
+ax2.yaxis.grid(False)
+
+# Merge legends
+lines1, labels1 = ax1.get_legend_handles_labels()
+lines2, labels2 = ax2.get_legend_handles_labels()
+ax1.legend(lines1 + lines2, labels1 + labels2, loc='upper right')
+ax1.set_title(f'Mean DIT & Income by Age (r = {corr_dit_income:.4f})')
+
 
 plt.tight_layout()
 plt.savefig(chart_path_layer2, dpi=300)
@@ -500,7 +524,8 @@ for _, row in mcc_utilization.iterrows():
 md_content += f"""
 ### 3.4. Phân tích tương quan mức DIT (Debt-to-Income) của người dùng
 * **Tương quan DIT vs Độ tuổi:** Hệ số tương quan Pearson là **{corr_age_dit:.4f}**. Điều này chỉ ra mối quan hệ tuyến tính vô cùng yếu giữa tuổi và tỷ lệ nợ trên thu nhập, cho thấy mức nợ phân phối tự do trên các nhóm tuổi khác nhau.
-* **Tương quan DIT theo Chuỗi thời gian Onboarding:** Xu hướng biến động DIT trung bình của các thế hệ khách hàng dựa trên năm mở tài khoản thẻ tín dụng đầu tiên được minh họa chi tiết ở biểu đồ dưới. Khách hàng onboard giai đoạn 2000-2005 có xu hướng duy trì DIT cao hơn rõ rệt so với nhóm onboard giai đoạn cận kề 2020.
+* **Tương quan DIT và Thu nhập theo Độ tuổi:** Sự kết hợp giữa tỷ lệ nợ trên thu nhập (DIT) trung bình và Tổng thu nhập năm thực tế trung bình theo từng độ tuổi (Pearson r = {corr_dit_income:.4f}) được minh họa chi tiết ở biểu đồ dưới. Biểu đồ combo cho thấy mối quan hệ tương hỗ giữa thu nhập tích lũy và mức độ nợ qua các nhóm tuổi khác nhau của khách hàng.
+
 
 ---
 

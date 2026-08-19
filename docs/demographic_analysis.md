@@ -113,7 +113,8 @@ Các nhóm người dùng rác được loại bỏ khỏi dataset:
 
 ### 3.4. Phân tích tương quan mức DIT (Debt-to-Income) của người dùng
 * **Tương quan DIT vs Độ tuổi:** Hệ số tương quan Pearson là **-0.2355**. Điều này chỉ ra mối quan hệ tuyến tính vô cùng yếu giữa tuổi và tỷ lệ nợ trên thu nhập, cho thấy mức nợ phân phối tự do trên các nhóm tuổi khác nhau.
-* **Tương quan DIT theo Chuỗi thời gian Onboarding:** Xu hướng biến động DIT trung bình của các thế hệ khách hàng dựa trên năm mở tài khoản thẻ tín dụng đầu tiên được minh họa chi tiết ở biểu đồ dưới. Khách hàng onboard giai đoạn 2000-2005 có xu hướng duy trì DIT cao hơn rõ rệt so với nhóm onboard giai đoạn cận kề 2020.
+* **Tương quan DIT và Thu nhập theo Độ tuổi:** Sự kết hợp giữa tỷ lệ nợ trên thu nhập (DIT) trung bình và Tổng thu nhập năm thực tế trung bình theo từng độ tuổi (Pearson r = 0.0159) được minh họa chi tiết ở biểu đồ dưới. Biểu đồ combo cho thấy mối quan hệ tương hỗ giữa thu nhập tích lũy và mức độ nợ qua các nhóm tuổi khác nhau của khách hàng.
+
 
 ---
 
