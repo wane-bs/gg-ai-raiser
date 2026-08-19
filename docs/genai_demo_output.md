@@ -2,15 +2,13 @@
 > **Hệ thống:** SmartShield GenAI Decision Router  
 > **Model sử dụng:** `gemini-3.6-flash`
 
-
-
 Báo cáo này được sinh tự động bởi module `src/models/genai_router.py` sử dụng nhãn ML dự báo để định tuyến và gọi Gemini API với 3 hệ thống System Prompts khác nhau.
 
 ---
 ## 📌 KỊCH BẢN 1: LOW RISK
 * **Chế độ định tuyến:** `Explainable AI Underwriting Report (Gợi ý 1)`
 
-### 📝 Kết quả báo cáo từ Gemini API:
+### 📝 Báo cáo sinh từ Gemini API:
 ### 🧬 BẢN ĐÁNH GIÁ RỦI RO TÍN DỤNG (CREDIT RISK MEMORANDUM)
 * **Mã khách hàng:** `1042`
 * **Điểm rủi ro ML:** `12.5` (HIGH RISK / DEBT EVADER)
@@ -29,7 +27,7 @@ Báo cáo này được sinh tự động bởi module `src/models/genai_router.
 ## 📌 KỊCH BẢN 2: MEDIUM RISK
 * **Chế độ định tuyến:** `Smart Collection & Debt Restructuring (Gợi ý 2)`
 
-### 📝 Kết quả báo cáo từ Gemini API:
+### 📝 Báo cáo sinh từ Gemini API:
 ### 📊 BẢN ĐỀ XUẤT GÓI TÁI CẤU TRÚC NỢ (DEBT RESTRUCTURING PROPOSAL)
 - **Mã khách hàng:** `1408`
 - **Thu nhập khả dụng hàng tháng:** `$3,000.0`
@@ -53,7 +51,7 @@ Báo cáo này được sinh tự động bởi module `src/models/genai_router.
 ## 📌 KỊCH BẢN 3: HIGH RISK
 * **Chế độ định tuyến:** `Skip-Tracing & Field Investigation (Gợi ý 3)`
 
-### 📝 Kết quả báo cáo từ Gemini API:
+### 📝 Báo cáo sinh từ Gemini API:
 ### 🛡️ HỒ SƠ ĐỊNH VỊ KHÁCH HÀNG THỰC ĐỊA (FIELD RECOVERY BRIEF)
 * **Mã khách hàng:** `1822`
 * **Trạng thái thu hồi:** `Loss of Contact / High Evasion Risk`
