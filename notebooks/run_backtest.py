@@ -45,9 +45,9 @@ def main():
     print(leaderboard.to_string(index=False))
 
     # 1. Save Leaderboard chart
-    docs_dir = os.path.join(base_dir, "docs")
-    os.makedirs(docs_dir, exist_ok=True)
-    chart_path = os.path.join(docs_dir, "backtest_leaderboard.png")
+    images_dir = os.path.join(base_dir, "docs", "assets", "images")
+    os.makedirs(images_dir, exist_ok=True)
+    chart_path = os.path.join(images_dir, "backtest_leaderboard.png")
 
     plt.figure(figsize=(14, 8))
     sns.set_theme(style="whitegrid")
@@ -60,12 +60,12 @@ def main():
         hue='Framework',
         palette='viridis'
     )
-    plt.title('Top 10 Model Performances by F1-Score across Frameworks', fontsize=14, fontweight='bold')
-    plt.xlabel('F1-Score', fontsize=12)
-    plt.ylabel('Model Architecture', fontsize=12)
-    plt.xlim(0, 1.05)
-
-    # Add numeric labels on bars
+    ax.set_title('Top ML Models Leaderboard (F1-Score / PR-AUC Comparison)', fontsize=15, fontweight='bold')
+    ax.set_xlabel('F1-Score (Positive Class)', fontsize=12)
+    ax.set_ylabel('Model & Framework Strategy', fontsize=12)
+    ax.set_xlim(0, 1.05)
+    
+    # Add values on bars
     for p in ax.patches:
         width = p.get_width()
         if width > 0:
@@ -78,8 +78,10 @@ def main():
     plt.close()
     print(f"\nSaved Leaderboard chart to {chart_path}")
 
-    # 2. Save detailed Markdown report to docs/backtest_results.md
-    report_path = os.path.join(docs_dir, "backtest_results.md")
+    # 2. Save detailed Markdown report to docs/03_analytics_experiments/backtest_results.md
+    experiments_dir = os.path.join(base_dir, "docs", "03_analytics_experiments")
+    os.makedirs(experiments_dir, exist_ok=True)
+    report_path = os.path.join(experiments_dir, "backtest_results.md")
 
     best_model = leaderboard.iloc[0]
     

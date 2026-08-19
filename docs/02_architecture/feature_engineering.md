@@ -1,6 +1,7 @@
 # Feature Engineering & Behavioral Analysis (Risk Tech Data Pipeline)
 ## SmartShield Feature Architecture & Error Analysis
 
+> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)  
 > **Tài liệu**: Thiết kế tập đặc trưng nghiệp vụ phục vụ mô hình phân loại rủi ro và luật cảnh báo gian lận.  
 > **Nguồn dữ liệu thô**: Bộ dữ liệu Banking & Finance (4 bảng: `users_data`, `cards_data`, `transactions_data`, `mcc_codes`).
 

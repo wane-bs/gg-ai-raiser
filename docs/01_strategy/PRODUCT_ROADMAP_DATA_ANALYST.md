@@ -1,10 +1,13 @@
 # **KẾ HOẠCH PHÁT TRIỂN SẢN PHẨM: "SMARTSHIELD - DIGITAL ONBOARDING & CONTINUOUS IDENTITY ASSURANCE ENGINE"**
 
-**Target Team:** Anti-Fraud | Risk Technology (Home Credit Vietnam)
+> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)
 
-**Position Track:** Data Analyst (Home Racer 2026)
+**Target Team:** Anti-Fraud | Risk Technology (Home Credit Vietnam)  
+**Position Track:** Data Analyst (Home Racer 2026)  
+**Định vị ứng viên:** Triple-Core Data Strategist ($\text{Risk Tech} \times \text{Big Data} \times \text{Portfolio Analytics}$)  
 
-**Định vị ứng viên:** Triple-Core Data Strategist ($\text{Risk Tech} \times \text{Big Data} \times \text{Portfolio Analytics}$)
+---
+
 
 ## **1. Bối Cảnh & Định Hướng Bài Toán (Executive Summary)**
 

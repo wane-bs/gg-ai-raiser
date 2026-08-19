@@ -111,9 +111,27 @@ uvicorn src.api.main:app --host 0.0.0.0 --port 8080 --reload
 
 ---
 
-## 5. 📚 Tài Liệu Tham Khảo Kỹ Thuật (Documentation Index)
+## 5. 📚 Hệ Thống Tài Liệu Kỹ Thuật (Documentation Portal)
 
-* 📄 [Kiến Trúc & Luồng Dữ Liệu SmartShield](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/SMARTSHIELD_ARCHITECTURE.md)
-* 📄 [Báo Cáo Phân Tích Thị Trường & USP](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/MARKET_USP_ANALYSIS.md)
-* 📄 [Báo Cáo Ý Tưởng Sản Phẩm & ERD](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/EXECUTIVE_PRODUCT_CONCEPT.md)
-* 📄 [Quy Chế & Hướng Dẫn Nộp Bài GDG Cloud HCMC](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/GOAL.md)
+Toàn bộ tài liệu phân tích nghiệp vụ, kiến trúc, thực nghiệm ML và GenAI được lưu trữ và lập chỉ mục chi tiết tại **[docs/index.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md)**:
+
+### 🏛️ Phân Hệ 1: Chiến Lược & Nghiệp Vụ (`docs/01_strategy/`)
+* 📄 [Bản Đồ Chỉ Mục Toàn Diện (Documentation Portal)](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md)
+* 📄 [Báo Cáo Ý Tưởng Sản Phẩm & ERD](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/01_strategy/EXECUTIVE_PRODUCT_CONCEPT.md)
+* 📄 [Báo Cáo Phân Tích Thị Trường & USP](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/01_strategy/MARKET_USP_ANALYSIS.md)
+* 📄 [Kế Hoạch Phát Triển Sản Phẩm (Data Analyst Track)](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/01_strategy/PRODUCT_ROADMAP_DATA_ANALYST.md)
+* 📄 [Quy Chế & Hướng Dẫn Nộp Bài GDG Cloud HCMC](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/01_strategy/GOAL.md)
+
+### ⚙️ Phân Hệ 2: Kiến Trúc & Thiết Kế Kỹ Thuật (`docs/02_architecture/`)
+* 📄 [Kiến Trúc & Luồng Dữ Liệu SmartShield](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/02_architecture/SMARTSHIELD_ARCHITECTURE.md)
+* 📄 [Từ Điển Đặc Trưng & Cơ Chế Giám Sát Hành Vi (Tầng 1 & 2)](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/02_architecture/feature_engineering.md)
+* 📄 [Đặc Tả Kiến Trúc 3 Chế Độ Tầng 3 GenAI Profiler (Gemini API)](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/02_architecture/tang3genapi.md)
+
+### 📊 Phân Hệ 3: Phân Tích Dữ Liệu & Thực Nghiệm Mô Hình (`docs/03_analytics_experiments/`)
+* 📄 [Báo Cáo Phân Tích Nhân Khẩu Học (Tầng 1 EDA)](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/03_analytics_experiments/demographic_analysis.md)
+* 📄 [Báo Cáo Tổng Hợp Đa Tầng Rủi Ro](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/03_analytics_experiments/integrated_risk_analysis.md)
+* 📄 [Đặc Tả 3 Khung Phân Loại ML & Chiến Lược Backtest](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/03_analytics_experiments/backtestml.md)
+* 📄 [Báo Cáo Kết Quả Thực Nghiệm Backtest ML (Leaderboard)](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/03_analytics_experiments/backtest_results.md)
+* 📄 [Báo Cáo Kiểm Thử Tự Động Định Tuyến GenAI](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/03_analytics_experiments/genai_demo_output.md)
+
+

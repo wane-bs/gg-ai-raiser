@@ -41,9 +41,10 @@ print("\nReference year distribution:")
 print(ref_year_counts)
 
 # Let's write the analysis report to a markdown file and save the charts.
-os.makedirs(os.path.join(base_dir, "docs"), exist_ok=True)
-report_md_path = os.path.join(base_dir, "docs", "demographic_analysis.md")
-chart_path = os.path.join(base_dir, "docs", "demographic_charts.png")
+os.makedirs(os.path.join(base_dir, "docs", "03_analytics_experiments"), exist_ok=True)
+os.makedirs(os.path.join(base_dir, "docs", "assets", "images"), exist_ok=True)
+report_md_path = os.path.join(base_dir, "docs", "03_analytics_experiments", "demographic_analysis.md")
+chart_path = os.path.join(base_dir, "docs", "assets", "images", "demographic_charts.png")
 
 # Set up matplotlib style
 sns.set_theme(style="whitegrid")
@@ -92,7 +93,7 @@ def get_age_group(age):
 
 df_users_cards['age_group'] = df_users_cards['current_age'].apply(get_age_group)
 
-chart_path_correlation = os.path.join(base_dir, "docs", "correlation_charts.png")
+chart_path_correlation = os.path.join(base_dir, "docs", "assets", "images", "correlation_charts.png")
 
 # Plot 2: Correlation Analysis
 fig, axes = plt.subplots(1, 2, figsize=(14, 6))
@@ -329,7 +330,7 @@ dit_by_onboard_year = df_users_valid.dropna(subset=['first_card_year']).groupby(
 
 
 # D. Generate Advanced Layer 2 Visualizations
-chart_path_layer2 = os.path.join(base_dir, "docs", "layer2_risk_charts.png")
+chart_path_layer2 = os.path.join(base_dir, "docs", "assets", "images", "layer2_risk_charts.png")
 fig, axes = plt.subplots(3, 2, figsize=(16, 18))
 
 # Subplot 1: Phân bố số giao dịch theo dải vận tốc

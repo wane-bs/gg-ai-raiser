@@ -1,6 +1,12 @@
-Dựa trên kết quả backtest (Framework 2 & 1 với XGBoost/LightGBM đạt hiệu năng tối ưu ), ma trận đặc trưng SHAP (DTI, Credit Utilization, Tần suất lỗi Insufficient Balance, Nhóm MCC đỏ 4829/5094/7995, Lệch địa bàn ) và cấu trúc dự án chuẩn modular (`configs/`, `src/`), dưới đây là **3 gợi ý chuẩn hóa kiến trúc System Prompt (`.md`) và Payload Prompt (`.json`) cho Tầng 3 Gemini API**.
+# Thiết Kế Kiến Trúc 3 Chế Độ Định Tuyến GenAI Profiler (Gemini API)
+## SmartShield Layer 3 Intelligent Decisioning Engine
 
-## sử dụng cả 3 gợi ý, tạo thêm 1 module tổ chức để quyết định tự động chế độ (gợi ý) nào sẽ được chuyển cho gen api ##
+> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)  
+> **Chủ đề**: `#BuildwithGoogleAI` | Gemini 2.5 Flash API Integration
+
+---
+
+Dựa trên kết quả backtest (Framework 2 & 1 với XGBoost/LightGBM đạt hiệu năng tối ưu), ma trận đặc trưng SHAP (DTI, Credit Utilization, Tần suất lỗi Insufficient Balance, Nhóm MCC đỏ 4829/5094/7995, Lệch địa bàn) và cấu trúc dự án chuẩn modular (`configs/`, `src/`), dưới đây là **3 gợi ý chuẩn hóa kiến trúc System Prompt (`.md`) và Payload Prompt (`.json`) cho Tầng 3 Gemini API**.
 
 ---
 

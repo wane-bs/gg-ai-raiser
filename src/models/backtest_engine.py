@@ -1,7 +1,7 @@
 """
 Module BacktestEngine cho eKYC & Anti-Fraud Machine Learning Benchmarking.
 Hỗ trợ so sánh thực nghiệm 3 thuật toán: LightGBM, XGBoost, Isolation Forest
-trên 3 Khung logic (docs/backtestml.md) và 2 Chiến lược Chia tập Data Split (8:1:1).
+trên 3 Khung logic (docs/03_analytics_experiments/backtestml.md) và 2 Chiến lược Chia tập Data Split (8:1:1).
 """
 
 import os

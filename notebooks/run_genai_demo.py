@@ -126,8 +126,8 @@ def main():
         except Exception as e:
             print(f"[Thất bại] Lỗi khi xử lý {title}: {e}")
 
-    # 3. Xuất kết quả demo ra file docs/genai_demo_output.md
-    docs_dir = os.path.join(base_dir, "docs")
+    # 3. Xuất kết quả demo ra file docs/03_analytics_experiments/genai_demo_output.md
+    docs_dir = os.path.join(base_dir, "docs", "03_analytics_experiments")
     os.makedirs(docs_dir, exist_ok=True)
     output_file = os.path.join(docs_dir, "genai_demo_output.md")
     

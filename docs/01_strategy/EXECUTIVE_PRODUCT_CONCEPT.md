@@ -1,6 +1,7 @@
 # Executive Product Concept & Technical Architecture
 ## SmartShield - Digital Onboarding & Continuous Identity Assurance Engine
 
+> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)  
 > **Target Team**: Anti-Fraud | Risk Technology (Home Credit Vietnam)  
 > **Position Track**: Data Analyst (Home Racer 2026)  
 > **Candidate Positioning**: Triple-Core Data Strategist ($\text{Risk Tech} \times \text{Big Data} \times \text{Portfolio Analytics}$)  

@@ -1,6 +1,10 @@
 # Quy chế & Hướng dẫn Nộp bài Dự thi AI Riser Vietnam 2026: Vibe Coding Day
 ## SmartShield Product Submission & Evaluation Guide
 
+> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)
+
+---
+
 ## 1. Thông Tin Ban Tổ Chức & Kênh Chính Thức
 * **Đơn vị tổ chức**: Google Developer Groups (GDG Cloud HCMC)
 * **Trang chủ GDG Cloud HCMC**: [GDG Cloud HCMC Official Page](https://gdg.community.dev/gdg-cloud-hcmc/)

@@ -1,4 +1,6 @@
-# BÁO CÁO TOÀN DIỆN PHÂN TÍCH NHÂN KHẨU HỌC & TẦNG 2 SMARTSHIELD SYSTEM
+# BÁO CÁO TỔNG HỢP PHÂN TÍCH NHÂN KHẨU HỌC & ĐA TẦNG RỦI RO SMARTSHIELD
+
+> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)
 
 ---
 
@@ -67,8 +69,9 @@ Các nhóm người dùng rác được loại bỏ khỏi dataset:
 ## 📊 PHẦN 4: HÌNH ẢNH TRỰC QUAN HÓA CÁC CHỈ SỐ
 
 ### 4.1. Thống kê tổng quan và tương quan
-![Demographic Charts](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/demographic_charts.png)
-![Correlation Charts](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/correlation_charts.png)
+![Demographic Charts](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/assets/images/demographic_charts.png)
+![Correlation Charts](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/assets/images/correlation_charts.png)
 
 ### 4.2. Biểu đồ chỉ số rủi ro Tầng 2 (SmartShield Behavioral)
-![Layer 2 Risk Charts](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/layer2_risk_charts.png)
+![Layer 2 Risk Charts](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/assets/images/layer2_risk_charts.png)
+

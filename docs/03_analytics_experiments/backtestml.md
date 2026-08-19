@@ -1,8 +1,15 @@
+# Đặc Tả 3 Khung Phân Loại Rủi Ro & Chiến Lược Thực Nghiệm Backtest ML
+## SmartShield Predictive Risk Frameworks
+
+> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)  
+> **Chủ đề**: Machine Learning Benchmarking & Data Splitting Strategies (User Time vs Txn Time)
+
+---
+
 Dựa trên đặc tính dữ liệu sau khi làm sạch (1,845 khách hàng, 142,782 giao dịch sạch, các tín hiệu đòn bẩy DTI, chuỗi lỗi giao dịch, mã ngành rủi ro cao và vận tốc không gian), dưới đây là **3 khung logic phân loại (Classification Frameworks)** được thiết kế theo 3 góc nhìn bài toán khác nhau.
 
 Mỗi khung đều có cấu trúc nhãn mục tiêu cụ thể để bạn dễ dàng đưa vào so sánh thực nghiệm giữa **Phân loại (Classification)**, **Hồi quy (Regression)** và **Phân cụm (Clustering)**.
 
-Thực hiện backtest và kiểm thử trên cả 3 gợi ý và framework để xem coi đâu là phương pháp tối ưu.
 ---
 
 ## Gợi Ý 1: Khung Phân Tầng Rủi Ro & Dấu Hiệu Trốn Nợ (Early-Warning & Evader Framework)
