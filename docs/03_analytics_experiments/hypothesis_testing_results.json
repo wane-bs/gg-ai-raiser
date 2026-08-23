@@ -1,0 +1,74 @@
+{
+    "h1a_kruskal": {
+        "stat": 59.19049584251336,
+        "p_value": 8.753322412011965e-13,
+        "interpretation": "Co su khac biet ro ret ve so luong giao dich giua cac nhom tuoi."
+    },
+    "h1_summary": [
+        {
+            "age_bracket": "18-24",
+            "user_count": 303,
+            "avg_tx_count": 3.102310231023102,
+            "zero_tx_users": 301,
+            "fraud_user_count": 0,
+            "avg_error_rate": 0.00015823664247957897
+        },
+        {
+            "age_bracket": "25-60",
+            "user_count": 1267,
+            "avg_tx_count": 89.41199684293606,
+            "zero_tx_users": 1049,
+            "fraud_user_count": 1,
+            "avg_error_rate": 0.002806964751082412
+        },
+        {
+            "age_bracket": "61-84",
+            "user_count": 375,
+            "avg_tx_count": 97.72,
+            "zero_tx_users": 304,
+            "fraud_user_count": 0,
+            "avg_error_rate": 0.0034950010418842528
+        },
+        {
+            "age_bracket": "85+",
+            "user_count": 55,
+            "avg_tx_count": 115.52727272727273,
+            "zero_tx_users": 43,
+            "fraud_user_count": 0,
+            "avg_error_rate": 0.004249617297154275
+        }
+    ],
+    "h1b_chi2_fraud": {
+        "chi2_stat": 0.5788213759602769,
+        "p_value": 0.901263152765221,
+        "interpretation": "Khong co su khac biet y nghia ve ty le gian lan giua cac nhom tuoi."
+    },
+    "h2a_wilcoxon_cards": {
+        "stat": 0.0,
+        "p_value": 1.0,
+        "interpretation": "So the tu khai bao va thuc te giong nhau hoan toan tren toan bo users."
+    },
+    "h2b_age_income_correlation": {
+        "pearson_r": -0.11431642144442627,
+        "pearson_p": 2.9596013870075383e-07,
+        "spearman_rho": -0.16080998836537244,
+        "spearman_p": 4.680251600342007e-13,
+        "interpretation": "Tuong quan Tuoi vs Thu nhap co y nghia thong ke."
+    },
+    "h2c_age_cards_correlation": {
+        "pearson_r": 0.4841892446795141,
+        "pearson_p": 4.587335938392102e-118,
+        "interpretation": "Tuong quan Tuoi vs So luong the thuc te co y nghia thong ke."
+    },
+    "h3a_junk_vs_fraud": {
+        "chi2_stat": 0.0,
+        "p_value": 1.0,
+        "interpretation": "Junk Users cu KHONG co ty le gian lan khac biet ro ret (p > 0.05). Loc Junk cu bi sai lech."
+    },
+    "h3b_junk_vs_churn": {
+        "junk_churn_rate": 0.8193548387096774,
+        "non_junk_churn_rate": 0.8520325203252033,
+        "total_junk_count": 155,
+        "junk_churn_count": 127
+    }
+}
