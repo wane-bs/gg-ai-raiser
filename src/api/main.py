@@ -3,6 +3,10 @@ Main FastAPI Application for SmartShield Engine
 Continuous Identity Assurance & Behavioral Risk Engine
 """
 
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
 from fastapi import FastAPI, HTTPException, status
 from typing import Dict, Any, List
 from datetime import datetime, timezone

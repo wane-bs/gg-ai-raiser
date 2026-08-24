@@ -116,20 +116,44 @@ Chúng tôi đã viết mã nguồn tự động hóa tối ưu hóa notebook [`
 
 ## 4. Bảng tổng hợp Kết quả Kiểm định Thống kê
 
-| STT | Giả thuyết nghiệp vụ kiểm định | Phép kiểm định thống kê sử dụng | Chỉ số thống kê ($t$/$H$/$\chi^2$) | Trị số $p$-value | Kết luận nghiệp vụ (Fact-based) |
-| :--- | :--- | :--- | :---: | :---: | :--- |
-| 1 | Sự khác biệt hoạt động (Tx Count) giữa các nhóm tuổi | Kruskal-Wallis Test | $55.45$ | **$8.7533 \times 10^{-13}$** | Có ý nghĩa thống kê; tất cả các nhóm tuổi đều hoạt động rất tích cực (không phải rác/ảo). |
-| 2 | Mối tương quan giữa nhóm tuổi và hành vi gian lận thực tế | Chi-Square ($\chi^2$) Independence | $0.579$ | **$0.9013$** | Không có ý nghĩa thống kê; rủi ro gian lận phân bố ngẫu nhiên theo tuổi. |
-| 3 | Sự sai lệch giữa Số thẻ tự khai báo và Số thẻ thực tế | Wilcoxon Signed-Rank (Paired) | $0.0$ | **$1.0000$** | Khớp nhau hoàn toàn 100%; biểu đồ đối chiếu là dư thừa và đã bị lược bỏ. |
+| STT | Giả thuyết nghiệp vụ kiểm định | Phép kiểm định thống kê sử dụng | Chỉ số thống kê ($H$/$\chi^2$/$U$/$\rho$/$r$) | Trị số $p$-value | Kết luận nghiệp vụ (Fact-based) |
+| :---: | :--- | :--- | :---: | :---: | :--- |
+| 1 | Sự khác biệt hoạt động (Tx Count) giữa các nhóm tuổi | Kruskal-Wallis Test | $H = 59.1905$ | **$8.7533 \times 10^{-13}$** | Có ý nghĩa thống kê; tất cả các nhóm tuổi đều hoạt động rất tích cực (không phải rác/ảo). |
+| 2 | Mối tương quan giữa nhóm tuổi và hành vi gian lận thực tế | Chi-Square ($\chi^2$) Independence | $\chi^2 = 0.5788$ | **$0.9013$** | Không có ý nghĩa thống kê; rủi ro gian lận phân bố ngẫu nhiên theo tuổi. |
+| 3 | Sự sai lệch giữa Số thẻ tự khai báo và Số thẻ thực tế | Wilcoxon Signed-Rank (Paired) | $W = 0.0$ | **$1.0000$** | Khớp nhau hoàn toàn 100%; số thẻ khai báo trùng khớp tuyệt đối với số thẻ thực tế. |
 | 4 | Mối tương quan tuyến tính giữa Tuổi tác và Thu nhập năm | Spearman Rank Correlation | $\rho = -0.1608$ | **$4.6803 \times 10^{-13}$** | Có ý nghĩa thống kê; xu hướng thu nhập giảm nhẹ khi tuổi tăng. |
-| 5 | Tỷ lệ gian lận thực tế của nhóm Junk Users cũ | Chi-Square ($\chi^2$) với Yates Correction | $0.0$ | **$1.0000$** | Không có ý nghĩa thống kê; bộ lọc rác cũ loại bỏ nhầm khách hàng tốt. |
-| 6 | Sự khác biệt tỷ lệ Churn khách quan (180 ngày) của Junk cũ | Tỷ lệ Churn chéo (Cohort) | $81.94\%$ vs $85.20\%$ | N/A | Tương đương nhau; Junk Users cũ thực chất là khách hàng bình thường bị churn. |
-| 7 | Tỷ lệ lỗi giao dịch giữa các loại MCC (Normal vs Red vs Orange) | Chi-Square ($\chi^2$) Independence | $82.72$ | **$1.0356 \times 10^{-18}$** | Có ý nghĩa thống kê; nhóm MCC Đỏ có tỷ lệ lỗi cao gấp đôi so với nhóm thường. |
-| 8 | Sự khác biệt tỷ lệ sử dụng hạn mức giữa các loại MCC | Kruskal-Wallis Test | $260.67$ | **$1.7242 \times 10^{-57}$** | Có ý nghĩa thống kê; nhóm MCC Cam có mức sử dụng hạn mức trung bình cao nhất. |
-| 9 | Sự khác biệt về giá trị giao dịch của Geofraud vs Thường | Mann-Whitney U Test (Một đuôi) | $132140$ | **$0.0955$** | Có ý nghĩa thống kê ở mức $\alpha = 0.10$; giá trị giao dịch Geofraud lớn gấp đôi. |
-| 10 | Tỷ lệ lỗi giao dịch của Geofraud vs Thường | Chi-Square ($\chi^2$) với Yates Correction | $0.0$ | **$1.0000$** | Không có ý nghĩa thống kê; Geofraud không khác biệt về tỷ lệ lỗi. |
-| 11 | Mối tương quan giữa tỷ lệ DIT và tuổi tác người dùng | Spearman Rank Correlation | $\rho = -0.2062$ | **$3.6186 \times 10^{-19}$** | Có ý nghĩa thống kê; khách hàng lớn tuổi hơn có tỷ lệ DIT thấp hơn. |
-| 12 | Mối tương quan giữa tỷ lệ DIT và thu nhập người dùng | Spearman Rank Correlation | $\rho = 0.0520$ | **$0.0256$** | Có ý nghĩa thống kê yếu; DIT tăng nhẹ khi thu nhập tăng. |
+| 5 | Mối tương quan tuyến tính giữa Tuổi tác và Số lượng thẻ | Pearson Correlation | $r = 0.4842$ | **$4.5873 \times 10^{-118}$** | Có ý nghĩa thống kê; người lớn tuổi sở hữu nhiều thẻ tín dụng thực tế hơn. |
+| 6 | Tỷ lệ gian lận thực tế của nhóm Junk Users cũ | Chi-Square ($\chi^2$) Independence | $\chi^2 = 0.0$ | **$1.0000$** | Không có ý nghĩa thống kê; bộ lọc rác cũ không phân tách được rủi ro gian lận. |
+| 7 | Sự khác biệt tỷ lệ Churn khách quan (180 ngày) của Junk cũ | Tỷ lệ Churn chéo (Cohort) | $81.94\%$ vs $85.20\%$ | N/A | Tương đương nhau; nhóm Junk cũ có tỷ lệ rời bỏ tương đương nhóm thường. |
+| 8 | Tỷ lệ lỗi giao dịch giữa các loại MCC (Normal vs Red vs Orange) | Chi-Square ($\chi^2$) Independence | $\chi^2 = 82.8231$ | **$1.0356 \times 10^{-18}$** | Có ý nghĩa thống kê; nhóm MCC Đỏ có tỷ lệ lỗi cao nhất ($2.95\%$). |
+| 9 | Sự khác biệt tỷ lệ sử dụng hạn mức giữa các loại MCC | Kruskal-Wallis Test | $H = 261.4052$ | **$1.7242 \times 10^{-57}$** | Có ý nghĩa thống kê; nhóm MCC Cam có mức sử dụng hạn mức trung bình cao nhất ($4.25$). |
+| 10 | Sự khác biệt về giá trị giao dịch của Geofraud vs Thường | Mann-Whitney U Test (Một đuôi) | $U = 110580.0$ | **$0.0955$** | Có ý nghĩa thống kê ở mức $\alpha = 0.10$; giá trị giao dịch Geofraud lớn gấp đôi ($98.00$ vs $41.66$). |
+| 11 | Tỷ lệ lỗi giao dịch của Geofraud vs Thường | Chi-Square ($\chi^2$) Independence | $\chi^2 = 0.0$ | **$1.0000$** | Không có ý nghĩa thống kê; Geofraud không khác biệt về tỷ lệ lỗi. |
+| 12 | Mối tương quan giữa tỷ lệ DIT và tuổi tác người dùng | Spearman Rank Correlation | $\rho = -0.2062$ | **$3.6186 \times 10^{-19}$** | Có ý nghĩa thống kê; khách hàng lớn tuổi hơn có tỷ lệ DIT thấp hơn. |
+| 13 | Mối tương quan giữa tỷ lệ DIT và thu nhập người dùng | Spearman Rank Correlation | $\rho = 0.0520$ | **$0.0256$** | Có ý nghĩa thống kê yếu; DIT tăng nhẹ khi thu nhập tăng. |
+
+---
+
+## 5. Đề xuất Tối ưu hóa Hệ thống SmartShield (Tầng 1, 2, 3)
+
+Dựa trên các kết quả thực chứng thống kê, chúng tôi đề xuất tối ưu hóa kiến trúc và các quy tắc của hệ thống SmartShield như sau:
+
+### 5.1. Tối ưu hóa Tầng 1: Tiền xử lý dữ liệu và eKYC Risk
+* **Loại bỏ bộ lọc Junk Data dựa trên ngưỡng nhân khẩu học tĩnh:** Bộ lọc cũ loại bỏ oan $155$ người dùng hoạt động bình thường mà không giúp phát hiện thêm gian lận ($p = 1.0$). Việc này làm giảm doanh thu tiềm năng. Thay vào đó, áp dụng bộ lọc **Objective Churn Window (180 ngày)** để nhận diện khách hàng ngừng hoạt động một cách khách quan dựa trên chuỗi thời gian giao dịch thực tế.
+* **Không gắn nhãn rủi ro dựa trên Độ tuổi:** Kiểm định Chi-Square chứng minh độ tuổi và tỷ lệ gian lận độc lập với nhau ($p = 0.9013 > 0.05$). Hệ thống không nên tự động gắn cờ hoặc áp đặt hạn mức thấp hơn đối với người dùng trẻ tuổi hoặc lớn tuổi.
+
+### 5.2. Tối ưu hóa Tầng 2: Continuous Behavioral Risk Engine
+* **Tái thiết kế luật ATO (Account Takeover):** Luật ATO cũ bị "chết" ($0$ giao dịch bị gắn cờ) do so khớp năm thay đổi PIN tĩnh với năm giao dịch. Đề xuất cải tiến:
+  - Tính toán khoảng cách thời gian động: Gắn cờ nếu giao dịch xảy ra trong vòng $30$ ngày kể từ thời điểm thay đổi PIN thực tế.
+  - Hạ ngưỡng cảnh báo brute-force: Giảm ngưỡng lỗi PIN/CVV liên tiếp xuống $\ge 2$ lần/giờ (vì trong dữ liệu thực tế mức lỗi tối đa chỉ đạt $2$).
+* **Gia tăng trọng số rủi ro cho Geofraud:** Mặc dù Geofraud không đi kèm lỗi giao dịch ($p = 1.0$), kiểm định Mann-Whitney U chỉ ra số tiền giao dịch Geofraud lớn gấp đôi giao dịch thường ($98.00$ USD vs $41.66$ USD, có ý nghĩa ở mức $\alpha = 0.10$). Điều này chứng tỏ kẻ gian thực hiện Geofraud nhằm cash-out số tiền lớn. Cần nhân điểm rủi ro của giao dịch Geofraud lên gấp $1.5$ lần bình thường.
+* **Nâng điểm rủi ro cho Red MCCs:** Nhóm MCC Red có tỷ lệ lỗi cao vượt trội ($2.95\%$, $p < 0.05$). Giao dịch thuộc nhóm MCC Red cần được kiểm tra kỹ hơn qua xác thực đa yếu tố (MFA).
+
+### 5.3. Tối ưu hóa Tầng 3: GenAI Decision Router
+* **Tích hợp kết quả dự đoán của LightGBM làm tín hiệu đầu vào chính:** Mô hình LightGBM đạt F1-Score vượt trội trong backtest sẽ cung cấp nhãn rủi ro chính xác nhất cho GenAI Router định tuyến.
+* **Tối ưu hóa Prompts dựa trên phân nhóm rủi ro thực tế:**
+  - *Low Risk (Class 0):* Sử dụng prompt tối giản để Gemini phản hồi nhanh và giảm chi phí token.
+  - *High Risk (Class 1 + Alerts):* Bổ sung thông số DIT thực tế và chi tiết Geofraud vào prompt để mô hình Gemini sinh báo cáo điều tra chuyên sâu và đề xuất giải thích cụ thể cho khách hàng bằng ngôn ngữ tự nhiên.
 
 ---
 *Báo cáo được phê duyệt và lưu trữ tự động.*
