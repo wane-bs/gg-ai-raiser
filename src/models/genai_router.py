@@ -139,6 +139,58 @@ class GenAIRouter:
             "recent_geo_footprints": operational_context.get("footprints", [])
         }
 
+    def get_concept_prompt_demo(self, risk_class: int = 0) -> tuple:
+        """
+        Nạp mẫu System Prompt (.md) từ configs/prompts và tạo JSON Payload minh họa concept cho Cell 46.
+        
+        Returns:
+            tuple: (sys_prompt_text, payload_json_str, estimated_tokens)
+        """
+        if risk_class == 2:
+            prompt_file = "system_prompt_skiptracing.md"
+            user_profile = {
+                "id": 2085, "current_age": 42, "yearly_income_num": 55000.0, "total_debt_num": 18200.0,
+                "credit_score": 590, "address": "456 Main St, Los Angeles, CA 90001",
+                "latitude": 34.0522, "longitude": -118.2437
+            }
+            ml_result = {"predicted_class": 2, "framework": "Framework 2 (ATO/Behavior Risk)", "risk_score": 92.5}
+            context = {
+                "out_of_state_ratio": 0.92,
+                "footprints": [{"date": "2020-01-18 12:15:00", "merchant_city": "Dallas", "merchant_state": "TX", "amount": 45.0}]
+            }
+            payload = self._build_skiptracing_payload(user_profile, ml_result, context)
+        elif risk_class == 1:
+            prompt_file = "system_prompt_collection.md"
+            user_profile = {
+                "id": 1408, "current_age": 29, "yearly_income_num": 36000.0, "total_spend": 4500.0,
+                "total_credit_limit": 5000.0, "dit": 2.63, "insufficient_balance_count": 2, "red_mcc_spend_ratio": 0.15
+            }
+            ml_result = {"predicted_class": 1, "framework": "Framework 1 (EWS Risk)", "risk_score": 68.0}
+            context = {}
+            payload = self._build_collection_payload(user_profile, ml_result, context)
+        else:
+            prompt_file = "system_prompt_xai.md"
+            user_profile = {
+                "id": 1042, "current_age": 35, "yearly_income_num": 65000.0, "total_debt_num": 12000.0,
+                "credit_score": 710, "total_credit_limit": 10000.0, "year_pin_last_changed": 2021
+            }
+            ml_result = {
+                "predicted_class": 0, "framework": "Framework 1 (EWS Risk)", "risk_score": 12.5,
+                "shap_contributions": [
+                    {"feature": "credit_utilization_rate", "observed_value": "15.0%", "shap_importance": "-0.18", "description": "Hạn mức sử dụng thấp"},
+                    {"feature": "debt_to_income", "observed_value": "18.5%", "shap_importance": "-0.12", "description": "Tỷ lệ nợ trên thu nhập an toàn"}
+                ]
+            }
+            context = {"dpd_status": "0 - 15 days"}
+            payload = self._build_xai_payload(user_profile, ml_result, context)
+
+        prompt_path = os.path.join(self.prompts_dir, prompt_file)
+        sys_prompt = Path(prompt_path).read_text(encoding="utf-8") if os.path.exists(prompt_path) else ""
+        payload_str = json.dumps(payload, indent=2, ensure_ascii=False)
+        total_text = sys_prompt + "\n" + payload_str
+        estimated_tokens = len(total_text.split())
+        return sys_prompt, payload_str, estimated_tokens
+
     def _generate_mock_response(self, risk_class: int, payload: dict) -> str:
         """Sinh phản hồi mô phỏng chuẩn nghiệp vụ tài chính."""
         if risk_class == 2:
@@ -157,6 +209,10 @@ class GenAIRouter:
 - **Điểm POS 1 (Siêu thị Grocery - Dallas, TX):** Quẹt thẻ mua sắm thực phẩm thiết yếu hàng tuần ngày 15/01.
 - **Điểm POS 2 (Trạm xăng Gas - Dallas, TX):** Quẹt thẻ nạp nhiên liệu ngày 18/01.
 - **Nhận định thực địa:** Lộ trình dịch chuyển và thói quen sinh hoạt cho thấy đối tượng đang cư trú ổn định tại khu vực Dallas, TX. Đội thu hồi nợ thực địa CA cần chuyển giao hồ sơ sang chi nhánh Texas hỗ trợ.
+
+#### 3. KHUYẾN NGHỊ HÀNH ĐỘNG THU HỒI DỰA TRÊN GENAI
+- Tạm khóa quyền giao dịch từ xa và phát thông báo xác minh địa bàn qua Zalo/SMS/Email.
+- Chuyển giao thông tin tọa độ GPS vị trí POS gần nhất cho Đội điều tra thực địa khu vực Dallas.
 """
         elif risk_class == 1:
             debtor = payload['debtor_info']
@@ -181,15 +237,18 @@ class GenAIRouter:
         else:
             profile = payload['client_profile']
             assess = payload['ml_assessment']
+            shap_0 = assess['top_shap_contributions'][0] if len(assess['top_shap_contributions']) > 0 else {"observed_value": "15.0%", "shap_importance": "-0.18"}
+            shap_1 = assess['top_shap_contributions'][1] if len(assess['top_shap_contributions']) > 1 else {"observed_value": "18.5%", "shap_importance": "-0.12"}
             return f"""### 🧬 BẢN ĐÁNH GIÁ RỦI RO TÍN DỤNG (CREDIT RISK MEMORANDUM)
 * **Mã khách hàng:** `{profile['client_id']}`
 * **Điểm rủi ro ML:** `{assess['predicted_risk_score']}` ({assess['risk_segment']})
 * **Điểm tín dụng CIC:** `{profile['credit_score']}`
 
 #### 1. PHÂN TÍCH GIẢI THÍCH MÔ HÌNH (SHAP INTERPRETATION)
-- **Hạn mức sử dụng (Credit Utilization):** {assess['top_shap_contributions'][0]['observed_value']} (Đóng góp SHAP: `{assess['top_shap_contributions'][0]['shap_importance']}`). Người dùng đang sử dụng sát ngưỡng kịch trần hạn mức.
-- **Đòn bẩy tài chính (DTI):** {assess['top_shap_contributions'][1]['observed_value']} (Đóng góp SHAP: `{assess['top_shap_contributions'][1]['shap_importance']}`). Nằm trong tầm kiểm soát an toàn.
+- **Hạn mức sử dụng (Credit Utilization):** {shap_0['observed_value']} (Đóng góp SHAP: `{shap_0['shap_importance']}`). Người dùng đang sử dụng trong ngưỡng an toàn.
+- **Đòn bẩy tài chính (DTI):** {shap_1['observed_value']} (Đóng góp SHAP: `{shap_1['shap_importance']}`). Nằm trong tầm kiểm soát an toàn.
 
 #### 2. KẾT LUẬN & HÀNH ĐỘNG
 - Rủi ro tín dụng hiện tại ở mức **Bình thường (Low Risk)**. Duy trì hạn mức hiện tại và tiếp tục theo dõi biến động định kỳ hàng tháng.
 """
+

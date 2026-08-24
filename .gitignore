@@ -51,3 +51,8 @@ dataset/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Scratch & temporary workspace files
+scratch/*
+!scratch/.gitkeep
+*.txt

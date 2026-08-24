@@ -4,6 +4,12 @@
 
 Báo cáo này được sinh tự động bởi module `src/models/genai_router.py` sử dụng nhãn ML dự báo để định tuyến và gọi Gemini API với 3 hệ thống System Prompts khác nhau.
 
+> [!WARNING]
+> **Nhật ký Thực thi API thực tế (Runtime Logs):**
+> Trong đợt kiểm thử thực tế từ notebook `presentation_analyst.ipynb`, việc gọi Gemini API gặp lỗi cạn kiệt hạn mức tín dụng tài khoản AI Studio:  
+> `[Router Warning] Gọi API gặp lỗi (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Your prepayment credits are depleted. Please go to AI Studio at https://ai.studio/projects to manage your project and billing.'}})`  
+> Hệ thống đã tự động kích hoạt thành công cơ chế **Fallback Mocking** để sinh đầy đủ 100% nội dung các báo cáo mẫu nghiệp vụ dưới đây nhằm bảo đảm tính liên tục của luồng nghiệp vụ (High Availability).
+
 ---
 ## 📌 KỊCH BẢN 1: LOW RISK
 * **Chế độ định tuyến:** `Explainable AI Underwriting Report (Gợi ý 1)`

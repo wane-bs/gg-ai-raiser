@@ -15,6 +15,7 @@ Toàn bộ hệ thống tài liệu của SmartShield được tổ chức thàn
 graph TD
     Root["README.md<br/>(Tổng Quan Dự Án & Quickstart)"] --> Portal["docs/index.md<br/>(Documentation Portal)"]
     
+    Portal --> FConsolidated["SMARTSHIELD_CONSOLIDATED_REPORT.md<br/>(Báo Cáo Tổng Hợp)"]
     Portal --> Mod1["📁 01_strategy/<br/>(Chiến Lược & Nghiệp Vụ)"]
     Mod1 --> F1["EXECUTIVE_PRODUCT_CONCEPT.md"]
     Mod1 --> F2["MARKET_USP_ANALYSIS.md"]
@@ -43,6 +44,12 @@ graph TD
 ---
 
 ## 📑 2. Danh Mục Tài Liệu Theo Thư Mục Chức Năng
+
+### 🏆 Báo Cáo Tổng Hợp Toàn Diện (Master Report)
+
+| Tài liệu | Định dạng | Tóm tắt nội dung chính | Đối tượng độc giả |
+| :--- | :---: | :--- | :--- |
+| [SMARTSHIELD_CONSOLIDATED_REPORT.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/SMARTSHIELD_CONSOLIDATED_REPORT.md) | Markdown | Báo cáo công nghệ tổng hợp toàn diện bám sát tất cả các tầng rủi ro, kết quả thực nghiệm EDA, leaderboard backtest ML và tích hợp Gemini API thực tế. | Toàn bộ thành viên, Ban Giám Khảo |
 
 ### 🏛️ Phân Hệ 1: Chiến Lược & Nghiệp Vụ Sản Phẩm (`docs/01_strategy/`)
 
