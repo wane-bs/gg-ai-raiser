@@ -14,7 +14,7 @@
 
 ### 1.3. Xác định mốc thời gian tham chiếu của dataset
 Công thức tính năm tham chiếu của mỗi người dùng: 
-$$\text{Reference Year} = \text{birth\_year} + \text{current\_age}"
+$$\text{Reference Year} = \text{birth\_year} + \text{current\_age}"$$
 Thống kê giá trị năm tham chiếu trên toàn bộ người dùng:
 | Reference Year | Số lượng bản ghi (Users) | Tỷ lệ (%) |
 | :--- | :---: | :---: |

@@ -40,8 +40,8 @@ insertions = [
         "### 1.3. Xác định mốc thời gian tham chiếu của Dataset",
         [
             "### Đánh giá (Fact-based Validation)",
-            "* **Kết quả đối chiếu**: Công thức $$\\text{Reference Year} = \\text{birth\\_year} + \\text{current\\_age}$$ cho kết quả đồng nhất là $2024$ trên toàn bộ dữ liệu người dùng.",
-            "* **Nhận định thực chứng**: Mốc thời gian tham chiếu của dataset được xác định chính xác là năm $2024$. Điều này giúp chuẩn hóa các phân tích thời gian động học và kiểm tra thời điểm thay đổi PIN của người dùng."
+            "* **Kết quả đối chiếu**: Công thức $$\\text{Reference Year} = \\text{birth\\_year} + \\text{current\\_age}$$ cho kết quả phân phối mốc thời gian tham chiếu tập trung vào hai năm: **2019** (1,611 người dùng, chiếm $80.55\\%$) và **2020** (389 người dùng, chiếm $19.45\\%$) trên toàn bộ dữ liệu.",
+            "* **Nhận định thực chứng**: Mốc thời gian tham chiếu thực tế của dataset được xác định là giai đoạn năm **2019-2020**. Điều này bác bỏ các giả định về việc mốc thời gian tĩnh ở các năm sau đó (như 2024), giúp chuẩn hóa các phân tích thời gian động học và xác định khoảng thời gian thực tế từ lúc khách hàng thay đổi PIN (2020 trở về trước) đến khi có giao dịch (2022-2024)."
         ]
     ),
     (

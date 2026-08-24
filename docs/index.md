@@ -74,7 +74,6 @@ graph TD
 | [backtestml.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/03_analytics_experiments/backtestml.md) | Markdown | Đặc tả thiết kế 3 khung phân loại logic ML (EWS Early-Warning, Multi-Stage Pipeline, Extreme Anomaly) và 2 chiến lược chia tập Data Split (User Time vs Txn Time). | ML Researcher, Quantitative Analyst |
 | [backtest_results.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/03_analytics_experiments/backtest_results.md) | Markdown | Kết quả kiểm thử thực nghiệm đối chứng mô hình Machine Learning: Bảng Leaderboard so sánh LightGBM, XGBoost, Isolation Forest theo PR-AUC và $F_2$-score. | Data Scientist, Model Validator |
 | [genai_demo_output.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/03_analytics_experiments/genai_demo_output.md) | Markdown | Báo cáo kết quả kiểm thử tự động của module `genai_router.py` khi sinh phản hồi từ Gemini API trên 3 kịch bản: Báo cáo XAI, Hồ sơ Đánh giá Tín dụng và Cảnh báo Khẩn cấp. | QA Engineer, Fraud Operations |
-
 ---
 
 ### 🖼️ Phân Hệ 4: Kho Lưu Trữ Đồ Họa & Trực Quan Hóa (`docs/assets/images/`)
