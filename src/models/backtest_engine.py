@@ -8,7 +8,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, precision_recall_curve, auc, fbeta_score
 from sklearn.ensemble import IsolationForest
 import lightgbm as lgb
 import xgboost as xgb
@@ -282,10 +282,18 @@ class BacktestEngine:
         prec = precision_score(y_true, y_pred, zero_division=0)
         rec = recall_score(y_true, y_pred, zero_division=0)
         f1 = f1_score(y_true, y_pred, zero_division=0)
+        f2 = fbeta_score(y_true, y_pred, beta=2, zero_division=0)
+        
         try:
-            auc = roc_auc_score(y_true, y_prob)
+            roc_auc_val = roc_auc_score(y_true, y_prob)
         except Exception:
-            auc = 0.5
+            roc_auc_val = 0.5
+            
+        try:
+            p_vec, r_vec, _ = precision_recall_curve(y_true, y_prob)
+            pr_auc_val = auc(r_vec, p_vec)
+        except Exception:
+            pr_auc_val = 0.0
 
         res = {
             'Model': model_name,
@@ -296,14 +304,16 @@ class BacktestEngine:
             'Precision': prec,
             'Recall': rec,
             'F1-Score': f1,
-            'ROC-AUC': auc
+            'F2-Score': f2,
+            'PR-AUC': pr_auc_val,
+            'ROC-AUC': roc_auc_val
         }
         self.results_history.append(res)
-        print(f"[{model_name}] F1: {f1:.4f} | Prec: {prec:.4f} | Rec: {rec:.4f} | ROC-AUC: {auc:.4f}")
+        print(f"[{model_name}] PR-AUC: {pr_auc_val:.4f} | F2-Score: {f2:.4f} | F1: {f1:.4f} | Prec: {prec:.4f} | Rec: {rec:.4f} | ROC-AUC: {roc_auc_val:.4f}")
 
     def get_leaderboard(self):
-        """Trả về DataFrame kết quả tổng hợp được sắp xếp theo F1-Score và ROC-AUC."""
+        """Trả về DataFrame kết quả tổng hợp được sắp xếp theo PR-AUC, F2-Score và F1-Score."""
         df_res = pd.DataFrame(self.results_history)
         if not df_res.empty:
-            df_res = df_res.sort_values(by=['F1-Score', 'ROC-AUC'], ascending=False).reset_index(drop=True)
+            df_res = df_res.sort_values(by=['PR-AUC', 'F2-Score', 'F1-Score'], ascending=False).reset_index(drop=True)
         return df_res
