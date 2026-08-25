@@ -7,7 +7,7 @@
 
 Dựa trên thực nghiệm đối chứng toàn diện giữa **LightGBM**, **XGBoost** và **Isolation Forest** qua **3 Khung logic** và **2 Chiến lược chia tập (Group User Time vs Transaction Time)**:
 
-* 🥇 **Mô hình hiệu quả nhất:** **`LightGBM`**
+* 🥇 **Mô hình hiệu quả nhất:** **`XGBoost`**
 * 📊 **Khung logic ứng dụng:** `Framework 1`
 * ✂️ **Chiến lược chia tập:** `user_time`
 * ⚖️ **Phương pháp xử lý mất cân bằng:** `class_weight`
@@ -21,30 +21,30 @@ Dựa trên thực nghiệm đối chứng toàn diện giữa **LightGBM**, **X
 
 | Thứ hạng | Mô hình | Khung Logic | Chia tập (Split) | Xử lý mất cân bằng | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
 | :-: | :--- | :--- | :--- | :--- | :-: | :-: | :-: | :-: | :-: |
-| **#1** | `XGBoost` | Framework 2 | `user_time` | `class_weight` | 1.000000 | 1.000000 | 1.000000 | **1.000000** | **1.000000** |
-| **#2** | `LightGBM` | Framework 2 | `user_time` | `smote` | 1.000000 | 1.000000 | 1.000000 | **1.000000** | **1.000000** |
-| **#3** | `XGBoost` | Framework 2 | `user_time` | `smote` | 1.000000 | 1.000000 | 1.000000 | **1.000000** | **1.000000** |
-| **#4** | `LightGBM` | Framework 1 | `user_time` | `smote` | 1.000000 | 1.000000 | 1.000000 | **1.000000** | **1.000000** |
-| **#5** | `LightGBM` | Framework 2 | `user_time` | `class_weight` | 1.000000 | 1.000000 | 1.000000 | **1.000000** | **1.000000** |
-| **#6** | `LightGBM` | Framework 1 | `tx_time` | `smote` | 0.999860 | 0.996283 | 1.000000 | **0.998138** | **1.000000** |
-| **#7** | `XGBoost` | Framework 1 | `tx_time` | `smote` | 0.999860 | 0.996283 | 1.000000 | **0.998138** | **1.000000** |
-| **#8** | `XGBoost` | Framework 1 | `tx_time` | `class_weight` | 0.999860 | 0.996283 | 1.000000 | **0.998138** | **1.000000** |
-| **#9** | `LightGBM` | Framework 1 | `tx_time` | `class_weight` | 0.999790 | 0.994434 | 1.000000 | **0.997209** | **1.000000** |
-| **#10** | `LightGBM` | Framework 1 | `user_time` | `class_weight` | 0.994595 | 0.800000 | 1.000000 | **0.888889** | **1.000000** |
-| **#11** | `XGBoost` | Framework 1 | `user_time` | `smote` | 0.994595 | 0.800000 | 1.000000 | **0.888889** | **1.000000** |
-| **#12** | `XGBoost` | Framework 1 | `user_time` | `class_weight` | 0.994595 | 0.800000 | 1.000000 | **0.888889** | **0.994475** |
-| **#13** | `Isolation Forest` | Framework 1 | `tx_time` | `unsupervised` | 0.958330 | 0.442495 | 0.423507 | **0.432793** | **0.969471** |
-| **#14** | `Isolation Forest` | Framework 1 | `tx_time` | `unsupervised` | 0.958330 | 0.442495 | 0.423507 | **0.432793** | **0.969471** |
-| **#15** | `Isolation Forest` | Framework 2 | `user_time` | `unsupervised` | 0.972973 | 0.000000 | 0.000000 | **0.000000** | **0.782609** |
-| **#16** | `Isolation Forest` | Framework 2 | `user_time` | `unsupervised` | 0.972973 | 0.000000 | 0.000000 | **0.000000** | **0.782609** |
-| **#17** | `Isolation Forest` | Framework 1 | `user_time` | `unsupervised` | 0.951351 | 0.000000 | 0.000000 | **0.000000** | **0.647790** |
-| **#18** | `Isolation Forest` | Framework 1 | `user_time` | `unsupervised` | 0.951351 | 0.000000 | 0.000000 | **0.000000** | **0.647790** |
-| **#19** | `LightGBM` | Framework 3 | `user_time` | `class_weight` | 1.000000 | 0.000000 | 0.000000 | **0.000000** | **0.500000** |
-| **#20** | `XGBoost` | Framework 3 | `user_time` | `class_weight` | 1.000000 | 0.000000 | 0.000000 | **0.000000** | **0.500000** |
-| **#21** | `Isolation Forest` | Framework 3 | `user_time` | `unsupervised` | 0.994595 | 0.000000 | 0.000000 | **0.000000** | **0.500000** |
-| **#22** | `LightGBM` | Framework 3 | `user_time` | `smote` | 1.000000 | 0.000000 | 0.000000 | **0.000000** | **0.500000** |
-| **#23** | `XGBoost` | Framework 3 | `user_time` | `smote` | 1.000000 | 0.000000 | 0.000000 | **0.000000** | **0.500000** |
-| **#24** | `Isolation Forest` | Framework 3 | `user_time` | `unsupervised` | 0.994595 | 0.000000 | 0.000000 | **0.000000** | **0.500000** |
+| **#1** | `XGBoost` | Framework 1 | `user_time` | `class_weight` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#2** | `LightGBM` | Framework 1 | `tx_time` | `class_weight` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#3** | `XGBoost` | Framework 1 | `tx_time` | `class_weight` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#4** | `LightGBM` | Framework 2 | `user_time` | `class_weight` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#5** | `XGBoost` | Framework 2 | `user_time` | `class_weight` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#6** | `LightGBM` | Framework 2 | `user_time` | `smote` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#7** | `XGBoost` | Framework 2 | `user_time` | `smote` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#8** | `LightGBM` | Framework 3 | `user_time` | `class_weight` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#9** | `XGBoost` | Framework 3 | `user_time` | `class_weight` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#10** | `LightGBM` | Framework 3 | `user_time` | `smote` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#11** | `XGBoost` | Framework 3 | `user_time` | `smote` | 1.0000 | 1.0000 | 1.0000 | **1.0000** | **1.0000** |
+| **#12** | `XGBoost` | Framework 1 | `user_time` | `smote` | 0.9677 | 1.0000 | 0.9630 | **0.9811** | **1.0000** |
+| **#13** | `LightGBM` | Framework 1 | `user_time` | `smote` | 0.9677 | 1.0000 | 0.9630 | **0.9811** | **0.9907** |
+| **#14** | `LightGBM` | Framework 1 | `user_time` | `class_weight` | 0.9677 | 1.0000 | 0.9630 | **0.9811** | **0.9907** |
+| **#15** | `Isolation Forest` | Framework 1 | `user_time` | `unsupervised` | 0.3226 | 1.0000 | 0.2222 | **0.3636** | **0.8056** |
+| **#16** | `Isolation Forest` | Framework 1 | `user_time` | `unsupervised` | 0.3226 | 1.0000 | 0.2222 | **0.3636** | **0.8056** |
+| **#17** | `XGBoost` | Framework 1 | `tx_time` | `smote` | 0.9991 | 1.0000 | 0.9424 | **0.9704** | **0.9857** |
+| **#18** | `LightGBM` | Framework 1 | `tx_time` | `smote` | 0.9991 | 1.0000 | 0.9424 | **0.9704** | **0.9820** |
+| **#19** | `Isolation Forest` | Framework 2 | `user_time` | `unsupervised` | 0.3548 | 1.0000 | 0.2308 | **0.3750** | **0.5923** |
+| **#20** | `Isolation Forest` | Framework 2 | `user_time` | `unsupervised` | 0.3548 | 1.0000 | 0.2308 | **0.3750** | **0.5923** |
+| **#21** | `Isolation Forest` | Framework 3 | `user_time` | `unsupervised` | 0.8065 | 0.6667 | 0.5000 | **0.5714** | **0.8587** |
+| **#22** | `Isolation Forest` | Framework 3 | `user_time` | `unsupervised` | 0.8065 | 0.6667 | 0.5000 | **0.5714** | **0.8587** |
+| **#23** | `Isolation Forest` | Framework 1 | `tx_time` | `unsupervised` | 0.9632 | 0.0826 | 0.1331 | **0.1019** | **0.8533** |
+| **#24** | `Isolation Forest` | Framework 1 | `tx_time` | `unsupervised` | 0.9632 | 0.0826 | 0.1331 | **0.1019** | **0.8533** |
 
 ---
 
