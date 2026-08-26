@@ -28,13 +28,14 @@ class GenAIRouter:
         Returns:
             tuple: (mode_name, api_response_text)
         """
-        risk_class = ml_result.get("predicted_class", 0)  # 0: Low, 1: Medium, 2: High
+        risk_score = ml_result.get("risk_score", 0.0)
 
-        if risk_class == 2:
-            mode_name = "Skip-Tracing & Field Investigation (Gợi ý 3)"
+        # Định tuyến theo ngưỡng điểm rủi ro liên tục của Framework 4
+        if risk_score >= 70.0:
+            mode_name = "Skip-Tracing & High Evasion Risk (Gợi ý 3)"
             prompt_file = "system_prompt_skiptracing.md"
             payload = self._build_skiptracing_payload(user_profile, ml_result, operational_context)
-        elif risk_class == 1:
+        elif risk_score >= 35.0:
             mode_name = "Smart Collection & Debt Restructuring (Gợi ý 2)"
             prompt_file = "system_prompt_collection.md"
             payload = self._build_collection_payload(user_profile, ml_result, operational_context)
@@ -53,14 +54,14 @@ class GenAIRouter:
         # Gọi Gemini API
         if not self.api_key or not self.client:
             print("[Router Warning] Không tìm thấy GEMINI_API_KEY hoặc client chưa khởi tạo. Kích hoạt chế độ Mocking.")
-            return mode_name, self._generate_mock_response(risk_class, payload)
+            return mode_name, self._generate_mock_response(risk_score, payload)
 
         print(f"[Router] Định tuyến đến chế độ: {mode_name}")
         
         try:
             prompt_content = f"Phân tích dữ liệu JSON sau và lập báo cáo rủi ro chi tiết:\n```json\n{json.dumps(payload, indent=2)}\n```"
             response = self.client.models.generate_content(
-                model="gemini-3.6-flash",
+                model="gemini-2.5-flash",
                 contents=prompt_content,
                 config=types.GenerateContentConfig(
                     system_instruction=sys_prompt,
@@ -70,30 +71,29 @@ class GenAIRouter:
             return mode_name, response.text
         except Exception as e:
             print(f"[Router Warning] Gọi API gặp lỗi ({e}). Kích hoạt cơ chế Fallback Mocking.")
-            return mode_name, self._generate_mock_response(risk_class, payload)
-
+            return mode_name, self._generate_mock_response(risk_score, payload)
 
     def _build_xai_payload(self, user_profile: dict, ml_result: dict, operational_context: dict) -> dict:
         return {
             "client_profile": {
                 "client_id": user_profile.get("id"),
-                "current_age": user_profile.get("current_age"),
-                "credit_limit": user_profile.get("total_credit_limit", 5000),
-                "credit_utilization_30d": user_profile.get("credit_utilization_30d", 0.15)
+                "current_age_2024": user_profile.get("current_age_2024", 35),
+                "credit_limit": user_profile.get("credit_limit", 5000),
+                "max_utilization_hist": user_profile.get("max_utilization_hist", 0.15)
             },
             "ml_assessment": {
-                "framework_used": ml_result.get("framework", "Transaction Fraud Detection"),
+                "framework_used": "Framework 4 (Continuous expected loss score)",
                 "predicted_risk_score": ml_result.get("risk_score", 12.5),
                 "risk_segment": "LOW RISK / AUTO APPROVE",
                 "top_shap_contributions": ml_result.get("shap_contributions", [
-                    {"feature": "credit_utilization_30d", "observed_value": "15.0%", "shap_importance": "-0.18", "description": "Tỷ lệ sử dụng hạn mức thấp"},
-                    {"feature": "tx_cnt_7d", "observed_value": "2 giao dịch", "shap_importance": "-0.12", "description": "Tần suất giao dịch bình thường"}
+                    {"feature": "max_utilization_hist", "observed_value": "15.0%", "shap_importance": "-0.18", "description": "Tỷ lệ sử dụng hạn mức thấp"},
+                    {"feature": "rolling_velocity_7_30", "observed_value": "1.0", "shap_importance": "-0.12", "description": "Gia tốc giao dịch bình thường"}
                 ])
             },
             "operational_context": {
-                "security_error_count_24h": operational_context.get("errors_cnt_24h", 0),
-                "is_red_mcc": operational_context.get("is_red_mcc", False),
-                "kinematic_velocity_kmh": operational_context.get("velocity_kmh", 0.0)
+                "rolling_velocity_7_30": operational_context.get("rolling_velocity_7_30", 1.0),
+                "error_velocity_7_30": operational_context.get("error_velocity_7_30", 0.0),
+                "mcc_c1_velocity_7_90": operational_context.get("mcc_c1_velocity_7_90", 0.0)
             }
         }
 
@@ -101,18 +101,19 @@ class GenAIRouter:
         return {
             "client_info": {
                 "client_id": user_profile.get("id"),
-                "current_credit_balance": user_profile.get("total_spend", 4500),
-                "credit_limit": user_profile.get("total_credit_limit", 5000),
-                "credit_utilization_30d": user_profile.get("credit_utilization_30d", 0.78)
+                "yearly_income": user_profile.get("yearly_income_num", 36000),
+                "credit_limit": user_profile.get("credit_limit", 5000),
+                "max_utilization_hist": user_profile.get("max_utilization_hist", 0.78)
             },
-            "transaction_fraud_triggers": {
+            "risk_triggers": {
                 "risk_level": "MEDIUM RISK (Suspicious Velocity / MCC Warning)",
-                "failed_security_errors": f"{int(operational_context.get('errors_cnt_24h', 1))} lần quẹt thẻ lỗi PIN/CVV trong 24h",
-                "recent_high_risk_mcc_spend": f"{operational_context.get('red_mcc_spend_ratio', 0.25)*100:.1f}% chi tiêu tại MCC đỏ (4829, 7995)"
+                "predicted_risk_score": ml_result.get("risk_score", 45.0),
+                "rolling_velocity_7_30": f"{operational_context.get('rolling_velocity_7_30', 2.5):.2f}x",
+                "error_velocity_7_30": f"{operational_context.get('error_velocity_7_30', 1.0):.2f}x"
             },
-            "fraud_ops_actions": {
+            "debt_restructuring_constraints": {
                 "recommended_action": "Tạm dừng giao dịch mở rộng & Yêu cầu xác thực OTP 2 lớp (MFA)",
-                "channel_trigger": "Gửi thông báo OTP bổ sung trên Mobile App"
+                "channel_trigger": "Gửi đề xuất hỗ trợ cơ cấu kỳ hạn 12-36 tháng soft collections"
             }
         }
 
@@ -120,26 +121,23 @@ class GenAIRouter:
         return {
             "target_subject": {
                 "client_id": user_profile.get("id"),
-                "registered_address": {
-                    "address": user_profile.get("address", "Registered Address"),
-                    "coordinates": {
-                        "lat": user_profile.get("latitude", 34.0522),
-                        "lon": user_profile.get("longitude", -118.2437)
-                    }
-                }
+                "yearly_income": user_profile.get("yearly_income_num", 36000),
+                "credit_limit": user_profile.get("credit_limit", 5000),
+                "max_utilization_hist": user_profile.get("max_utilization_hist", 0.95)
             },
-            "kinematic_geofraud_indicators": {
-                "status": "CRITICAL FRAUD ALERT / HIGH ATO & GEOFRAUD RISK",
-                "calculated_velocity": f"{operational_context.get('velocity_kmh', 1250.0):.1f} km/h",
-                "time_gap_between_tx": f"{operational_context.get('delta_hours', 0.5):.2f} giờ",
-                "security_error_chain_24h": f"{operational_context.get('errors_cnt_24h', 3)} lần nhập sai PIN/CVV liên tiếp"
+            "evasion_indicators": {
+                "status": "CRITICAL RISK / HIGH EVASION & BUST-OUT ALERT",
+                "predicted_risk_score": ml_result.get("risk_score", 88.5),
+                "rolling_velocity_7_30": f"{operational_context.get('rolling_velocity_7_30', 4.5):.2f}x",
+                "mcc_c1_velocity_7_90": f"{operational_context.get('mcc_c1_velocity_7_90', 5.0):.2f}x",
+                "error_velocity_7_30": f"{operational_context.get('error_velocity_7_30', 3.0):.2f}x"
             },
             "top_shap_features": ml_result.get("top_shap_features", [
-                {"feature": "velocity_kmh", "importance": 0.52},
-                {"feature": "errors_cnt_24h", "importance": 0.38},
-                {"feature": "is_red_mcc", "importance": 0.29}
+                {"feature": "max_utilization_hist", "importance": 0.52},
+                {"feature": "mcc_c1_velocity_7_90", "importance": 0.38},
+                {"feature": "rolling_velocity_7_30", "importance": 0.29}
             ]),
-            "recommended_fraud_ops_action": "Khóa thẻ tức thì (Card Block) & Chuyển luồng Fraud Ops Level 1 Escalation"
+            "recommended_action": "Khóa thẻ tức thì (Card Block) & Chuyển hồ sơ phòng chống gian lận tẩu tán tài sản thực địa"
         }
 
     def get_concept_prompt_demo(self, risk_class: int = 0) -> tuple:
@@ -152,49 +150,52 @@ class GenAIRouter:
         if risk_class == 2:
             prompt_file = "system_prompt_skiptracing.md"
             user_profile = {
-                "id": 2085, "current_age": 42, "yearly_income_num": 55000.0,
-                "credit_limit": 10000.0, "address": "456 Main St, Los Angeles, CA 90001",
-                "latitude": 34.0522, "longitude": -118.2437
+                "id": 2085, "current_age_2024": 42, "yearly_income_num": 55000.0,
+                "credit_limit": 10000.0, "max_utilization_hist": 0.95
             }
             ml_result = {
-                "predicted_class": 2, 
-                "framework": "Transaction Fraud Engine (ATO/Geofraud Risk)", 
-                "risk_score": 92.5,
+                "risk_score": 88.5,
                 "top_shap_features": [
-                    {"feature": "velocity_kmh", "importance": 0.52, "value": "1250 km/h"},
-                    {"feature": "errors_cnt_24h", "importance": 0.38, "value": "3 lần sai PIN/CVV"},
-                    {"feature": "is_red_mcc", "importance": 0.29, "value": "MCC 4829 (Money Transfer)"}
+                    {"feature": "max_utilization_hist", "importance": 0.52, "value": "95% utilization"},
+                    {"feature": "mcc_c1_velocity_7_90", "importance": 0.38, "value": "5.0x"},
+                    {"feature": "rolling_velocity_7_30", "importance": 0.29, "value": "4.5x"}
                 ]
             }
             context = {
-                "velocity_kmh": 1250.0,
-                "delta_hours": 0.5,
-                "errors_cnt_24h": 3,
-                "footprints": [{"date": "2024-07-18 12:15:00", "merchant_city": "Dallas", "merchant_state": "TX", "amount": 4500.0}]
+                "rolling_velocity_7_30": 4.5,
+                "mcc_c1_velocity_7_90": 5.0,
+                "error_velocity_7_30": 3.0
             }
             payload = self._build_skiptracing_payload(user_profile, ml_result, context)
         elif risk_class == 1:
             prompt_file = "system_prompt_collection.md"
             user_profile = {
-                "id": 1408, "current_age": 29, "total_spend": 4500.0,
-                "total_credit_limit": 5000.0, "credit_utilization_30d": 0.90
+                "id": 1408, "current_age_2024": 29, "yearly_income_num": 36000.0,
+                "credit_limit": 5000.0, "max_utilization_hist": 0.78
             }
-            ml_result = {"predicted_class": 1, "framework": "Transaction Fraud Engine (Suspicious Pattern)", "risk_score": 68.0}
-            context = {"errors_cnt_24h": 2, "red_mcc_spend_ratio": 0.35}
+            ml_result = {"risk_score": 45.0}
+            context = {
+                "rolling_velocity_7_30": 2.5,
+                "error_velocity_7_30": 1.0
+            }
             payload = self._build_collection_payload(user_profile, ml_result, context)
         else:
             prompt_file = "system_prompt_xai.md"
             user_profile = {
-                "id": 1042, "current_age": 35, "total_credit_limit": 10000.0, "credit_utilization_30d": 0.15
+                "id": 1042, "current_age_2024": 35, "credit_limit": 10000.0, "max_utilization_hist": 0.15
             }
             ml_result = {
-                "predicted_class": 0, "framework": "Transaction Fraud Engine (Normal Transaction)", "risk_score": 12.5,
+                "risk_score": 12.5,
                 "shap_contributions": [
-                    {"feature": "credit_utilization_30d", "observed_value": "15.0%", "shap_importance": "-0.18", "description": "Hạn mức sử dụng thấp"},
-                    {"feature": "tx_cnt_7d", "observed_value": "2 giao dịch", "shap_importance": "-0.12", "description": "Tần suất giao dịch bình thường"}
+                    {"feature": "max_utilization_hist", "observed_value": "15.0%", "shap_importance": "-0.18", "description": "Hạn mức sử dụng thấp"},
+                    {"feature": "rolling_velocity_7_30", "observed_value": "1.0", "shap_importance": "-0.12", "description": "Gia tốc giao dịch bình thường"}
                 ]
             }
-            context = {"errors_cnt_24h": 0, "is_red_mcc": False, "velocity_kmh": 12.5}
+            context = {
+                "rolling_velocity_7_30": 1.0,
+                "error_velocity_7_30": 0.0,
+                "mcc_c1_velocity_7_90": 0.0
+            }
             payload = self._build_xai_payload(user_profile, ml_result, context)
 
         prompt_path = os.path.join(self.prompts_dir, prompt_file)
@@ -204,51 +205,52 @@ class GenAIRouter:
         estimated_tokens = len(total_text.split())
         return sys_prompt, payload_str, estimated_tokens
 
-    def _generate_mock_response(self, risk_class: int, payload: dict) -> str:
+    def _generate_mock_response(self, risk_score: float, payload: dict) -> str:
         """Sinh phản hồi mô phỏng chuẩn nghiệp vụ Gian lận Thẻ (Transaction Fraud Ops)."""
-        if risk_class == 2:
-            return f"""### 🛡️ [SMARTSHIELD FRAUD OPS DIAGNOSTIC REPORT] - ID: `{payload['target_subject']['client_id']}`
-* **Mức độ Rủi ro:** 🔴 **VERY HIGH FRAUD ALERT**
-* **Trạng thái cảnh báo:** `{payload['kinematic_geofraud_indicators']['status']}`
-* **Vận tốc di chuyển vật lý:** `{payload['kinematic_geofraud_indicators']['calculated_velocity']}` (Khoảng cách quá xa trong `{payload['kinematic_geofraud_indicators']['time_gap_between_tx']}`)
-* **Chuỗi lỗi bảo mật 24h:** `{payload['kinematic_geofraud_indicators']['security_error_chain_24h']}`
+        if risk_score >= 70.0:
+            return f"""### 🛡️ [SMARTSHIELD HIGH EVASION DIAGNOSTIC REPORT] - ID: `{payload['target_subject']['client_id']}`
+* **Mức độ Rủi ro:** 🔴 **VERY HIGH RISK / EVASION & BUST-OUT ALERT**
+* **Trạng thái cảnh báo:** `{payload['evasion_indicators']['status']}`
+* **Gia tốc giao dịch 7d/30d:** `{payload['evasion_indicators']['rolling_velocity_7_30']}`
+* **Gia tốc lỗi bảo mật 7d:** `{payload['evasion_indicators']['error_velocity_7_30']}`
+* **Gia tốc quẹt thẻ rủi ro (Red MCC C1):** `{payload['evasion_indicators']['mcc_c1_velocity_7_90']}`
 
 #### 1. PHÂN TÍCH SHAP FEATURE IMPORTANCE & MẪU HÌNH GIAN LẬN
-- **Vận tốc vật lý phi thực tế (Geofraud):** Đóng góp SHAP lớn nhất (+0.52). 2 giao dịch offline quẹt thẻ diễn ra tại 2 vị trí xa nhau chỉ trong thời gian cực ngắn -> Cảnh báo nhân bản thẻ (Card Cloning).
-- **Chuỗi nhập sai mã PIN/CVV liên tiếp:** Đóng góp SHAP (+0.38). Phát hiện mẫu hình dò mã khóa Brute-force / Chiếm đoạt tài khoản (ATO).
-- **Chi tiêu tại MCC rủi ro cao (Red MCC 4829):** Đóng góp SHAP (+0.29). Giao dịch chuyển tiền / rút rỗng tài khoản (Bust-Out).
+- **Chạm trần hạn mức thẻ (max_utilization_hist):** Đóng góp SHAP lớn nhất (+0.52). Lịch sử chi tiêu quẹt cạn thẻ sát hạn mức cực đoan.
+- **Tăng tốc quẹt thẻ Red MCC Cụm 1 (Chuyển tiền/Thuê xe):** Đóng góp SHAP (+0.38). Phát hiện hành vi tẩu tán tài sản nhanh trước khi trốn nợ.
+- **Tăng tốc số giao dịch ngắn hạn (rolling_velocity_7_30):** Đóng góp SHAP (+0.29). Gia tốc chi tiêu tăng vọt báo hiệu mất khả năng thanh toán.
 
 #### 2. KHUYẾN NGHỊ HÀNH ĐỘNG VẬN HÀNH (SMART ACTION TRIGGER)
-- 🛑 **Khóa thẻ tự động (Auto Card Block):** Lập tức kích hoạt lệnh phong tỏa thẻ trên Core Banking System.
-- 📲 **Xác thực Sinh trắc học Bổ sung (eKYC / Liveness Check):** Yêu cầu chủ thẻ mở Mobile App và thực hiện liveness verification khi yêu cầu cấp lại thẻ.
-- 🚨 **Chuyển tuyến Fraud Ops Level 1 Escalation:** Đưa hồ sơ vào danh sách điều tra ưu tiên 1 trong vòng 15 phút.
+- 🛑 **Khóa thẻ tự động (Auto Card Block):** Lập tức kích hoạt lệnh phong tỏa thẻ trên Core Banking System để bảo vệ dòng tiền.
+- 🚨 **Chuyển hồ sơ phòng chống gian lận thực địa:** Đưa khách hàng vào diện theo dõi khẩn cấp và chuyển thông tin cho đội thu hồi thực địa.
 """
-        elif risk_class == 1:
+        elif risk_score >= 35.0:
             return f"""### 📊 BÁO CÁO CẢNH BÁO RỦI RO GIAO DỊCH NGHI VẤN (MEDIUM RISK ALERT)
 - **Mã khách hàng:** `{payload['client_info']['client_id']}`
-- **Tỷ lệ tận dụng hạn mức 30d:** `{payload['client_info']['credit_utilization_30d']*100:.1f}%`
+- **Gia tốc giao dịch:** `{payload['risk_triggers']['rolling_velocity_7_30']}`
+- **Gia tốc lỗi bảo mật:** `{payload['risk_triggers']['error_velocity_7_30']}`
 
 #### 1. PHÂN TÍCH TÍN HIỆU CẢNH BÁO RỦI RO
-- `{payload['transaction_fraud_triggers']['failed_security_errors']}`
-- `{payload['transaction_fraud_triggers']['recent_high_risk_mcc_spend']}`
+- Phát hiện gia tốc chi tiêu ngắn hạn có dấu hiệu bất thường.
+- Tỷ lệ lỗi bảo mật nhập sai thông tin tăng đột ngột trong 7 ngày qua.
 
 #### 2. HÀNH ĐỘNG KHUYẾN NGHỊ FRAUD OPS
-- **Hành động:** {payload['fraud_ops_actions']['recommended_action']}
-- **Kênh thông báo:** {payload['fraud_ops_actions']['channel_trigger']}
+- **Hành động:** {payload['debt_restructuring_constraints']['recommended_action']}
+- **Kênh thông báo:** {payload['debt_restructuring_constraints']['channel_trigger']}
 """
         else:
             profile = payload['client_profile']
             assess = payload['ml_assessment']
             shap_0 = assess['top_shap_contributions'][0] if len(assess['top_shap_contributions']) > 0 else {"observed_value": "15.0%", "shap_importance": "-0.18"}
-            shap_1 = assess['top_shap_contributions'][1] if len(assess['top_shap_contributions']) > 1 else {"observed_value": "2 giao dịch", "shap_importance": "-0.12"}
+            shap_1 = assess['top_shap_contributions'][1] if len(assess['top_shap_contributions']) > 1 else {"observed_value": "1.0", "shap_importance": "-0.12"}
             return f"""### 🧬 BẢN ĐÁNH GIÁ RỦI RO GIAO DỊCH (TRANSACTION FRAUD XAI MEMORANDUM)
 * **Mã khách hàng:** `{profile['client_id']}`
 * **Điểm rủi ro ML:** `{assess['predicted_risk_score']}` ({assess['risk_segment']})
 
 #### 1. PHÂN TÍCH GIẢI THÍCH MÔ HÌNH (SHAP INTERPRETATION)
-- **Đòn bẩy tài chính (DTI):** {shap_1['observed_value']} (Đóng góp SHAP: `{shap_1['shap_importance']}`). Nằm trong tầm kiểm soát an toàn.
+- **Tỷ lệ sử dụng hạn mức (max_utilization_hist):** {shap_0['observed_value']} (Đóng góp SHAP: `{shap_0['shap_importance']}`).
+- **Gia tốc giao dịch (rolling_velocity_7_30):** {shap_1['observed_value']} (Đóng góp SHAP: `{shap_1['shap_importance']}`).
 
 #### 2. KẾT LUẬN & HÀNH ĐỘNG
 - Rủi ro tín dụng hiện tại ở mức **Bình thường (Low Risk)**. Duy trì hạn mức hiện tại và tiếp tục theo dõi biến động định kỳ hàng tháng.
 """
-
