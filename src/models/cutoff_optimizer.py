@@ -6,7 +6,8 @@ Tầng 3A: Tối ưu hóa F-beta (beta=2) Score, PR-AUC và Dynamic Cut-off Scor
 import numpy as np
 import pandas as pd
 from typing import Dict, Any, Tuple, List
-from sklearn.metrics import precision_recall_curve, auc, precision_score, recall_score
+from sklearn.metrics import precision_recall_curve, auc, precision_score, recall_score, roc_curve
+from sklearn.tree import DecisionTreeClassifier
 
 class CutoffOptimizer:
     """
@@ -103,3 +104,103 @@ class CutoffOptimizer:
                 "is_profitable": economic_margin > 0
             }
         }
+
+    @classmethod
+    def compare_static_baselines(
+        cls,
+        df: pd.DataFrame,
+        feature: str,
+        target: str,
+        cost_ratio: float = 10.0
+    ) -> Dict[str, Any]:
+        """
+        So sánh 4 phương pháp xác định ngưỡng tối ưu cho một biến tĩnh (feature) đối chiếu với nhãn đích (target):
+        1. CART Decision Tree (depth=1)
+        2. Youden's J Index (ROC)
+        3. Weight of Evidence (WoE) Turning Point
+        4. Asymmetric Cost Minimization
+        """
+        df_clean = df[[feature, target]].dropna()
+        X = df_clean[[feature]].values
+        y = df_clean[target].values
+
+        if len(df_clean) == 0:
+            return {}
+
+        results = {}
+
+        # 1. CART Decision Tree (depth=1)
+        dt = DecisionTreeClassifier(max_depth=1, random_state=42)
+        dt.fit(X, y)
+        threshold_cart = dt.tree_.threshold[0]
+        results["CART"] = round(float(threshold_cart), 4)
+
+        # 2. Youden's J Index (ROC)
+        percentiles = np.percentile(X, np.linspace(1, 99, 100))
+        best_j = -1.0
+        best_t_youden = percentiles[0]
+        
+        # Determine direction: correlation between feature and target
+        corr = pd.Series(X.flatten()).corr(pd.Series(y))
+        greater_is_bad = corr > 0
+
+        for t in percentiles:
+            if greater_is_bad:
+                y_pred = (X.flatten() >= t).astype(int)
+            else:
+                y_pred = (X.flatten() <= t).astype(int)
+            
+            tp = np.sum((y == 1) & (y_pred == 1))
+            fn = np.sum((y == 1) & (y_pred == 0))
+            fp = np.sum((y == 0) & (y_pred == 1))
+            tn = np.sum((y == 0) & (y_pred == 0))
+            
+            sensitivity = tp / (tp + fn) if (tp + fn) > 0 else 0
+            specificity = tn / (tn + fp) if (tn + fp) > 0 else 0
+            j = sensitivity + specificity - 1.0
+            if j > best_j:
+                best_j = j
+                best_t_youden = t
+        results["Youden_ROC"] = round(float(best_t_youden), 4)
+
+        # 3. WoE Binning Turning Point
+        try:
+            df_clean['bin'] = pd.qcut(df_clean[feature], q=10, duplicates='drop')
+            agg = df_clean.groupby('bin', observed=False).agg(
+                total=(target, 'count'),
+                bad=(target, 'sum')
+            )
+            agg['good'] = agg['total'] - agg['bad']
+            total_good = agg['good'].sum()
+            total_bad = agg['bad'].sum()
+            agg['pct_good'] = agg['good'] / total_good if total_good > 0 else 0
+            agg['pct_bad'] = agg['bad'] / total_bad if total_bad > 0 else 0
+            agg['woe'] = np.log((agg['pct_good'] + 1e-5) / (agg['pct_bad'] + 1e-5))
+            
+            bad_bins = agg[agg['woe'] < 0]
+            if not bad_bins.empty:
+                first_bad_bin = bad_bins.index[0]
+                results["WoE_Binning"] = round(float(first_bad_bin.left), 4)
+            else:
+                results["WoE_Binning"] = round(float(np.median(X)), 4)
+        except Exception:
+            results["WoE_Binning"] = round(float(np.median(X)), 4)
+
+        # 4. Asymmetric Cost Minimization (C_FN = cost_ratio, C_FP = 1)
+        best_cost = float('inf')
+        best_t_cost = percentiles[0]
+        for t in percentiles:
+            if greater_is_bad:
+                y_pred = (X.flatten() >= t).astype(int)
+            else:
+                y_pred = (X.flatten() <= t).astype(int)
+            
+            fn = np.sum((y == 1) & (y_pred == 0))
+            fp = np.sum((y == 0) & (y_pred == 1))
+            cost = cost_ratio * fn + 1.0 * fp
+            if cost < best_cost:
+                best_cost = cost
+                best_t_cost = t
+        results["Asymmetric_Cost"] = round(float(best_t_cost), 4)
+
+        return results
