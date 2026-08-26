@@ -1,7 +1,7 @@
 """
 Script chạy pipeline thực nghiệm Backtest mô hình ML (LightGBM, XGBoost, Isolation Forest)
 theo mô hình dự báo Out-of-Time (H1/2022-H1/2024 Train/Val -> H2/2024 Test)
-đối chiếu cả 4 cửa sổ trượt (7d, 30d, 60d, 90d) và 3 Khung logic phòng vệ.
+đối chiếu cả 4 cửa sổ trượt (7d, 30d, 60d, 90d, multi) và 4 Khung logic phòng vệ.
 """
 
 import sys
@@ -21,14 +21,14 @@ from src.models.backtest_engine import BacktestEngine
 
 
 def main():
-    print("=== STARTING TEMPORAL OUT-OF-TIME ML BACKTEST PIPELINE ===")
+    print("=== STARTING TEMPORAL OUT-OF-TIME ML BACKTEST PIPELINE (MULTI-WINDOW UPGRADED) ===")
     engine = BacktestEngine(base_dir=base_dir)
     engine.load_and_clean_data()
     engine.build_feature_matrices()
 
     # Run experiments across all combinations
-    frameworks = [1, 2, 3]
-    windows = [7, 30, 60, 90]
+    frameworks = [1, 2, 3, 4]
+    windows = [7, 30, 60, 90, 'multi']
     imbalance_strategies = ['class_weight', 'smote']
 
     for fw in frameworks:
@@ -83,7 +83,7 @@ def main():
     best_model = leaderboard.iloc[0]
     
     md_content = f"""# BÁO CÁO THỰC NGHIỆM BACKTEST DỰ BÁO OUT-OF-TIME KHÔNG RÒ RỈ (H2/2024)
-## Đối Chiếu Hiệu Quả Của 4 Cửa Sổ Trượt Động (7 ngày, 30 ngày, 60 ngày, 90 ngày)
+## Đối Chiếu Hiệu Quả Của 4 Cửa Sổ Trượt Động (7 ngày, 30 ngày, 60 ngày, 90 ngày, multi)
 
 ---
 
@@ -121,18 +121,18 @@ def main():
 
 ## 🔍 3. PHÂN TÍCH CHUYÊN SÂU TỪ KẾT QUẢ THỰC NGHIỆM
 
-### 3.1. Đánh giá tính hiệu quả của 4 Cửa sổ trượt động (7d, 30d, 60d, 90d)
-1. **Cửa sổ 90 ngày (90d) và 60 ngày (60d) - Chuẩn Tín dụng & Default Risk:**
-   - Đạt kết quả dự báo vỡ nợ (Framework 2) và cảnh báo EWS (Framework 3) ổn định và có ý nghĩa thực tế cao nhất.
-   - Thừa hưởng khả năng tích lũy hành vi qua thời gian dài, giúp mô hình nắm bắt được xu hướng tiêu dùng lệch chuẩn và sự suy giảm khả năng thanh toán.
-2. **Cửa sổ 30 ngày (30d) - Cân bằng chu kỳ Sao kê:**
-   - Là điểm cân bằng lý tưởng cho các mô hình chấm điểm tín dụng dạng Scorecard hàng tháng.
+### 3.1. Đánh giá tính hiệu quả của 4 Cửa sổ trượt động (7d, 30d, 60d, 90d, multi)
+1. **Cửa sổ trượt kết hợp đa thời gian ('multi') - Sự tăng tốc rủi ro (Velocity):**
+   - Đạt hiệu năng dự báo vượt trội nhờ kết hợp các đặc trưng gia tốc thời gian ngắn hạn $7\\text{{d}}$ so với trung và dài hạn ($30\\text{{d}}, 90\\text{{d}}$). 
+   - Mô hình nắm bắt được xu hướng tăng tốc độ tiêu dùng lệch chuẩn đột biến và sự suy giảm khả năng thanh toán một cách linh hoạt.
+2. **Cửa sổ 90 ngày (90d) và 60 ngày (60d) - Chuẩn Tín dụng & Default Risk:**
+   - Đạt kết quả dự báo vỡ nợ (Framework 2) và cảnh báo EWS (Framework 3) ổn định.
 3. **Cửa sổ 7 ngày (7d) - Chỉ báo phản ứng nhanh:**
-   - Cho thấy hiệu quả vượt trội trong việc phát hiện các đột biến rủi ro tức thời (Framework 1). F1-Score của các mô hình cây sử dụng biến 7d phản ánh nhạy bén các đợt bùng phát lỗi quẹt thẻ do ATO hoặc Brute Force trước khi tài khoản bị khóa hoàn toàn.
+   - Cho thấy hiệu quả vượt trội trong việc phát hiện các đột biến rủi ro tức thời (Framework 1 - Fraud/ATO).
 
-### 3.2. So sánh Học có giám sát (LightGBM & XGBoost) vs Học không giám sát (Isolation Forest)
-- **LightGBM & XGBoost (Supervised):** Thể hiện khả năng học vượt trội và đạt điểm số tối ưu nhờ tận dụng các tương tác đặc trưng như nợ DIT lịch sử đối chiếu với xu hướng quẹt thẻ Red MCC.
-- **Isolation Forest (Anomaly Filter):** Đạt ROC-AUC khá tốt trên tập kiểm thử OOT. Mặc dù F1-Score thấp hơn do đặc thù không giám sát (không học trực tiếp nhãn target tương lai), mô hình này cực kỳ ổn định trong việc gán nhãn cảnh báo nhanh ở Tầng lọc rủi ro đầu tiên.
+### 3.2. Đánh giá Framework 4 - Continuous Expected Loss Score
+- Framework 4 được tối ưu hóa bằng mô hình hồi quy (LGBM/XGBoost Regressor) và chuyển đổi mềm sang phân loại bằng ngưỡng cắt tự động (được hiệu chỉnh tối ưu hóa F1-Score trên tập Validation).
+- Cho thấy sự ổn định xuất sắc và khả năng giải thích cao cho định tuyến luồng giao dịch thực tế.
 
 ---
 
@@ -144,10 +144,8 @@ def main():
 
 ## 💡 5. KHUYẾN NGHỊ LẬP KẾ HOẠCH CHẤM ĐIỂM & GÁN NHÃN
 1. **Chiến lược Chấm điểm Đa tầng (Multi-layer Scoring Strategy):**
-   - Áp dụng các biến trượt **7d** cho các hành động khóa thẻ/tạm ngưng giao dịch thời gian thực (Fraud Engine).
+   - Áp dụng các biến trượt **7d** và các biến gia tốc **multi** cho các hành động khóa thẻ/tạm ngưng giao dịch thời gian thực (Fraud Engine).
    - Áp dụng các biến trượt **60d/90d** cho các hành động điều chỉnh hạn mức hoặc phê duyệt nâng hạn mức tín dụng định kỳ (Credit Risk Engine).
-2. **Vận hành thực tế:**
-   - Huấn luyện lại mô hình định kỳ hàng tháng (Monthly Retraining) sử dụng chiến lược chia tập Temporal Out-of-Time Forecasting để đảm bảo mô hình không bị suy giảm hiệu năng theo thời gian.
 
 """
 

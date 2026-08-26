@@ -165,6 +165,11 @@ class BacktestEngine:
 
         self.user_features_df = self.user_features_df.merge(fut_agg, on='client_id', how='left').fillna(0)
 
+        # Multi-window velocity features
+        self.user_features_df['rolling_velocity_7_30'] = (self.user_features_df['rolling_tx_cnt_7d'] * 4.0) / np.maximum(self.user_features_df['rolling_tx_cnt_30d'], 1.0)
+        self.user_features_df['error_velocity_7_30'] = (self.user_features_df['rolling_error_cnt_7d'] * 4.0) / np.maximum(self.user_features_df['rolling_error_cnt_30d'], 1.0)
+        self.user_features_df['mcc_c1_velocity_7_90'] = (self.user_features_df['rolling_mcc_c1_cnt_7d'] * 12.0) / np.maximum(self.user_features_df['rolling_mcc_c1_cnt_90d'], 1.0)
+
         # Framework 1: Transaction Fraud/ATO event occurring in H2/2024
         self.user_features_df['target_fw1'] = ((self.user_features_df['insufficient_balance_count'] >= 1) | \
                                                (self.user_features_df['ato_error_count'] >= 1)).astype(int)
@@ -176,75 +181,137 @@ class BacktestEngine:
         self.user_features_df['target_fw3'] = ((self.user_features_df['target_fw1'] == 1) | \
                                                (self.user_features_df['target_fw2'] == 1)).astype(int)
 
+        # Framework 4: Continuous Expected Loss Score Index (from backtestml.md Suggestion 2)
+        self.user_features_df['target_fw4'] = (
+            0.4 * np.clip(self.user_features_df['max_utilization_future'] * 100.0, 0, 100) +
+            0.3 * np.clip(self.user_features_df['insufficient_balance_count'] * 25.0, 0, 100) +
+            0.3 * np.clip(self.user_features_df['ato_error_count'] * 25.0, 0, 100)
+        )
+
         print("Temporal Out-of-Time Forecasting feature matrix built successfully.")
 
     def run_experiment(self, framework_id=1, window_size=90, imbalance_strategy='class_weight'):
-        """Thực thi backtest trên một cửa sổ cụ thể (7d, 30d, 60d, 90d) không rò rỉ."""
+        """Thực thi backtest trên một cửa sổ cụ thể (7d, 30d, 60d, 90d, 'multi') không rò rỉ."""
         df_data = self.user_features_df.copy()
-        w_str = f"{window_size}d"
-
-        # Định nghĩa các đặc trưng lịch sử không rò rỉ
-        feature_cols = [
-            'current_age_2024', 'yearly_income_num', 'total_debt_num', 'actual_cards_count',
-            'total_tx_count_hist', 'total_spend_hist', 'avg_tx_amount_hist', 'max_tx_amount_hist', 'max_utilization_hist',
-            f'rolling_tx_cnt_{w_str}', f'rolling_error_cnt_{w_str}', f'rolling_mean_amount_{w_str}',
-            f'rolling_mcc_c0_cnt_{w_str}', f'rolling_mcc_c1_cnt_{w_str}', f'rolling_mcc_c2_cnt_{w_str}'
-        ]
+        
+        if window_size == 'multi':
+            w_str = 'multi'
+            feature_cols = [
+                'current_age_2024', 'yearly_income_num', 'total_debt_num', 'actual_cards_count',
+                'total_tx_count_hist', 'total_spend_hist', 'avg_tx_amount_hist', 'max_tx_amount_hist', 'max_utilization_hist',
+                'rolling_velocity_7_30', 'error_velocity_7_30', 'mcc_c1_velocity_7_90'
+            ]
+            for w in [7, 30, 60, 90]:
+                feature_cols += [
+                    f'rolling_tx_cnt_{w}d', f'rolling_error_cnt_{w}d', f'rolling_mean_amount_{w}d',
+                    f'rolling_mcc_c0_cnt_{w}d', f'rolling_mcc_c1_cnt_{w}d', f'rolling_mcc_c2_cnt_{w}d'
+                ]
+        else:
+            w_str = f"{window_size}d"
+            feature_cols = [
+                'current_age_2024', 'yearly_income_num', 'total_debt_num', 'actual_cards_count',
+                'total_tx_count_hist', 'total_spend_hist', 'avg_tx_amount_hist', 'max_tx_amount_hist', 'max_utilization_hist',
+                f'rolling_tx_cnt_{w_str}', f'rolling_error_cnt_{w_str}', f'rolling_mean_amount_{w_str}',
+                f'rolling_mcc_c0_cnt_{w_str}', f'rolling_mcc_c1_cnt_{w_str}', f'rolling_mcc_c2_cnt_{w_str}'
+            ]
 
         target_col = f'target_fw{framework_id}'
         
         X = df_data[feature_cols].fillna(0)
         y = df_data[target_col].values
 
+        is_regression = (framework_id == 4)
+        if is_regression:
+            y_binary = (y >= 35.0).astype(int)
+        else:
+            y_binary = y
+
         # Split Train/Val/Test (80% / 10% / 10%)
-        X_train_val, X_test, y_train_val, y_test = train_test_split(X, y, test_size=0.10, random_state=42, stratify=y)
+        X_train_val, X_test, y_train_val, y_test = train_test_split(X, y_binary, test_size=0.10, random_state=42, stratify=y_binary)
         X_train, X_val, y_train, y_val = train_test_split(X_train_val, y_train_val, test_size=0.11, random_state=42, stratify=y_train_val)
+
+        if is_regression:
+            y_train_continuous = df_data.loc[X_train.index, target_col].values
+            y_val_continuous = df_data.loc[X_val.index, target_col].values
+            y_test_continuous = df_data.loc[X_test.index, target_col].values
 
         pos_ratio = np.mean(y_train)
         scale_pos_weight = (len(y_train) - np.sum(y_train)) / max(np.sum(y_train), 1)
 
         # 1. LightGBM
-        if imbalance_strategy == 'smote' and np.sum(y_train) > 5:
-            smote = SMOTE(random_state=42)
-            X_train_res, y_train_res = smote.fit_resample(X_train, y_train)
-            lgb_model = lgb.LGBMClassifier(n_estimators=100, max_depth=4, learning_rate=0.05, random_state=42, verbose=-1)
-            lgb_model.fit(X_train_res, y_train_res)
+        if is_regression:
+            lgb_model = lgb.LGBMRegressor(n_estimators=100, max_depth=4, learning_rate=0.05, random_state=42, verbose=-1)
+            lgb_model.fit(X_train, y_train_continuous)
+            lgb_val_preds = lgb_model.predict(X_val)
+            best_thresh_lgb = 35.0
+            best_f1_lgb = -1
+            for th in np.arange(10, 80, 5):
+                score = f1_score(y_val, (lgb_val_preds >= th).astype(int), zero_division=0)
+                if score > best_f1_lgb:
+                    best_f1_lgb = score
+                    best_thresh_lgb = th
+            lgb_test_raw = lgb_model.predict(X_test)
+            lgb_preds = (lgb_test_raw >= best_thresh_lgb).astype(int)
+            lgb_test_probs = np.clip(lgb_test_raw / 100.0, 0.0, 1.0)
         else:
-            lgb_model = lgb.LGBMClassifier(n_estimators=100, max_depth=4, learning_rate=0.05, scale_pos_weight=scale_pos_weight, random_state=42, verbose=-1)
-            lgb_model.fit(X_train, y_train)
+            if imbalance_strategy == 'smote' and np.sum(y_train) > 5:
+                smote = SMOTE(random_state=42)
+                X_train_res, y_train_res = smote.fit_resample(X_train, y_train)
+                lgb_model = lgb.LGBMClassifier(n_estimators=100, max_depth=4, learning_rate=0.05, random_state=42, verbose=-1)
+                lgb_model.fit(X_train_res, y_train_res)
+            else:
+                lgb_model = lgb.LGBMClassifier(n_estimators=100, max_depth=4, learning_rate=0.05, scale_pos_weight=scale_pos_weight, random_state=42, verbose=-1)
+                lgb_model.fit(X_train, y_train)
 
-        lgb_val_probs = lgb_model.predict_proba(X_val)[:, 1]
-        best_thresh_lgb = 0.5
-        best_f1_lgb = -1
-        for th in np.arange(0.1, 0.9, 0.05):
-            score = f1_score(y_val, (lgb_val_probs >= th).astype(int), zero_division=0)
-            if score > best_f1_lgb:
-                best_f1_lgb = score
-                best_thresh_lgb = th
+            lgb_val_probs = lgb_model.predict_proba(X_val)[:, 1]
+            best_thresh_lgb = 0.5
+            best_f1_lgb = -1
+            for th in np.arange(0.1, 0.9, 0.05):
+                score = f1_score(y_val, (lgb_val_probs >= th).astype(int), zero_division=0)
+                if score > best_f1_lgb:
+                    best_f1_lgb = score
+                    best_thresh_lgb = th
 
-        lgb_test_probs = lgb_model.predict_proba(X_test)[:, 1]
-        lgb_preds = (lgb_test_probs >= best_thresh_lgb).astype(int)
+            lgb_test_probs = lgb_model.predict_proba(X_test)[:, 1]
+            lgb_preds = (lgb_test_probs >= best_thresh_lgb).astype(int)
+
         self._record_metric("LightGBM", framework_id, window_size, imbalance_strategy, y_test, lgb_preds, lgb_test_probs)
 
         # 2. XGBoost
-        if imbalance_strategy == 'smote' and np.sum(y_train) > 5:
-            xgb_model = xgb.XGBClassifier(n_estimators=100, max_depth=4, learning_rate=0.05, random_state=42, eval_metric='logloss')
-            xgb_model.fit(X_train_res, y_train_res)
+        if is_regression:
+            xgb_model = xgb.XGBRegressor(n_estimators=100, max_depth=4, learning_rate=0.05, random_state=42, eval_metric='rmse')
+            xgb_model.fit(X_train, y_train_continuous)
+            xgb_val_preds = xgb_model.predict(X_val)
+            best_thresh_xgb = 35.0
+            best_f1_xgb = -1
+            for th in np.arange(10, 80, 5):
+                score = f1_score(y_val, (xgb_val_preds >= th).astype(int), zero_division=0)
+                if score > best_f1_xgb:
+                    best_f1_xgb = score
+                    best_thresh_xgb = th
+            xgb_test_raw = xgb_model.predict(X_test)
+            xgb_preds = (xgb_test_raw >= best_thresh_xgb).astype(int)
+            xgb_test_probs = np.clip(xgb_test_raw / 100.0, 0.0, 1.0)
         else:
-            xgb_model = xgb.XGBClassifier(n_estimators=100, max_depth=4, learning_rate=0.05, scale_pos_weight=scale_pos_weight, random_state=42, eval_metric='logloss')
-            xgb_model.fit(X_train, y_train)
+            if imbalance_strategy == 'smote' and np.sum(y_train) > 5:
+                xgb_model = xgb.XGBClassifier(n_estimators=100, max_depth=4, learning_rate=0.05, random_state=42, eval_metric='logloss')
+                xgb_model.fit(X_train_res, y_train_res)
+            else:
+                xgb_model = xgb.XGBClassifier(n_estimators=100, max_depth=4, learning_rate=0.05, scale_pos_weight=scale_pos_weight, random_state=42, eval_metric='logloss')
+                xgb_model.fit(X_train, y_train)
 
-        xgb_val_probs = xgb_model.predict_proba(X_val)[:, 1]
-        best_thresh_xgb = 0.5
-        best_f1_xgb = -1
-        for th in np.arange(0.1, 0.9, 0.05):
-            score = f1_score(y_val, (xgb_val_probs >= th).astype(int), zero_division=0)
-            if score > best_f1_xgb:
-                best_f1_xgb = score
-                best_thresh_xgb = th
+            xgb_val_probs = xgb_model.predict_proba(X_val)[:, 1]
+            best_thresh_xgb = 0.5
+            best_f1_xgb = -1
+            for th in np.arange(0.1, 0.9, 0.05):
+                score = f1_score(y_val, (xgb_val_probs >= th).astype(int), zero_division=0)
+                if score > best_f1_xgb:
+                    best_f1_xgb = score
+                    best_thresh_xgb = th
 
-        xgb_test_probs = xgb_model.predict_proba(X_test)[:, 1]
-        xgb_preds = (xgb_test_probs >= best_thresh_xgb).astype(int)
+            xgb_test_probs = xgb_model.predict_proba(X_test)[:, 1]
+            xgb_preds = (xgb_test_probs >= best_thresh_xgb).astype(int)
+
         self._record_metric("XGBoost", framework_id, window_size, imbalance_strategy, y_test, xgb_preds, xgb_test_probs)
 
         # 3. Isolation Forest (Unsupervised Anomaly Filter)
@@ -277,7 +344,7 @@ class BacktestEngine:
         res = {
             'Model': model_name,
             'Framework': f'Framework {framework_id}',
-            'Window': f'{window_size}d',
+            'Window': f'{window_size}' if window_size == 'multi' else f'{window_size}d',
             'Imbalance Handling': imbalance_strategy,
             'Accuracy': acc,
             'Precision': prec,
@@ -288,7 +355,7 @@ class BacktestEngine:
             'ROC-AUC': roc_auc_val
         }
         self.results_history.append(res)
-        print(f"[{model_name}] Win: {window_size}d | PR-AUC: {pr_auc_val:.4f} | F1: {f1:.4f} | Prec: {prec:.4f} | Rec: {rec:.4f} | ROC-AUC: {roc_auc_val:.4f}")
+        print(f"[{model_name}] Win: {window_size} | PR-AUC: {pr_auc_val:.4f} | F1: {f1:.4f} | Prec: {prec:.4f} | Rec: {rec:.4f} | ROC-AUC: {roc_auc_val:.4f}")
 
     def get_leaderboard(self):
         df_res = pd.DataFrame(self.results_history)

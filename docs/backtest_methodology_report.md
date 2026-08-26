@@ -27,7 +27,7 @@ gantt
 
 ## 2. Phương Pháp Lập Trình Đặc Trưng Chống Rò Rỉ Dữ Liệu (Non-leakage Feature Engineering)
 
-Tất cả các đặc trưng động trượt (Rolling Windows: 7 ngày, 30 ngày, 60 ngày, 90 ngày) được xây dựng dựa trên nguyên tắc **chống rò rỉ nhãn mục tiêu (Target Leakage)** nghiêm ngặt:
+Tất cả các đặc trưng động trượt (Rolling Windows: 7 ngày, 30 ngày, 60 ngày, 90 ngày, multi) được xây dựng dựa trên nguyên tắc **chống rò rỉ nhãn mục tiêu (Target Leakage)** nghiêm ngặt:
 
 1. **Dịch chuyển thời gian (Temporal Shift)**:
    Các đặc trưng trượt động được tính toán dựa trên toán tử trễ `shift(1)` trên chuỗi thời gian giao dịch của từng khách hàng:
@@ -40,11 +40,17 @@ Tất cả các đặc trưng động trượt (Rolling Windows: 7 ngày, 30 ng�
    * **Rolling Mean Amount (`rolling_mean_amount`)**: Giá trị quẹt thẻ trung bình.
    * **Rolling MCC C1 Count (`rolling_mcc_c1_cnt`)**: Số giao dịch tại cụm ngành nghề rủi ro cao (Chuyển tiền / Thuê xe).
 
+3. **Gia Tốc & Tương Tác Đa Thời Gian (Risk Velocity & Multi-Window Interactions)**:
+   Để tối ưu hóa khả năng dự báo sớm, hệ thống bổ sung đặc trưng đo lường tốc độ tăng tốc rủi ro (Risk Velocity) giữa các cửa sổ trượt:
+   * **rolling_velocity_7_30**: $\frac{\text{rolling\_tx\_cnt\_7d} \times 4.0}{\max(\text{rolling\_tx\_cnt\_30d}, 1.0)}$
+   * **error_velocity_7_30**: $\frac{\text{rolling\_error\_cnt\_7d} \times 4.0}{\max(\text{rolling\_error\_cnt\_30d}, 1.0)}$
+   * **mcc_c1_velocity_7_90**: $\frac{\text{rolling\_mcc\_c1\_cnt\_7d} \times 12.0}{\max(\text{rolling\_mcc\_c1\_cnt\_90d}, 1.0)}$
+
 ---
 
 ## 3. Kiến Trúc và Các Mô Hình Đối Chiếu
 
-Thử nghiệm tiến hành đối chiếu song song 3 kiến trúc giám sát hành vi nhằm tìm ra giải pháp tối ưu:
+Thử nghiệm tiến hành đối chiếu song song 4 kiến trúc giám sát hành vi nhằm tìm ra giải pháp tối ưu:
 
 ### Kiến trúc 1: Pure Rule-Based Engine (Hệ thống luật chuyên gia)
 Áp dụng ma trận luật cứng dựa trên ngưỡng thực chứng từ Tầng 1:
@@ -53,13 +59,16 @@ Thử nghiệm tiến hành đối chiếu song song 3 kiến trúc giám sát h
 * **Luật Default**: Báo động khi nợ vượt ngưỡng `dit > dit_cutoff` $\land$ `credit_score < score_cutoff`.
 
 ### Kiến trúc 2: Pure ML Engine (Học máy thuần túy)
-* Sử dụng thuật toán **LightGBM Classifier** được huấn luyện trên 17 đặc trưng đa cửa sổ trượt và các đặc trưng tĩnh.
+* Sử dụng thuật toán **LightGBM Classifier** và **XGBoost Classifier** được huấn luyện trên các đặc trưng cửa sổ trượt đơn lẻ hoặc kết hợp đa cửa sổ (`multi`) cùng các đặc trưng tĩnh.
 * Áp dụng trọng số `scale_pos_weight` để xử lý mất cân bằng mẫu rủi ro.
-* Ngưỡng xác suất $t^*$ được hiệu chuẩn bằng cách tối ưu hóa chỉ số F2-score trên tập Validation.
 
 ### Kiến trúc 3: Hybrid 2-Tier Engine (Hệ thống lai)
-* **Tier 1 (Rule-Based Filter)**: Quét nhanh và lọc ngay các giao dịch vi phạm các luật nghiêm trọng (như ATO dồn dập hoặc bùng nợ rõ ràng).
+* **Tier 1 (Rule-Based Filter)**: Quét nhanh và lọc ngay các giao dịch vi phạm các luật nghiêm trọng.
 * **Tier 2 (ML Score Calibration)**: Đối với các giao dịch vượt qua Tier 1, mô hình ML sẽ chấm điểm xác suất rủi ro động và đưa ra quyết định dựa trên ngưỡng tối ưu hóa hàm F2-Score.
+
+### Kiến trúc 4: Hồi Quy Điểm Rủi Ro Liên Tục (Continuous Expected Loss Score)
+* Sử dụng thuật toán **LightGBM Regressor** và **XGBoost Regressor** để dự báo giá trị rủi ro liên tục $Score \in [0, 100]$.
+* Điểm số dự báo được so khớp với một ngưỡng tối ưu được hiệu chỉnh động để đưa ra hành động phòng vệ phù hợp.
 
 ---
 
