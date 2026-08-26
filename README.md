@@ -23,6 +23,7 @@ graph TD
         F --> F1["XAI Report Generator<br/>(Báo cáo chẩn đoán bằng Tiếng Việt tự nhiên)"]
         F --> F2["Dynamic Cut-off Scoring<br/>(Tự động điều chỉnh ngưỡng duyệt vay CLV > CAC)"]
         F --> F3["Smart Action & Fraud Ops Alert<br/>(Tạm khóa thẻ / Chuyển hồ sơ Thẩm định)"]
+    end
 ```
 
 ---
@@ -43,7 +44,8 @@ ai-riser/
 ├── notebooks/                            # Thư mục nghiên cứu tương tác (Jupyter Notebooks)
 │   ├── analyst.ipynb                     # Phân tích EDA và kiểm định giả thuyết ban đầu
 │   ├── analyst.py                        # Script hỗ trợ chuyển đổi mã nguồn phân tích
-│   ├── presentation_analyst.ipynb        # Notebook trình bày kết quả thực nghiệm hoàn chỉnh
+│   ├── presentation_analyst.ipynb        # Notebook trình bày gốc
+│   ├── presentation_analyst_v2.ipynb     # Notebook nâng cấp phân tích chuỗi thời gian & kiểm định Red MCC thực chứng
 │   └── research.ipynb                    # Nghiên cứu thử nghiệm các mô hình phụ
 ├── scratch/                              # Thư mục chứa tệp nháp & kiểm thử tạm (bị Git ignore)
 ├── scripts/                              # Thư mục chứa kịch bản thực thi CLI tự động

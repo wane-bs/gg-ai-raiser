@@ -1,5 +1,5 @@
 import json
-with open(r'c:\Users\FUJITSU\Downloads\ai-riser\notebooks\presentation_analyst.ipynb', 'r', encoding='utf-8') as f:
+with open(r'c:\Users\FUJITSU\Downloads\ai-riser\notebooks\presentation_analyst_v2.ipynb', 'r', encoding='utf-8') as f:
     nb = json.load(f)
 for idx, cell in enumerate(nb['cells']):
     ctype = cell['cell_type']
