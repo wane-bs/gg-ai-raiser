@@ -1,4 +1,4 @@
-# Báo cáo độc lập: Quy trình và Phương pháp luận Backtest OOT Tầng 2
+# Quy trình và Phương pháp luận Backtest OOT Tầng 2
 
 Tài liệu này trình bày chi tiết quy trình, thiết kế thử nghiệm và phương pháp luận toán học được áp dụng để thực hiện kiểm định Backtest Out-Of-Time (OOT) cuộn sóng cho **Tầng 2 (Continuous Behavioral Risk Engine)** của hệ thống SmartShield.
 
@@ -60,7 +60,7 @@ Thử nghiệm tiến hành đối chiếu song song 4 kiến trúc giám sát h
 
 ### Kiến trúc 2: Pure ML Engine (Học máy thuần túy)
 * Sử dụng thuật toán **LightGBM Classifier** và **XGBoost Classifier** được huấn luyện trên các đặc trưng cửa sổ trượt đơn lẻ hoặc kết hợp đa cửa sổ (`multi`) cùng các đặc trưng tĩnh.
-* Áp dụng trọng số `scale_pos_weight` để xử lý mất cân bằng mẫu rủi ro.
+* Áp dụng trọng số `scale_pos_weight` hoặc SMOTE để xử lý mất cân bằng mẫu rủi ro.
 
 ### Kiến trúc 3: Hybrid 2-Tier Engine (Hệ thống lai)
 * **Tier 1 (Rule-Based Filter)**: Quét nhanh và lọc ngay các giao dịch vi phạm các luật nghiêm trọng.

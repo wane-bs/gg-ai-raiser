@@ -11,16 +11,16 @@
 
 ```mermaid
 graph TD
-    A["Core Banking Data<br/>(Users + Cards + Txns + MCC)"] --> B["TẦNG 1: Static Onboarding & eKYC Assurance<br/>(AVS Match, Logic Nhân khẩu, Haversine Distance)"]
-    B --> C["TẦNG 2: Continuous Behavioral Engine<br/>(Kinematic Geofraud, ATO Velocity, Bust-Out Index)"]
-    C --> D["Hybrid Predictive Engine<br/>(LightGBM / XGBoost + Isolation Forest)"]
-    D --> E["Risk Score & SHAP Top Features<br/>(Risk Level: HIGH / MEDIUM / LOW)"]
+    A["Core Banking Data<br/>(Users + Cards + Txns + MCC)"] --> B["TẦNG 1: Static Onboarding & eKYC Assurance<br/>(AVS Match, Logic Nhân khẩu, Dynamic Age)"]
+    B --> C["TẦNG 2: Continuous Behavioral Engine<br/>(Risk Velocity 7d/30d/90d, Red MCC K-Means, Framework 4 Score)"]
+    C --> D["Hybrid Predictive Engine<br/>(LightGBM / XGBoost Regressor + Isolation Forest)"]
+    D --> E["Continuous Risk Score & SHAP Top Features<br/>(Score in 0-100: HIGH / MEDIUM / LOW)"]
     
     subgraph GenAI ["TẦNG 3: Intelligent Decisioning & GenAI Profiler (#BuildwithGoogleAI)"]
-        E --> F["Google Gemini API Engine"]
-        F --> F1["XAI Report Generator<br/>(Báo cáo chẩn đoán bằng Tiếng Việt tự nhiên)"]
-        F --> F2["Dynamic Cut-off Scoring<br/>(Tự động điều chỉnh ngưỡng duyệt vay CLV > CAC)"]
-        F --> F3["Smart Action & Fraud Ops Alert<br/>(Tạm khóa thẻ / Chuyển hồ sơ Thẩm định)"]
+        E --> F["Google Gemini API Router Engine"]
+        F --> F1["XAI Underwriting Report<br/>(Low Risk < 35: Báo cáo IFRS 9 Stage 1)"]
+        F --> F2["Smart Collection & Debt Restructuring<br/>(Medium Risk 35-70: Gói hỗ trợ trả góp < 35% income)"]
+        F --> F3["Skip-Tracing & High Evasion Risk<br/>(High Risk >= 70: Khóa thẻ & Hồ sơ điều tra thực địa)"]
     end
 ```
 
@@ -31,47 +31,27 @@ graph TD
 ### **Tầng 1: Static Onboarding Verification & eKYC Assurance (Risk Tech Engine)**
 * **Mục tiêu**: Chặn đứng các hồ sơ giả lập (Synthetic ID) ngay tại bước đăng ký vay/mở thẻ tín dụng.
 * **Logic xử lý**:
-  - Đối soát tính hợp lý của thông tin nhân khẩu: `current_age`, `birth_year`, `retirement_age` đối chiếu với thu nhập khai báo `yearly_income`.
-  - Xác minh địa chỉ AVS: Kiểm tra lỗi `errors = 'Bad Zipcode'`, so khớp mã bưu chính zip code với tọa độ cư trú (`latitude`, `longitude`).
+  - Đối soát tính hợp lý của thông tin nhân khẩu: `current_age_2024`, `birth_year`, `reference_year` đối chiếu với thu nhập khai báo `yearly_income`.
+  - Phân lập tập người dùng hoạt động thực tế (ACT) và lọc bỏ tập người dùng Ma (Ghost Users).
 
 ### **Tầng 2: Continuous eKYC & Transaction Monitoring (Behavioral Engine)**
-* **Mục tiêu**: Phát hiện hành vi chiếm đoạt tài khoản (ATO) và bùng nợ/tẩu tán tài sản (Bust-Out).
+* **Mục tiêu**: Dự báo sớm nguy cơ bùng nợ (Bust-Out) và chiếm đoạt tài khoản (ATO).
 * **Logic xử lý**:
-  - **Kinematic Geofraud**: Phát hiện khoảng cách và vận tốc di chuyển bất khả thi giữa 2 giao dịch liên tiếp $v = \frac{\Delta d}{\Delta t} > 800\text{ km/h}$.
-  - **Brute-force & ATO Alert**: Đếm tần suất xuất hiện chuỗi lỗi `Bad PIN`, `Bad CVV`, `Bad Expiration` trong cửa sổ trượt 15–60 phút, đặc biệt ngay sau khi đổi mã PIN (`year_pin_last_changed`).
-  - **Bust-Out Detector**: Cảnh báo khi tỷ lệ sử dụng hạn mức $\text{Credit Utilization} > 90\%$ đi kèm các giao dịch tại mọi nhóm MCC có rủi ro (**4829** Chuyển tiền, **5094** Vàng bạc, **7995** Cờ bạc, 7393 (Detective/Security), 8111 (Legal Services), 5813 (Drinking Places), 5921 (Package Stores), 5816 (Digital Goods - Games)).
+  - **Risk Velocity & Multi-Window Interactions**: Tính toán toán tử gia tốc rủi ro ngắn hạn chia cho dài hạn (`rolling_velocity_7_30`, `error_velocity_7_30`, `mcc_c1_velocity_7_90`).
+  - **Quantitative Red MCC Discovery**: Phân tích định lượng nhận diện 21 mã Red MCCs dựa trên Tỷ lệ lỗi giao dịch $> 3\%$ hoặc Điểm tín dụng $< 710$, gom cụm K-Means ($k=3$).
+  - **Framework 4 Continuous Scoring**: Dự báo điểm rủi ro liên tục $Score \in [0, 100]$ thông qua thuật toán LightGBM Regressor.
 
 ### **Tầng 3: Intelligent Decisioning & XAI Dashboard (Analytics & BI Layer)**
-* **Mục tiêu**: Chuyển hóa điểm rủi ro phức tạp thành hành động vận hành thực tế và báo cáo bằng tiếng Việt tự nhiên.
+* **Mục tiêu**: Định tuyến thông minh và sinh báo cáo tự động bằng tiếng Việt theo 3 phân nhóm rủi ro (Low Risk, Medium Risk, High Risk) mà không cần dùng thông tin vị trí không gian.
 * **Mô hình Hybrid**:
-  - **LightGBM / XGBoost**: Phân loại mức độ rủi ro (Low / Medium / High Risk).
-  - **Isolation Forest**: Phát hiện bất thường giao dịch không giám sát (Unsupervised Anomaly Detection).
-  - **SHAP (SHapley Additive exPlanations)**: Trích xuất 3–5 tính năng đóng góp lớn nhất vào điểm rủi ro.
-  - **Google Gemini API**: Đọc đầu ra SHAP và lịch sử giao dịch để sinh báo cáo chẩn đoán Explainable AI (XAI).
+  - **LightGBM / XGBoost Regressor**: Chấm điểm rủi ro liên tục.
+  - **Isolation Forest**: Phát hiện bất thường giao dịch không giám sát.
+  - **Google Gemini API Router**: Đọc JSON Payload và sinh báo cáo giải thích theo các System Prompt (.md) tương ứng.
 
 ---
 
 ## 3. 🎯 Phạm Vi Trách Nhiệm Trọng Tâm Của Data Analyst (DA Scope)
 
-1. **Feature Engineering & Behavioral Analytics**: Trích xuất và chuẩn hóa 3 cụm biến đặc trưng lõi từ dữ liệu thô.
-2. **Scorecard Calibration & Rule Engine Design**: Phân tích ma trận đánh đổi (Trade-off Analysis) giữa tỷ lệ phê duyệt (Approval Rate) và tỷ lệ gian lận (Fraud Rate) để thiết lập **Dynamic Cut-offs** dựa trên bài toán $\text{CLV} > \text{CAC}$.
-3. **Performance Monitoring & Dashboarding**: Thiết kế Dashboard Power BI thời gian thực giám sát phễu Onboarding, hiệu suất eKYC, chỉ số FPD/NPL và độ trễ SLA ($< 2\text{ phút}$).
-
----
-
-## 4. 📋 Mẫu Báo Cáo Chẩn Đoán Rủi Ro Từ Google Gemini API (XAI Sample Report)
-
-```markdown
-### [SMARTSHIELD XAI RISK REPORT] - ID Khách hàng: HC-88204
-
-* **Mức độ rủi ro**: CAO (Cảnh báo Đỏ - Xác suất FPD/Bust-Out: 91.2%)
-* **Phân tích nguyên nhân rủi ro hàng đầu (Top SHAP Contributors)**:
-  1. Tỷ lệ sử dụng hạn mức thẻ (Credit Utilization) tăng đột biến lên 96.5% trong vòng 24 giờ qua.
-  2. Giao dịch phát sinh tại Merchant MCC 4829 (Money Transfer / Chuyển tiền) với số tiền $4,500.
-  3. Xuất hiện chuỗi 3 giao dịch liên tiếp bị lỗi `Bad PIN` trong cửa sổ trượt 15 phút.
-  4. Khoảng cách Haversine giữa tọa độ POS giao dịch và địa chỉ đăng ký cư trú vượt quá 450 km.
-* **Đề xuất hành động nghiệp vụ (Recommended Actions)**:
-  - Tự động kích hoạt quy trình tạm khóa chiều thanh toán xuất (Outgoing Txn) của thẻ tín dụng.
-  - Chuyển hồ sơ sang Đội điều tra Gian lận (Fraud Operations) xác minh liveness eKYC nâng cao.
-  - Gửi SMS/Email xác thực sinh trắc học bổ sung qua ứng dụng Home Credit App.
-```
+1. **Feature Engineering & Behavioral Analytics**: Trích xuất và chuẩn hóa các bộ đặc trưng gia tốc và tương tác đa thời gian.
+2. **Scorecard Calibration & Rule Engine Design**: Phân tích ma trận đánh đổi giữa tỷ lệ phê duyệt và rủi ro để thiết lập **Dynamic Cut-offs** ($35.0$ và $70.0$).
+3. **Performance Monitoring & Dashboarding**: Thiết kế Dashboard giám sát hiệu suất eKYC, chỉ số FPD/NPL và độ trễ SLA ($< 2\text{ phút}$).

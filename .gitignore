@@ -56,3 +56,7 @@ Thumbs.db
 scratch/*
 !scratch/.gitkeep
 *.txt
+
+# Archive old notebooks
+notebooks/og/
+

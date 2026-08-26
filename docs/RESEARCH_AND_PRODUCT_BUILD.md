@@ -1,7 +1,7 @@
 # BÁO CÁO NGHIÊN CỨU PHÂN TÍCH VÀ QUY TRÌNH XÂY DỰNG SẢN PHẨM PHÒNG CHỐNG GIAN LẬN SMARTSHIELD
 
 ## Giới thiệu tổng quan
-Tài liệu này tổng hợp chi tiết và hệ thống hóa toàn bộ quy trình nghiên cứu khoa học, phân tích dữ liệu thực nghiệm, thiết lập động học quy tắc nghiệp vụ Tầng 2, huấn luyện mô hình học máy (Machine Learning) backtest và tích hợp mô hình ngôn ngữ lớn (Generative AI) cho Hệ thống Phòng chống Gian lận SmartShield từ tập tin nguồn [presentation_analyst.ipynb](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/presentation_analyst.ipynb).
+Tài liệu này tổng hợp chi tiết và hệ thống hóa toàn bộ quy trình nghiên cứu khoa học, phân tích dữ liệu thực nghiệm, thiết lập động học quy tắc nghiệp vụ Tầng 2, huấn luyện mô hình học máy (Machine Learning) backtest và tích hợp mô hình ngôn ngữ lớn (Generative AI) cho Hệ thống Phòng chống Gian lận SmartShield từ tập tin nguồn [presentation_analyst_v2.ipynb](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/presentation_analyst_v2.ipynb).
 
 ---
 

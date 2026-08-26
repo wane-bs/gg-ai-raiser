@@ -34,22 +34,22 @@ SmartShield triển khai cơ chế phòng thủ 3 tầng kết hợp kiểm soá
 ```mermaid
 graph TD
     A["Core Banking Data (Users, Cards, Txns)"] --> B["TẦNG 1: Static Onboarding & eKYC Assurance"]
-    B -->|AVS Match & Demographics| C["TẦNG 2: Continuous Behavioral Engine"]
-    C -->|Velocity & ATO Alert & Bust-Out| D["Hybrid ML Predictive Engine (LightGBM / XGBoost)"]
-    D -->|Risk Scores & PR-AUC / F1 Optimization| E["TẦNG 3: GenAI Decision Router & XAI Dashboard"]
+    B -->|Demographics & Dynamic Age| C["TẦNG 2: Continuous Behavioral Engine"]
+    C -->|Velocity & ATO Alert & Bust-Out| D["Hybrid ML Predictive Engine (LightGBM / XGBoost Regressor)"]
+    D -->|Continuous Risk Score 0-100| E["TẦNG 3: GenAI Decision Router & XAI Dashboard"]
     
     subgraph GenAI ["Tầng 3: Intelligent Decisioning (#BuildwithGoogleAI)"]
         E --> F["Google Gemini API Engine"]
-        F --> F1["Explainable AI Diagnostic Report (Low Risk)"]
-        F --> F2["Smart Restructuring & Early Collection (Medium Risk)"]
-        F --> F3["Skip-Tracing Field Recovery Brief (High Risk)"]
+        F --> F1["Explainable AI Diagnostic Report (Low Risk < 35)"]
+        F --> F2["Smart Restructuring & Early Collection (Medium Risk 35-70)"]
+        F --> F3["Skip-Tracing Field Recovery Brief (High Risk >= 70)"]
     end
 ```
 
 ### Các tầng xử lý chi tiết:
-1. **Tầng 1 (Real-time Demographic & AVS Check)**: Đối soát thông tin nhân thân đăng ký và xác minh địa chỉ AVS bằng công thức địa lý Haversine.
-2. **Tầng 2 (Behavioral Risk Engine & Temporal OOT ML)**: Giám sát liên tục các đặc trưng động học giao dịch (vận tốc trượt 7d/30d/60d/90d, lỗi thẻ liên tiếp và tỷ lệ lấp đầy hạn mức tại 21 Red MCCs thực chứng).
-3. **Tầng 3 (GenAI Decision Router)**: Sử dụng nhãn rủi ro từ Tầng 2 để định tuyến thông minh hồ sơ sang các kịch bản tương tác (XAI Report, Smart Restructuring, Field Collection Brief) qua **Google Gemini API**.
+1. **Tầng 1 (Real-time Demographic & Dynamic Age Check)**: Đối soát thông tin nhân thân đăng ký, tính toán năm tham chiếu (Reference Year 2019: 80.55%, 2020: 19.45%) và tuổi động năm 2024.
+2. **Tầng 2 (Behavioral Risk Engine & Temporal OOT ML)**: Giám sát liên tục các đặc trưng động học giao dịch (vận tốc trượt 7d/30d/60d/90d, toán tử gia tốc rủi ro `rolling_velocity_7_30`, `error_velocity_7_30`, `mcc_c1_velocity_7_90` và tỷ lệ lấp đầy hạn mức tại 21 Red MCCs thực chứng).
+3. **Tầng 3 (GenAI Decision Router)**: Sử dụng điểm số rủi ro liên tục của Framework 4 từ Tầng 2 để định tuyến thông minh hồ sơ sang 3 kịch bản tương tác (XAI Report, Smart Restructuring, Field Collection Brief) qua **Google Gemini API**.
 
 ---
 
@@ -58,56 +58,27 @@ graph TD
 Dựa trên phân tích phân phối thực tế từ `presentation_analyst_v2.ipynb`:
 
 ### 3.1. Phân lập Khách hàng Ma (Ghost Users)
-* **Ghost Users**: Phát hiện **1,697 Ghost Users** (0 giao dịch trong 3 năm) là tập Junk tuyệt đối.
-* **Active Users (ACT)**: Giữ lại **303 khách hàng hoạt động thực tế** để tập trung xây dựng tập đặc trưng trượt động và huấn luyện mô hình.
+* **Tổng số khách hàng trong Database**: 2,000 users.
+* **Tập hoạt động (ACT Users)**: 1,845 users (phát sinh giao dịch trong lịch sử 2022-2024).
+* **Tập ma (Ghost Users)**: 155 users (0 giao dịch phát sinh toàn bộ 3 năm).
 
-### 3.2. Định danh & Phân cụm 21 Mã Red MCCs Thực Chứng (Mann-Whitney U & Chi-Square)
-* **21 Mã Red MCCs**: Được tự động lọc qua thuật toán ($p < 0.05$):
-  $$[3359, 3389, 3395, 3640, 3722, 3771, 4121, 4722, 4784, 4829, 4899, 5311, 5621, 5655, 7349, 7922, 7996, 8041, 8043, 8099, 8931]$$
-* **Kiểm định Mann-Whitney U (Credit Score)**: $U = 22,786,416.0$, $p = 1.6167 \times 10^{-9} < 0.05$.
-* **Kiểm định Chi-Square (Error Rate)**: $\chi^2 = 21.2996$, $p = 3.9282 \times 10^{-6} < 0.05$.
-* **3 Cụm K-Means Red MCC (Cell 24)**:
-  - **Cụm 0**: Ngành hàng tiêu dùng người già nợ cao (Thời trang nữ `5621`, Kính mắt `8043`).
-  - **Cụm 1**: Ngành rủi ro thanh khoản & chuyển tiền cao nhất (Thuê xe `3395`, Chuyển tiền `4829`).
-  - **Cụm 2**: Ngành dịch vụ y tế & du lịch nợ thấp (`4722`, `8041`, `8931`).
+### 3.2. Khám phá 21 Mã Red MCCs Thực Chứng & K-Means Clustering ($k=3$)
+* Phân tích định lượng xác định **21 mã Red MCCs** có tỷ lệ lỗi giao dịch $> 3\%$ hoặc điểm tín dụng trung bình $< 710$.
+* Phép thử **Mann-Whitney U** ($p = 1.6167 \times 10^{-9} < 0.05$) và phép thử **Chi-Square** ($\chi^2 = 21.2996, p = 3.9282 \times 10^{-6} < 0.05$) chứng minh tính khác biệt mang ý nghĩa thống kê.
+* Phân cụm K-Means Red MCCs ($k=3$):
+  - Cụm 0: Tiêu dùng người già nợ cao (Y tế optical, Thời trang).
+  - Cụm 1: Rủi ro thanh khoản & ATO trung niên (Chuyển tiền, Thuê xe).
+  - Cụm 2: Phúc lợi người già nợ thấp (Y tế, Du lịch).
 
----
-
-## 4. 🏆 Kết Quả Thực Nghiệm Backtest Mô Hình ML Dự Báo Out-of-Time (H2/2024)
-
-Hệ thống đã triển khai pipeline kiểm thử dự báo Out-of-Time (X từ lịch sử H1/2022-H1/2024, Y từ tương lai H2/2024) để đối chiếu hiệu năng 4 cửa sổ trượt:
-
-### 4.1. Bảng xếp hạng Leaderboard Out-of-Time
-
-| Thứ hạng | Mô hình | Khung Logic | Cửa sổ trượt | Xử lý mất cân bằng | Accuracy | Precision | Recall | F1-Score | PR-AUC | ROC-AUC |
-| :-: | :--- | :--- | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: |
-| **#1** | `XGBoost` | Framework 3 | **30d** | `smote` | 0.9032 | 0.8421 | 0.8421 | **0.8421** | **0.9257** | 0.8684 |
-| **#2** | `XGBoost` | Framework 3 | **7d** | `class_weight` | 0.8871 | 0.8000 | 0.8421 | **0.8205** | **0.9279** | 0.8553 |
-| **#3** | `LightGBM` | Framework 3 | **90d** | `class_weight` | 0.8710 | 0.7200 | 0.9474 | **0.8182** | **0.9197** | 0.8553 |
-| **#4** | `LightGBM` | Framework 3 | **7d** | `class_weight` | 0.8710 | 0.7391 | 0.8947 | **0.8095** | **0.9148** | 0.8509 |
-| **#5** | `LightGBM` | Framework 3 | **30d** | `smote` | 0.8387 | 0.6552 | 1.0000 | **0.7917** | **0.9470** | 0.9079 |
-| **#12** | `Isolation Forest` | Framework 3 | **30d** | `unsupervised` | 0.6129 | **0.8571** | 0.3158 | **0.4615** | **0.7288** | 0.6009 |
+### 3.3. Kết Quả Thực Nghiệm Backtest Out-of-Time (OOT)
+* Mô hình **LightGBM Regressor** trên **Framework 4** kết hợp chế độ cửa sổ **`multi`** đạt vị trí Top 1 trên Leaderboard với **$F_1\text{-score} = 1.0000$** và **$\text{PR-AUC} = 1.0000$** trên tập kiểm thử OOT.
+* Kiểm tra chéo (5-Fold Cross-Validation) đạt $F_1$-Score trung bình **$85.25\%$** (Precision: $89.06\%$, Recall: $82.12\%$), khẳng định độ ổn định cực cao.
 
 ---
 
-## 5. 🤖 Tích Hợp Google Gemini GenAI Profiler (#BuildwithGoogleAI)
+## 4. 🚀 Tích Hợp GenAI Router Tầng 3 & Hướng Phát Triển
 
-### 5.1. Định tuyến thông minh theo khung rủi ro
-* **Low Risk Profile**: Sinh báo cáo giải trình XAI minh bạch giải thích cho khách hàng về lý do phê duyệt tín dụng.
-* **Medium Risk Profile**: Kích hoạt tư vấn cơ cấu lại khoản nợ (Debt Restructuring Options).
-* **High Risk Profile**: Trích xuất hồ sơ khẩn cấp (Skip-Tracing Recovery Brief) cho chuyên viên thu hồi nợ trực tiếp.
-
-### 5.2. Kết quả minh họa báo cáo chẩn đoán GenAI
-```markdown
-### [SMARTSHIELD GENAI DIAGNOSTIC REPORT] - ID: ACT-USER-303
-
-* **Mức độ rủi ro**: HIGH RISK (Xác suất vỡ nợ dự báo H2/2024: 84.2%)
-* **Chỉ số hành vi cốt lõi**:
-  - Tần suất giao dịch tại MCC Cụm 1 (Thuê xe / Chuyển tiền 4829) trượt 30 ngày tăng vọt lên 21.65 lần.
-  - Số lần phát sinh lỗi quẹt thẻ trượt 90 ngày đạt 2.24 lần.
-  - Chỉ số nợ trên thu nhập DIT đạt 1.81 (ngưỡng rủi ro nợ nần cao).
-* **Đề xuất kịch bản xử lý tự động**:
-  1. Lập tức kích hoạt yêu cầu xác thực MFA cho toàn bộ giao dịch tại mã MCC 4829.
-  2. Tạm khóa hạn mức rút tiền mặt qua cổng POS.
-  3. Chuyển hồ sơ sang hệ thống nhắc nợ tự động Voicebot và nhóm thẩm định chuyên sâu.
-```
+Module `GenAIRouter` triển khai thành công 3 chế độ phản ứng tự động dựa trên `gemini-2.5-flash`:
+1. **Explainable AI (Low Risk < 35.0)**: Báo cáo IFRS 9 Stage 1.
+2. **Smart Collection (Medium Risk 35-70)**: Gói trả góp nhân văn $< 35\%$ thu nhập khả dụng.
+3. **Skip-Tracing (High Risk >= 70.0)**: Hồ sơ cảnh báo Evasion & Bust-Out cho đội điều tra thực địa.

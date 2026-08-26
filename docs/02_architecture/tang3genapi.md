@@ -6,204 +6,121 @@
 
 ---
 
-Dựa trên kết quả backtest (Framework 2 & 1 với XGBoost/LightGBM đạt hiệu năng tối ưu), ma trận đặc trưng SHAP (DTI, Credit Utilization, Tần suất lỗi Insufficient Balance, Nhóm MCC đỏ 4829/5094/7995, Lệch địa bàn) và cấu trúc dự án chuẩn modular (`configs/`, `src/`), dưới đây là **3 gợi ý chuẩn hóa kiến trúc System Prompt (`.md`) và Payload Prompt (`.json`) cho Tầng 3 Gemini API**.
+Dựa trên kết quả backtest ML Tầng 2 (LightGBM Framework 4 Continuous Risk Score đạt hiệu năng tối ưu), ma trận đặc trưng SHAP (DTI, Credit Utilization, Tần suất lỗi Insufficient Balance/PIN/CVV, Nhóm Red MCCs) và cấu trúc dự án chuẩn modular (`configs/`, `src/`), dưới đây là **3 gợi ý chuẩn hóa kiến trúc System Prompt (`.md`) và Payload Prompt (`.json`) cho Tầng 3 Gemini API**.
 
 ---
 
 ### Gợi Ý 1: Báo Cáo Giải Thích Rủi Ro Tín Dụng & Cảnh Báo Sớm XAI (Explainable AI Underwriting Report)
 
-> 
-> **Mục tiêu:** Phục vụ Chuyên viên Thẩm định / Quản trị Rủi ro (Underwriter & Risk Ops) nắm bắt nguyên nhân mô hình cảnh báo mức rủi ro cao từ giá trị SHAP.
-> 
-> 
+> **Mục tiêu:** Phục vụ Chuyên viên Thẩm định / Quản trị Rủi ro (Underwriter & Risk Ops) nắm bắt nguyên nhân mô hình cảnh báo cho nhóm Low Risk ($Score < 35.0$).
 
 #### 1. File: `configs/prompts/system_prompt_xai.md`
+Phân tích điểm rủi ro liên tục dưới lăng kính IFRS 9 (Stage 1: Nợ đủ tiêu chuẩn), giải thích tính an toàn dựa trên đòn bẩy tài chính thấp và gia tốc giao dịch ổn định.
 
-```markdown
-# ROLE & OBJECTIVE
-Bạn là "AI Senior Credit Risk Officer" thuộc hệ thống SmartShield - Ngân hàng Bán lẻ. Nhiệm vụ của bạn là tiếp nhận payload JSON chứa điểm rủi ro ML, phân tích SHAP và hành vi giao dịch chuỗi thời gian của khách hàng, từ đó tạo ra một Bản Đánh Giá Rủi Ro Tín Dụng (Credit Risk Memorandum) chuẩn nghiệp vụ IFRS 9 / Basel.
-
-# INSTRUCTIONS & CONSTRAINTS
-1. TONE & STYLE: Chuyên nghiệp, khách quan, súc tích, mang tính định lượng tài chính cao.
-2. CORE FOCUS:
-   - Phân tích đòn bẩy DTI (Debt-to-Income) và Tỷ lệ sử dụng hạn mức (Credit Utilization).
-   - Đánh giá tín hiệu cạn kiệt dòng tiền (lỗi Insufficient Balance) và hành vi tẩu tán/rút tiền (MCC 4829, 5094, 7995).
-   - Đối soát bất thường không gian (Geospatial Discrepancy & Out-of-State).
-3. STRICT FORMAT: Luôn trả về phản hồi theo định dạng Markdown có cấu trúc cố định (Tổng quan -> Bóc tách SHAP -> Khuyến nghị hành động).
-
-```
-
-#### 2. File: `configs/prompts/payload_xai_sample.json`
-
+#### 2. Payload mẫu (`payload_xai_sample.json`)
 ```json
 {
   "client_profile": {
     "client_id": 1042,
-    "current_age": 42,
-    "yearly_income": 45000,
-    "total_debt": 145000,
-    "credit_score": 530,
-    "credit_limit": 5000
+    "current_age_2024": 35,
+    "credit_limit": 10000,
+    "max_utilization_hist": 0.15
   },
   "ml_assessment": {
-    "framework_used": "Framework 2 (Continuous Expected Loss)",
-    "predicted_risk_score": 88.5,
-    "risk_segment": "HIGH RISK / DEBT EVADER",
+    "framework_used": "Framework 4 (Continuous expected loss score)",
+    "predicted_risk_score": 12.5,
+    "risk_segment": "LOW RISK / AUTO APPROVE",
     "top_shap_contributions": [
       {
-        "feature": "credit_utilization_rate",
-        "observed_value": "98.2%",
-        "shap_importance": "+0.34",
-        "description": "Chạm trần hạn mức thẻ"
+        "feature": "max_utilization_hist",
+        "observed_value": "15.0%",
+        "shap_importance": "-0.18",
+        "description": "Tỷ lệ sử dụng hạn mức thấp"
       },
       {
-        "feature": "insufficient_balance_count",
-        "observed_value": 4,
-        "shap_importance": "+0.28",
-        "description": "Lỗi cạn kiệt số dư liên tiếp"
-      },
-      {
-        "feature": "high_risk_mcc_spend_ratio",
-        "observed_value": "45.0%",
-        "shap_importance": "+0.22",
-        "description": "Tập trung dòng tiền vào MCC 4829 (Money Transfer) và MCC 5094 (Vàng bạc)"
-      },
-      {
-        "feature": "ratio_out_of_state_txns",
-        "observed_value": "85.0%",
-        "shap_importance": "+0.16",
-        "description": "Lệch địa bàn đăng ký ban đầu"
+        "feature": "rolling_velocity_7_30",
+        "observed_value": "1.0",
+        "shap_importance": "-0.12",
+        "description": "Gia tốc giao dịch bình thường"
       }
     ]
   },
   "operational_context": {
-    "days_past_due_status": "Current / Early Distress (0 - 15 days)",
-    "last_pin_changed_year": 2019
+    "rolling_velocity_7_30": 1.0,
+    "error_velocity_7_30": 0.0,
+    "mcc_c1_velocity_7_90": 0.0
   }
 }
-
 ```
 
 ---
 
 ### Gợi Ý 2: Kế Hoạch Tự Động Cơ Cấu Nợ & Thu Hồi Sớm (Smart Collection & Debt Restructuring Engine)
 
-> 
-> **Mục tiêu:** Tự động hóa đề xuất kịch bản xử lý nợ nhân văn, phù hợp khả năng tài chính của từng người dùng, ngăn chặn chuyển nợ xấu nhóm 3–5.
-> 
-> 
+> **Mục tiêu:** Tự động hóa đề xuất kịch bản xử lý nợ nhân văn cho nhóm Medium Risk ($35.0 \le Score < 70.0$), phù hợp khả năng tài chính của từng người dùng, ngăn chặn chuyển nợ xấu nhóm 3–5 (Stage 2 IFRS 9).
 
 #### 1. File: `configs/prompts/system_prompt_collection.md`
+Tự động tính toán gói cơ cấu nợ (kỳ hạn 12/24/36 tháng) sao cho số tiền gốc + lãi mỗi tháng không vượt quá **35% thu nhập khả dụng hàng tháng**.
 
-```markdown
-# ROLE & OBJECTIVE
-Bạn là "Chuyên gia Tái cấu trúc Tài chính Cá nhân" đại diện bộ phận Xử lý Nợ Sớm (Early Stage Collections & Customer Support). Nhiệm vụ của bạn là đọc dữ liệu thu nhập, tổng dư nợ và tín hiệu rủi ro để tự động sinh:
-1. Bản đề xuất gói tái cấu trúc nợ (Debt Restructuring Proposal) cho Giám đốc Tín dụng duyệt.
-2. Bản tin nhắn thông báo can thiệp mềm (Soft Warning/Remedy SMS/Email) gửi trực tiếp tới khách hàng.
-
-# INSTRUCTIONS & CONSTRAINTS
-1. TONE:
-   - Nội bộ: Quyết liệt, an toàn vốn, bảo vệ Risk-Adjusted NIM.
-   - Gửi khách hàng: Nhã nhặn, tôn trọng, hướng tới giải pháp hỗ trợ vượt qua bẫy nợ.
-2. LOGIC TÍNH TOÁN: Đề xuất kỳ hạn trả góp (12/24/36 tháng) sao cho nghĩa vụ trả nợ hàng tháng không vượt quá 35% thu nhập khả dụng.
-
-```
-
-#### 2. File: `configs/prompts/payload_collection_sample.json`
-
+#### 2. Payload mẫu (`payload_collection_sample.json`)
 ```json
 {
-  "debtor_info": {
+  "client_info": {
     "client_id": 1408,
     "yearly_income": 36000,
-    "monthly_estimated_income": 3000,
-    "current_credit_balance": 4850,
     "credit_limit": 5000,
-    "dti_ratio": 2.85
+    "max_utilization_hist": 0.78
   },
   "risk_triggers": {
-    "risk_level": "MEDIUM RISK (Distress Alert)",
-    "failed_payment_frequency": "2 lần lỗi Insufficient Balance trong 14 ngày qua",
-    "recent_sensitive_spend": "12.5% chi tiêu tại MCC 5813 (Drinking Places)"
+    "risk_level": "MEDIUM RISK (Suspicious Velocity / MCC Warning)",
+    "predicted_risk_score": 45.0,
+    "rolling_velocity_7_30": "2.50x",
+    "error_velocity_7_30": "1.00x"
   },
-  "action_constraints": {
-    "min_installment_months": 12,
-    "max_installment_months": 36,
-    "suggested_interest_discount": "2.5%/năm",
-    "channel_action": "Tạm giảm 30% hạn mức thẻ khả dụng"
+  "debt_restructuring_constraints": {
+    "recommended_action": "Tạm dừng giao dịch mở rộng & Yêu cầu xác thực OTP 2 lớp (MFA)",
+    "channel_trigger": "Gửi đề xuất hỗ trợ cơ cấu kỳ hạn 12-36 tháng soft collections"
   }
 }
-
 ```
 
 ---
 
-### Gợi Ý 3: Tự Động Định Vị & Truy Tìm Manh Mối Trốn Nợ (Collection Skip-Tracing & Field Investigation Brief)
+### Gợi Ý 3: Báo Cáo Cảnh Báo Khẩn Cấp & Thu Hồi Nợ Thực Địa (Skip-Tracing & High Evasion Risk Brief)
 
-> 
-> **Mục tiêu:** Cung cấp tài liệu tổng hợp địa bàn, lộ trình di chuyển và dấu vết thanh toán cho Điều tra viên / Đội thu hồi nợ thực địa.
-> 
-> 
+> **Mục tiêu:** Cung cấp tài liệu tổng hợp rủi ro tẩu tán tài sản / trốn nợ cho nhóm High Risk ($Score \ge 70.0$, Stage 3 IFRS 9) gửi Đội thu hồi nợ thực địa.
 
 #### 1. File: `configs/prompts/system_prompt_skiptracing.md`
+Phân tích hành vi quẹt thẻ cạn hạn mức sát nút (> 95%), gia tốc chi tiêu ngắn hạn và gia tốc quẹt thẻ Red MCC Cụm 1 (Chuyển tiền / Thuê xe) tăng vọt để đề xuất phong tỏa thẻ tự động.
 
-```markdown
-# ROLE & OBJECTIVE
-Bạn là "Chuyên viên Điều tra Rủi ro & Skip-Tracing" thuộc Khối Phòng chống Gian lận & Thu hồi Nợ (Anti-Fraud & Recovery). Nhiệm vụ của bạn là phân tích dữ liệu đối soát không gian (Geospatial Discrepancies), các điểm chạm POS/Merchant gần nhất của chủ thẻ có dấu hiệu cắt liên lạc / dời địa bàn để lập "Hồ Sơ Định Vị Khách Hàng Thực Địa (Field Recovery Brief)".
-
-# INSTRUCTIONS & CONSTRAINTS
-1. TONE & COMPLIANCE: Nghiêm ngặt, chính xác, tuyệt đối tuân thủ quy định bảo vệ dữ liệu cá nhân.
-2. FOCUS:
-   - Xác định rõ sự khác biệt giữa địa chỉ đăng ký cư trú và cụm địa chỉ thực tế phát sinh giao dịch (POS merchant_city, merchant_state, zip).
-   - Tóm tắt khung giờ và thói quen sinh hoạt dựa trên danh mục MCC tại địa bàn mới.
-
-```
-
-#### 2. File: `configs/prompts/payload_skiptracing_sample.json`
-
+#### 2. Payload mẫu (`payload_skiptracing_sample.json`)
 ```json
 {
   "target_subject": {
-    "client_id": 1822,
-    "registered_address": {
-      "state": "CA",
-      "city": "Los Angeles",
-      "zip": "90001",
-      "coordinates": {"lat": 34.0522, "lon": -118.2437}
-    }
+    "client_id": 2085,
+    "yearly_income": 55000,
+    "credit_limit": 10000,
+    "max_utilization_hist": 0.95
   },
   "evasion_indicators": {
-    "status": "Loss of Contact / High Evasion Risk",
-    "total_delinquent_amount": 18200,
-    "out_of_state_transaction_ratio": "92.4%"
+    "status": "CRITICAL RISK / HIGH EVASION & BUST-OUT ALERT",
+    "predicted_risk_score": 88.5,
+    "rolling_velocity_7_30": "4.50x",
+    "mcc_c1_velocity_7_90": "5.00x",
+    "error_velocity_7_30": "3.00x"
   },
-  "recent_geo_footprints": [
-    {
-      "date": "2020-01-15 18:30:00",
-      "merchant_city": "Dallas",
-      "merchant_state": "TX",
-      "zip": 75201,
-      "mcc_description": "Supermarkets / Grocery",
-      "amount": 85.5,
-      "distance_from_home_km": 1980.5
-    },
-    {
-      "date": "2020-01-18 12:15:00",
-      "merchant_city": "Dallas",
-      "merchant_state": "TX",
-      "zip": 75204,
-      "mcc_description": "Service Stations / Gas",
-      "amount": 45.0,
-      "distance_from_home_km": 1982.1
-    }
-  ]
+  "top_shap_features": [
+    {"feature": "max_utilization_hist", "importance": 0.52},
+    {"feature": "mcc_c1_velocity_7_90", "importance": 0.38},
+    {"feature": "rolling_velocity_7_30", "importance": 0.29}
+  ],
+  "recommended_action": "Khóa thẻ tức thì (Card Block) & Chuyển hồ sơ phòng chống gian lận tẩu tán tài sản thực địa"
 }
-
 ```
 
 ---
 
-### Pipeline Tích Hợp Thực Thi Trong Codebase (`src/genai_engine.py`)
+### Pipeline Tích Hợp Thực Thi Trong Codebase (`src/models/genai_router.py`)
 
 Để tích hợp trực tiếp vào luồng backend Google Cloud Run / FastAPI, bạn có thể đóng gói hàm gọi Gemini SDK chuẩn như sau:
 
@@ -213,11 +130,9 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 
-def generate_risk_report(payload_path: str, system_prompt_path: str, api_key: str) -> str:
-    # 1. Load System Prompt & JSON Payload
+def generate_risk_report(payload: dict, system_prompt_path: str, api_key: str) -> str:
+    # 1. Load System Prompt
     sys_prompt = Path(system_prompt_path).read_text(encoding="utf-8")
-    with open(payload_path, "r", encoding="utf-8") as f:
-        payload_data = json.load(f)
     
     # 2. Khởi tạo Client Gemini API
     client = genai.Client(api_key=api_key)
@@ -225,7 +140,7 @@ def generate_risk_report(payload_path: str, system_prompt_path: str, api_key: st
     # 3. Tạo báo cáo với System Instructions
     response = client.models.generate_content(
         model="gemini-2.5-flash",
-        contents=f"Phân tích dữ liệu JSON sau và lập báo cáo:\n```json\n{json.dumps(payload_data, indent=2)}\n```",
+        contents=f"Phân tích dữ liệu JSON sau và lập báo cáo rủi ro chi tiết:\n```json\n{json.dumps(payload, indent=2)}\n```",
         config=types.GenerateContentConfig(
             system_instruction=sys_prompt,
             temperature=0.2, # Giữ nhiệt độ thấp để báo cáo bám sát số liệu SHAP
@@ -233,5 +148,4 @@ def generate_risk_report(payload_path: str, system_prompt_path: str, api_key: st
         )
     )
     return response.text
-
 ```

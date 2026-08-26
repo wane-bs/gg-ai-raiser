@@ -6,7 +6,7 @@ Báo cáo này được sinh tự động bởi module `src/models/genai_router.
 
 > [!WARNING]
 > **Nhật ký Thực thi API thực tế (Runtime Logs):**
-> Trong đợt kiểm thử thực tế từ notebook `presentation_analyst.ipynb`, việc gọi Gemini API gặp lỗi cạn kiệt hạn mức tín dụng tài khoản AI Studio:  
+> Trong đợt kiểm thử thực tế từ notebook `presentation_analyst_v2.ipynb`, việc gọi Gemini API gặp lỗi cạn kiệt hạn mức tín dụng tài khoản AI Studio:  
 > `[Router Warning] Gọi API gặp lỗi (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Your prepayment credits are depleted. Please go to AI Studio at https://ai.studio/projects to manage your project and billing.'}})`  
 > Hệ thống đã tự động kích hoạt thành công cơ chế **Fallback Mocking** để sinh đầy đủ 100% nội dung các báo cáo mẫu nghiệp vụ dưới đây nhằm bảo đảm tính liên tục của luồng nghiệp vụ (High Availability).
 
