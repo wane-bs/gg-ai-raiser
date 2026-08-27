@@ -21,6 +21,7 @@ Hệ thống thư mục dự án được tổ chức và phân định trách n
 2. **Bước 2**: Sử dụng công cụ kiểm thử thực thi `scratch/test_notebook_exec.py` để chạy thử nghiệm trước.
 3. **Bước 3**: Gọi script hỗ trợ cập nhật tự động `scratch/update_notebook.py` để ghi đè hoặc chỉnh sửa cell thay vì sửa đổi thủ công trên định dạng JSON thô.
 
+***Lưu ý***: khi tôi gọi vị trí 1 cell thì di chuyển theo cả cụm 3 cell và thay đổi hay điều chỉnh thì điều chỉnh cả 3 cell theo QUY TẮC THIẾT KẾ KHUNG 3-CELL PATTERN
 ---
 
 ## 3. 🎯 QUY TẮC THIẾT KẾ KHUNG 3-CELL PATTERN
