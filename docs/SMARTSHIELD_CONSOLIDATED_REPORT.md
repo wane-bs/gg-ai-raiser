@@ -74,6 +74,10 @@ Dựa trên phân tích phân phối thực tế từ `presentation_analyst_v2.i
 * Mô hình **LightGBM Regressor** trên **Framework 4** kết hợp chế độ cửa sổ **`multi`** đạt vị trí Top 1 trên Leaderboard với **$F_1\text{-score} = 1.0000$** và **$\text{PR-AUC} = 1.0000$** trên tập kiểm thử OOT.
 * Kiểm tra chéo (5-Fold Cross-Validation) đạt $F_1$-Score trung bình **$85.25\%$** (Precision: $89.06\%$, Recall: $82.12\%$), khẳng định độ ổn định cực cao.
 
+### 3.4. Tuân Thủ Tín Dụng Bình Đẳng (ECOA Compliance & Responsible AI)
+* **Loại bỏ đặc trưng nhạy cảm (Fairness Exclusion)**: Ma trận biến đầu vào $X$ của mô hình ML hoàn toàn loại bỏ các thuộc tính được bảo vệ như Giới tính (`gender`) và các luật chặn cứng tĩnh dựa trên Độ tuổi (`current_age`), tuân thủ chuẩn **ECOA (Regulation B)**, **UK Equality Act 2010** và **EU AI Act**.
+* **Đảm bảo không thiên vị người cao tuổi**: Khách hàng từ 62 tuổi trở lên được đánh giá bình đẳng dựa trên năng lực tài chính và lịch sử hành vi dòng tiền, không bị áp đặt điểm rủi ro bất lợi do tuổi tác.
+
 ---
 
 ## 4. 🚀 Tích Hợp GenAI Router Tầng 3 & Hướng Phát Triển

@@ -47,3 +47,12 @@ $$d = 2 R \arcsin\left(\sqrt{\sin^2\left(\frac{\Delta \text{lat}}{2}\right) + \c
 SmartShield khai thác mô hình **Gemini 2.5 Flash** để:
 - Chuyển đổi dữ liệu top SHAP features và lịch sử giao dịch trễ hạn thành báo cáo chẩn đoán XAI chuẩn ngôn ngữ tự nhiên tiếng Việt.
 - Tự động phân luồng hành động vận hành (Smart Action Trigger): Khóa thẻ tức thì, yêu cầu sinh trắc học bổ sung hoặc chuyển hồ sơ Fraud Ops.
+
+---
+
+## 5. ⚖️ Tuân Thủ Tín Dụng Bình Đẳng & Trí Tuệ Nhân Tạo Có Trách Nhiệm (Fair Lending & Responsible AI)
+
+SmartShield thiết lập chuẩn mực **Responsible AI** đáp ứng các đạo luật tín dụng quốc tế:
+- **ECOA (Regulation B) & UK Equality Act 2010**: Loại bỏ hoàn toàn các đặc trưng nhạy cảm được bảo vệ (`gender`, `marital_status`) khỏi ma trận biến mô hình ML ($X$). Tuổi người nộp đơn $\ge 62$ không bị chấm điểm thấp hơn so với người trẻ cùng điều kiện tài chính.
+- **EU AI Act & EU CCD II (High-Risk AI Framework)**: Mô hình phê duyệt rủi ro được kiểm định chống thiên vị ngầm (Proxy Bias / Disparate Impact) và đảm bảo tính giải trình minh bạch (Explainable AI - XAI).
+

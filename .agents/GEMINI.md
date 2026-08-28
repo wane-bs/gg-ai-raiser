@@ -41,3 +41,24 @@ Mỗi bước phân tích, kiểm định hoặc huấn luyện trong Notebook b
 * 📊 **Khung Đánh Giá Đầu Ra (Output Evaluation)**: Trình bày, đánh giá chỉ số thống kê, bảng biểu và biểu đồ trực quan hóa.
 * 📌 **Nhận Định Chuyên Gia (Analyst Insight)**: Xác nhận hoặc bác bỏ giả thuyết đặt ra ban đầu dựa trên kết quả thống kê thực tế.
 * 🚀 **Hành Động Tiếp Theo (Actionable Next Steps)**: Đưa ra quyết định nghiệp vụ rõ ràng để chuyển tiếp sang bước phân tích tiếp theo.
+
+---
+
+## 4. ⚖️ QUY TẮC PHÁP LÝ & TÍN DỤNG BÌNH ĐẲNG (FAIR LENDING & RESPONSIBLE AI)
+
+Mọi hoạt động phân tích dữ liệu, thiết lập quy tắc nghiệp vụ và xây dựng mô hình Machine Learning / AI trong dự án SmartShield bắt buộc phải tuân thủ nghiêm ngặt các quy định pháp lý quốc tế:
+
+### **1. Đạo luật Cơ hội Tín dụng Bình đẳng – ECOA (Equal Credit Opportunity Act)**
+* **Quản lý & Thực thi**: Hoa Kỳ (Cục Bảo vệ Tài chính Người tiêu dùng - CFPB & FED / Regulation B).
+* **Quy định cốt lõi**: Nghiêm cấm mọi tổ chức tín dụng phân biệt đối xử hoặc từ chối cấp tín dụng dựa trên các yếu tố được bảo vệ (**Protected Characteristics**): Tuổi tác, Giới tính, Tình trạng hôn nhân, Chủng tộc, Màu da, Tôn giáo, Nguồn gốc quốc gia, hoặc việc nhận trợ cấp xã hội.
+* **Quy tắc về hệ thống chấm điểm (Credit Scoring System)**:
+  * Nếu sử dụng biến Tuổi tác, tuổi của người nộp đơn lớn tuổi ($\ge 62$ tuổi) **không được bị chấm điểm thấp hơn** so với người nộp đơn trẻ tuổi hơn có cùng điều kiện tài chính.
+  * **Nghiêm cấm** đưa trực tiếp biến Giới tính (`gender`) hoặc Tình trạng hôn nhân vào hàm chấm điểm/mô hình ra quyết định.
+
+### **2. Khung Pháp Lý & Tiêu Chuẩn Quốc Tế Khác**
+* **EU Consumer Credit Directive (CCD II) & EU AI Act**: Nghiêm cấm phân biệt đối xử dịch vụ tài chính dựa trên giới tính, tuổi tác và nguồn gốc. Các mô hình ML phê duyệt rủi ro thuộc danh mục **Rủi ro cao (High-Risk AI)**, bắt buộc phải qua kiểm định thiên vị (**Bias Audit**) và đảm bảo tính giải trình (**Explainability**).
+* **UK Equality Act 2010**: Cấm ngân hàng thiết lập quy tắc tự động loại trừ hoặc áp dụng lãi suất bất lợi dựa trên các đặc tính được bảo vệ (Tuổi, Giới tính).
+
+### **3. Ứng Dụng Trong Xây Dựng Mô Hình Rủi Ro (Responsible AI / Fair Lending)**
+* **Loại bỏ đặc trưng nhạy cảm (Fairness Exclusion)**: Tuyệt đối không đưa trực tiếp cột `gender` hoặc thiết lập các ngưỡng chặn cứng (Hard Rules) theo `current_age` vào ma trận biến đầu vào của mô hình Machine Learning ($X$).
+* **Kiểm định Disparate Impact**: Định kỳ kiểm tra tỷ lệ phê duyệt giữa các nhóm nhân khẩu học để đảm bảo mô hình không tạo ra sự thiên vị ngầm (Proxy Bias) thông qua các biến tương quan gián tiếp.

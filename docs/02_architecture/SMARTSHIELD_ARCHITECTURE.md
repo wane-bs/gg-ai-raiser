@@ -33,13 +33,14 @@ graph TD
 * **Logic xử lý**:
   - Đối soát tính hợp lý của thông tin nhân khẩu: `current_age_2024`, `birth_year`, `reference_year` đối chiếu với thu nhập khai báo `yearly_income`.
   - Phân lập tập người dùng hoạt động thực tế (ACT) và lọc bỏ tập người dùng Ma (Ghost Users).
+  - **Tuân thủ Tín dụng Bình đẳng (Fair Lending)**: Thực hiện **Fairness Exclusion** — loại bỏ thuộc tính nhạy cảm Giới tính (`gender`) và không thiết lập các luật tự động từ chối theo Độ tuổi (`current_age`), tuân thủ chuẩn **ECOA (Regulation B)** và **UK Equality Act 2010**.
 
 ### **Tầng 2: Continuous eKYC & Transaction Monitoring (Behavioral Engine)**
 * **Mục tiêu**: Dự báo sớm nguy cơ bùng nợ (Bust-Out) và chiếm đoạt tài khoản (ATO).
 * **Logic xử lý**:
   - **Risk Velocity & Multi-Window Interactions**: Tính toán toán tử gia tốc rủi ro ngắn hạn chia cho dài hạn (`rolling_velocity_7_30`, `error_velocity_7_30`, `mcc_c1_velocity_7_90`).
   - **Quantitative Red MCC Discovery**: Phân tích định lượng nhận diện 21 mã Red MCCs dựa trên Tỷ lệ lỗi giao dịch $> 3\%$ hoặc Điểm tín dụng $< 710$, gom cụm K-Means ($k=3$).
-  - **Framework 4 Continuous Scoring**: Dự báo điểm rủi ro liên tục $Score \in [0, 100]$ thông qua thuật toán LightGBM Regressor.
+  - **Framework 4 Continuous Scoring**: Dự báo điểm rủi ro liên tục $Score \in [0, 100]$ thông qua thuật toán LightGBM Regressor (hoàn toàn không dùng `gender` hay chặn tuổi $\ge 62$ trong ma trận biến độc lập $X$).
 
 ### **Tầng 3: Intelligent Decisioning & XAI Dashboard (Analytics & BI Layer)**
 * **Mục tiêu**: Định tuyến thông minh và sinh báo cáo tự động bằng tiếng Việt theo 3 phân nhóm rủi ro (Low Risk, Medium Risk, High Risk) mà không cần dùng thông tin vị trí không gian.
