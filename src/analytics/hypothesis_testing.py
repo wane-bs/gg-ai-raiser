@@ -257,5 +257,44 @@ def run_hypothesis_testing(base_dir=r"c:\Users\FUJITSU\Downloads\ai-riser"):
         json.dump(results, f, indent=4)
     print(f"Saved results to {output_path}")
 
+
+def perform_mcc_analysis(df_tx_h2, df_users_active):
+    """
+    Performs quantitative MCC and risk analysis on H2 2024 transactions.
+    
+    Args:
+        df_tx_h2 (pd.DataFrame): Transactions DataFrame filtered for H2 2024.
+        df_users_active (pd.DataFrame): Active users DataFrame.
+        
+    Returns:
+        tuple: (mcc_stats_valid, dynamic_red_mccs, tx_h2_age)
+    """
+    import scipy.stats as stats
+    
+    # Join features
+    tx_h2_age = df_tx_h2.merge(df_users_active[['id', 'age_bracket', 'dit', 'credit_score', 'current_age_2024']], 
+                               left_on='client_id', right_on='id', how='inner')
+                               
+    # MCC stats
+    mcc_stats = tx_h2_age.groupby('mcc').agg(
+        tx_count=('id_x', 'count'),
+        error_rate=('is_error', 'mean'),
+        mean_amount=('amount_num_success', 'mean'),
+        mean_dit=('dit', 'mean'),
+        mean_credit_score=('credit_score', 'mean'),
+        mean_age=('current_age_2024', 'mean')
+    )
+    mcc_stats_valid = mcc_stats[mcc_stats['tx_count'] >= 10].copy()
+    
+    # Identify dynamic red MCCs
+    dynamic_red_mccs = mcc_stats_valid[
+        (mcc_stats_valid['error_rate'] > 0.03) | 
+        (mcc_stats_valid['mean_credit_score'] < 710)
+    ].index.tolist()
+    
+    return mcc_stats_valid, dynamic_red_mccs, tx_h2_age
+
+
 if __name__ == '__main__':
     run_hypothesis_testing()
+

@@ -253,4 +253,76 @@ class GenAIRouter:
 
 #### 2. KẾT LUẬN & HÀNH ĐỘNG
 - Rủi ro tín dụng hiện tại ở mức **Bình thường (Low Risk)**. Duy trì hạn mức hiện tại và tiếp tục theo dõi biến động định kỳ hàng tháng.
+- Rủi ro tín dụng hiện tại ở mức **Bình thường (Low Risk)**. Duy trì hạn mức hiện tại và tiếp tục theo dõi biến động định kỳ hàng tháng.
 """
+
+
+def run_router_demo(router):
+    """
+    Runs the GenAI routing demonstration scenarios.
+    
+    Args:
+        router (GenAIRouter): Initialized GenAIRouter instance.
+    """
+    print("=== BẮT ĐẦU CHẠY THỬ NGHIỆM ĐỊNH TUYẾN TẦNG 3 (GEMINI API ROUTER) ===\n")
+
+    # 1. High Risk Scenario (risk_score >= 70)
+    profile_high = {
+        "id": 2085, "current_age": 29, "yearly_income_num": 35000.0,
+        "total_debt_num": 28000.0, "credit_score": 590, "total_credit_limit": 30000.0
+    }
+    ml_high = {
+        "predicted_class": 1, "framework": "Framework 4 (Continuous Loss)", "risk_score": 85.5,
+        "shap_contributions": [
+            {"feature": "max_utilization_hist", "observed_value": "95.0%", "shap_importance": "+0.52", "description": "Lịch sử chi tiêu quẹt cạn thẻ sát hạn mức cực đoan"},
+            {"feature": "red_mcc_ratio", "observed_value": "68.0%", "shap_importance": "+0.38", "description": "Tập trung chi tiêu ngành Red MCC (Chuyển tiền/Thuê xe)"},
+            {"feature": "rolling_velocity_7_30", "observed_value": "4.5x", "shap_importance": "+0.29", "description": "Gia tốc giao dịch đột biến ngắn hạn"}
+        ]
+    }
+    context_high = {"dpd_status": "30 DPD / Rapid Utilization Spike"}
+
+    print("[DEMO HIGH RISK >= 70]")
+    mode_high, report_high = router.route_and_generate(profile_high, ml_high, context_high)
+    print(f"-> Chế độ định tuyến: {mode_high}")
+    print(report_high)
+    print("-" * 80 + "\n")
+
+    # 2. Medium Risk Scenario (35 <= risk_score < 70)
+    profile_med = {
+        "id": 1408, "current_age": 42, "yearly_income_num": 50000.0,
+        "total_debt_num": 25000.0, "credit_score": 640, "total_credit_limit": 20000.0
+    }
+    ml_med = {
+        "predicted_class": 1, "framework": "Framework 2 (Bust-Out Risk)", "risk_score": 52.0,
+        "shap_contributions": [
+            {"feature": "rolling_velocity_7_30", "observed_value": "2.5x", "shap_importance": "+0.25", "description": "Gia tốc chi tiêu tăng nhanh"},
+            {"feature": "error_velocity_7_30", "observed_value": "3.0", "shap_importance": "+0.18", "description": "Lỗi nhập sai PIN/CVV ngắn hạn"}
+        ]
+    }
+    context_med = {"dpd_status": "Current / Soft Delinquency Risk"}
+
+    print("[DEMO MEDIUM RISK 35-70]")
+    mode_med, report_med = router.route_and_generate(profile_med, ml_med, context_med)
+    print(f"-> Chế độ định tuyến: {mode_med}")
+    print(report_med)
+    print("-" * 80 + "\n")
+
+    # 3. Low Risk Scenario (risk_score < 35)
+    profile_low = {
+        "id": 1042, "current_age": 35, "yearly_income_num": 65000.0,
+        "total_debt_num": 12000.0, "credit_score": 710, "total_credit_limit": 10000.0
+    }
+    ml_low = {
+        "predicted_class": 0, "framework": "Framework 1 (EWS Risk)", "risk_score": 12.5,
+        "shap_contributions": [
+            {"feature": "max_utilization_hist", "observed_value": "15.0%", "shap_importance": "-0.18", "description": "Tỷ lệ sử dụng hạn mức thấp"},
+            {"feature": "rolling_velocity_7_30", "observed_value": "1.0", "shap_importance": "-0.12", "description": "Vận tốc giao dịch bình thường"}
+        ]
+    }
+    context_low = {"dpd_status": "Current / No delinquency"}
+
+    print("[DEMO LOW RISK < 35]")
+    mode_low, report_low = router.route_and_generate(profile_low, ml_low, context_low)
+    print(f"-> Chế độ định tuyến: {mode_low}")
+    print(report_low)
+

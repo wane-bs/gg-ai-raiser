@@ -62,3 +62,23 @@ Mọi hoạt động phân tích dữ liệu, thiết lập quy tắc nghiệp v
 ### **3. Ứng Dụng Trong Xây Dựng Mô Hình Rủi Ro (Responsible AI / Fair Lending)**
 * **Loại bỏ đặc trưng nhạy cảm (Fairness Exclusion)**: Tuyệt đối không đưa trực tiếp cột `gender` hoặc thiết lập các ngưỡng chặn cứng (Hard Rules) theo `current_age` vào ma trận biến đầu vào của mô hình Machine Learning ($X$).
 * **Kiểm định Disparate Impact**: Định kỳ kiểm tra tỷ lệ phê duyệt giữa các nhóm nhân khẩu học để đảm bảo mô hình không tạo ra sự thiên vị ngầm (Proxy Bias) thông qua các biến tương quan gián tiếp.
+
+---
+
+## 5. 🔄 QUY TẮC ĐỒNG BỘ & THIẾT LẬP KÍCH THƯỚC CODE CELL GIỮA NOTEBOOK VÀ SRC/
+
+Mọi Agent phát triển và duy trì hệ thống SmartShield bắt buộc phải tuân thủ nghiêm ngặt quy trình đồng bộ hóa mã nguồn giữa file Jupyter Notebook (`.ipynb`) và mã nguồn lõi trong thư mục `src/`:
+
+### **1. Ràng buộc kích thước Code Cell**
+* **Ngưỡng giới hạn**: Tuyệt đối không cho phép bất kỳ Code Cell nào trong các file Notebook có dung lượng **vượt quá 30 dòng code hoạt động** (không tính dòng trống và comment ngắn).
+* **Mục tiêu**: Giữ cho Notebook nhẹ, dễ đọc, chỉ tập trung vào việc hiển thị, minh họa và gọi lệnh (Visualization & Execution).
+
+### **2. Quy trình Chiết xuất & Tái cấu trúc (Notebook-to-Src Extraction)**
+Khi một Code Cell đạt ngưỡng $> 30$ dòng, bắt buộc phải:
+1. **Trích xuất logic lõi**: Di chuyển toàn bộ code tính toán dữ liệu phức tạp, xử lý thuật toán, hoặc cấu hình vẽ biểu đồ lớn vào các file module thích hợp trong `src/` (ví dụ: `src/data/`, `src/features/`, `src/models/`, `src/analytics/`).
+2. **Khai báo Interface tường minh**: Viết tài liệu (Google-style docstring) mô tả chi tiết chức năng, kiểu đầu vào, đầu ra cho hàm vừa tạo.
+3. **Cập nhật Notebook**: Thay thế code cũ trong cell đó thành **1 - 5 dòng code gọi hàm** từ `src/` bằng cách import trực tiếp.
+
+### **3. Bảo đảm tính an toàn & Kiểm thử (Unit Testing Synchronization)**
+* **pytest**: Mọi hàm/lớp mới sau khi trích xuất vào `src/` phải được bổ sung/mở rộng test case tương ứng ngay lập tức trong thư mục `tests/`.
+* **Xác minh**: Luôn chạy bộ suite test bằng lệnh `python -m pytest tests/ -v` trước khi đánh giá hoàn thành nhiệm vụ để đảm bảo không xảy ra rò rỉ hoặc gãy trục logic.

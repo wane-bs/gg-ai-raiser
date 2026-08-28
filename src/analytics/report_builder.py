@@ -77,3 +77,89 @@ def build_recommendation_report(df_bt, df_clust_n):
         })
         
     return pd.DataFrame(recommendations)
+
+
+def plot_mcc_trends(df_users, df_tx_h2, tx_h2_age, df_mcc_cluster):
+    """
+    Plots ghost vs active age distribution and time-series trends for MCC clusters.
+    """
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+    
+    # 1. Split age distribution for Ghost and ACT
+    fig_split, axes_split = plt.subplots(1, 2, figsize=(14, 5))
+    
+    # Ghost
+    df_ghost_only = df_users[df_users['group'] == 'ghost']
+    ghost_bracket_counts = df_ghost_only['age_bracket'].value_counts()
+    ghost_sorted_brackets = sorted(ghost_bracket_counts.index, key=lambda x: int(x.split('-')[0]))
+    sns.barplot(ax=axes_split[0], x=ghost_sorted_brackets, y=[ghost_bracket_counts[b] for b in ghost_sorted_brackets], palette='Purples_d')
+    axes_split[0].set_title("Phân phối Độ tuổi - Tập GHOST (Không hoạt động)")
+    axes_split[0].set_xticklabels(ghost_sorted_brackets, rotation=45)
+    axes_split[0].set_ylabel("Số lượng khách hàng")
+    
+    # ACT
+    df_act_only = df_users[df_users['group'] == 'act']
+    act_bracket_counts = df_act_only['age_bracket'].value_counts()
+    act_sorted_brackets = sorted(act_bracket_counts.index, key=lambda x: int(x.split('-')[0]))
+    sns.barplot(ax=axes_split[1], x=act_sorted_brackets, y=[act_bracket_counts[b] for b in act_sorted_brackets], palette='Greens_d')
+    axes_split[1].set_title("Phân phối Độ tuổi - Tập ACT (Hoạt động)")
+    axes_split[1].set_xticklabels(act_sorted_brackets, rotation=45)
+    axes_split[1].set_ylabel("Số lượng khách hàng")
+    
+    plt.tight_layout()
+    plt.show()
+    
+    # 2. Time-series trends of 3 MCC clusters
+    all_dates = pd.date_range(start=df_tx_h2['date_dt'].min(), end=df_tx_h2['date_dt'].max(), freq='D')
+    fig, axes = plt.subplots(3, 3, figsize=(16, 12), sharex=True)
+    cluster_names = {
+        0: "Cụm 0: Tiêu dùng nợ cao (Y tế optical/Thời trang)",
+        1: "Cụm 1: Rủi ro thanh khoản cao (Thuê xe/Chuyển tiền)",
+        2: "Cụm 2: Phúc lợi nợ thấp (Y tế/Du lịch)"
+    }
+    
+    for col_idx, c in enumerate([0, 1, 2]):
+        df_c = tx_h2_age[tx_h2_age['mcc_cluster'] == c].copy()
+        if len(df_c) == 0:
+            continue
+        df_daily = df_c.groupby('date_dt').agg(
+            tx_cnt=('id_x', 'count'),
+            amount_sum=('amount_num_success', 'sum'),
+            error_cnt=('is_error', 'sum')
+        ).reindex(all_dates, fill_value=0)
+        df_daily.index.name = 'date_dt'
+        
+        for w in [7, 30, 60, 90]:
+            df_daily[f'tx_cnt_{w}d'] = df_daily['tx_cnt'].rolling(w, min_periods=1).sum()
+            df_daily[f'amount_sum_{w}d'] = df_daily['amount_sum'].rolling(w, min_periods=1).sum()
+            df_daily[f'error_cnt_{w}d'] = df_daily['error_cnt'].rolling(w, min_periods=1).sum()
+            df_daily[f'mean_amount_{w}d'] = (df_daily[f'amount_sum_{w}d'] / df_daily[f'tx_cnt_{w}d']).fillna(0)
+            df_daily[f'error_rate_{w}d'] = (df_daily[f'error_cnt_{w}d'] / df_daily[f'tx_cnt_{w}d']).fillna(0)
+            
+        for w in [7, 30, 60, 90]:
+            axes[0, col_idx].plot(df_daily.index, df_daily[f'tx_cnt_{w}d'], label=f'{w}d')
+        axes[0, col_idx].set_title(f"Tần suất giao dịch\n{cluster_names[c]}", fontsize=10)
+        axes[0, col_idx].set_ylabel("Số lượng giao dịch")
+        axes[0, col_idx].legend(loc='upper left', fontsize=8)
+        axes[0, col_idx].grid(True, linestyle='--', alpha=0.5)
+        
+        for w in [7, 30, 60, 90]:
+            axes[1, col_idx].plot(df_daily.index, df_daily[f'mean_amount_{w}d'], label=f'{w}d')
+        axes[1, col_idx].set_title(f"Giá trị giao dịch trung bình\n{cluster_names[c]}", fontsize=10)
+        axes[1, col_idx].set_ylabel("Giá trị trung bình ($)")
+        axes[1, col_idx].legend(loc='upper left', fontsize=8)
+        axes[1, col_idx].grid(True, linestyle='--', alpha=0.5)
+        
+        for w in [7, 30, 60, 90]:
+            axes[2, col_idx].plot(df_daily.index, df_daily[f'error_rate_{w}d'], label=f'{w}d')
+        axes[2, col_idx].set_title(f"Tỷ lệ lỗi giao dịch\n{cluster_names[c]}", fontsize=10)
+        axes[2, col_idx].set_ylabel("Tỷ lệ lỗi")
+        axes[2, col_idx].legend(loc='upper left', fontsize=8)
+        axes[2, col_idx].grid(True, linestyle='--', alpha=0.5)
+        axes[2, col_idx].tick_params(axis='x', rotation=45)
+        
+    plt.suptitle("Xu hướng biến động chuỗi thời gian các cụm MCC trong H2/2024", fontsize=14, weight='bold')
+    plt.tight_layout()
+    plt.show()
+
