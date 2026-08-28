@@ -50,3 +50,35 @@ def test_hybrid_risk_model_fit_predict():
     hybrid_score, sup_prob, anom_score = model.predict_risk(X)
     assert len(hybrid_score) == 50
     assert (hybrid_score >= 0.0).all() and (hybrid_score <= 1.0).all()
+
+def test_backtest_snapshot_and_labels():
+    from src.models.backtest_engine import snapshot_at, build_labels, get_half_year
+    import pandas as pd
+    
+    # Test get_half_year
+    assert get_half_year(pd.to_datetime('2024-03-15')) == 'H1/2024'
+    assert get_half_year(pd.to_datetime('2024-09-10')) == 'H2/2024'
+    
+    # Mock data
+    df_tx = pd.DataFrame({
+        'client_id': [1, 2, 1],
+        'amount_num': [100.0, 200.0, 150.0],
+        'date_dt': pd.to_datetime(['2024-01-10', '2024-02-15', '2024-05-20']),
+        'errors': [None, None, 'Insufficient Balance'],
+        'over_ratio': [0.5, 0.9, 0.6],
+        'is_mcc_c1': [0, 1, 0]
+    })
+    
+    feature_sets = {'set1': ['amount_num', 'over_ratio']}
+    
+    # snapshot at 2024-03-01
+    snap = snapshot_at(df_tx, pd.to_datetime('2024-03-01'), feature_sets)
+    assert len(snap) == 2
+    assert set(snap['client_id']) == {1, 2}
+    
+    # label building in H1 2024
+    lbls = build_labels(df_tx, pd.to_datetime('2024-01-01'), pd.to_datetime('2024-06-01'))
+    assert len(lbls) == 2
+    assert 'target_fw1' in lbls.columns
+    assert 'target_fw2' in lbls.columns
+

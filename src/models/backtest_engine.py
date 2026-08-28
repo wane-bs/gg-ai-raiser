@@ -362,3 +362,75 @@ class BacktestEngine:
         if not df_res.empty:
             df_res = df_res.sort_values(by=['PR-AUC', 'F2-Score', 'F1-Score'], ascending=False).reset_index(drop=True)
         return df_res
+
+
+def get_half_year(dt):
+    """
+    Determines the H1/H2 period of a given date.
+    
+    Args:
+        dt (datetime): Input date.
+        
+    Returns:
+        str: Period label (e.g. 'H1/2023').
+    """
+    year = dt.year
+    h = 'H1' if dt.month <= 6 else 'H2'
+    return f"{h}/{year}"
+
+
+def snapshot_at(df, cutoff, feature_sets):
+    """
+    Retrieves the last transaction state per user before cutoff, forming the feature matrix.
+    
+    Args:
+        df (pd.DataFrame): Input transactions + user joined DataFrame.
+        cutoff (datetime/str): Cutoff date.
+        feature_sets (dict): Dict of feature sets containing list of feature columns.
+        
+    Returns:
+        pd.DataFrame: Grouped DataFrame per client.
+    """
+    hist = df[df['date_dt'] <= cutoff]
+    all_feat_cols = list(set(sum(feature_sets.values(), [])))
+    all_feat_cols = [c for c in all_feat_cols if c in hist.columns]
+    
+    # Sort and group to get latest record per user
+    snp = hist.sort_values('date_dt').groupby('client_id')[all_feat_cols].last().reset_index()
+    return snp
+
+
+def build_labels(df, y_start, y_end):
+    """
+    Builds per-user labels based on behavior in the target window [y_start, y_end].
+    
+    Args:
+        df (pd.DataFrame): Transactions DataFrame.
+        y_start (datetime): Start of target period.
+        y_end (datetime): End of target period.
+        
+    Returns:
+        pd.DataFrame: DataFrame with client_id and targets.
+    """
+    fut = df[(df['date_dt'] > y_start) & (df['date_dt'] <= y_end)].copy()
+    if fut.empty:
+        return pd.DataFrame(columns=['client_id', 'target_fw1', 'target_fw2', 'target_fw3'])
+        
+    fut['is_insufficient'] = fut['errors'].astype(str).str.contains('Insufficient Balance', na=False).astype(int)
+    fut['is_ato'] = fut['errors'].astype(str).apply(
+        lambda x: int(any(e in x for e in ['Bad PIN', 'Bad CVV', 'Bad Expiration']))
+    ).astype(int)
+    
+    agg = fut.groupby('client_id').agg(
+        insuff=('is_insufficient', 'sum'),
+        ato=('is_ato', 'sum'),
+        max_util=('over_ratio', 'max') if 'over_ratio' in fut.columns else ('amount_num', 'max'),
+        mcc_c1_cnt=('is_mcc_c1', 'sum') if 'is_mcc_c1' in fut.columns else ('id', 'count')
+    ).reset_index().fillna(0)
+    
+    agg['target_fw1'] = ((agg['insuff'] >= 1) | (agg['ato'] >= 1)).astype(int)
+    agg['target_fw2'] = (agg['max_util'] > 0.85).astype(int) if 'over_ratio' in fut.columns else 0
+    agg['target_fw3'] = ((agg['target_fw1'] == 1) | (agg['target_fw2'] == 1)).astype(int)
+    
+    return agg[['client_id', 'target_fw1', 'target_fw2', 'target_fw3']]
+

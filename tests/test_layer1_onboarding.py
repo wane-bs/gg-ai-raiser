@@ -63,3 +63,31 @@ def test_avs_validator_bad_zipcode():
     assert res["is_avs_valid"] is False
     assert res["is_suspicious"] is True
     assert "ERROR_BAD_ZIPCODE" in res["avs_flags"]
+
+def test_data_loader_parsing_and_filtering():
+    from src.data.loader import parse_numeric_columns, filter_active_users
+    import pandas as pd
+    
+    df_users = pd.DataFrame({
+        'id': [1, 2, 3],
+        'yearly_income': ['$100,000', '$200,000', '150000'],
+        'total_debt': ['$20,000', '10,000', '$0'],
+        'credit_score': ['750', 'bad_val', None]
+    })
+    
+    df_tx = pd.DataFrame({
+        'client_id': [1, 1, 2],
+        'amount': ['$50.0', '$100.0', '25.0'],
+        'date': ['2024-01-01', '2024-01-02', '2024-01-03']
+    })
+    
+    parsed_users, parsed_tx = parse_numeric_columns(df_users, df_tx)
+    
+    assert parsed_users.loc[parsed_users['id'] == 1, 'yearly_income_num'].values[0] == 100000.0
+    assert parsed_users.loc[parsed_users['id'] == 2, 'credit_score'].values[0] == 650.0  # fallback
+    assert parsed_tx.loc[parsed_tx['client_id'] == 2, 'amount_num'].values[0] == 25.0
+    
+    active_users = filter_active_users(parsed_users, parsed_tx)
+    assert len(active_users) == 2  # Users 1 and 2 are active, 3 is ghost
+    assert set(active_users['id']) == {1, 2}
+

@@ -68,3 +68,59 @@ def test_bustout_detector_high_risk():
     assert res["is_bustout_alert"] is True
     assert res["is_high_utilization"] is True
     assert 4829 in res["matched_high_risk_mccs"]
+
+def test_rolling_features_and_cumsum():
+    from src.features.rolling_features import build_rolling_features, build_cumsum_history
+    import pandas as pd
+    
+    df_tx = pd.DataFrame({
+        'id': [1, 2, 3],
+        'client_id': [1, 1, 1],
+        'amount_num': [10.0, 20.0, 30.0],
+        'date_dt': pd.to_datetime(['2024-01-01', '2024-01-02', '2024-01-03']),
+        'errors': [None, None, 'Bad PIN']
+    })
+    
+    res_rolling = build_rolling_features(df_tx, windows=[7])
+    assert 'rolling_tx_cnt_7d' in res_rolling.columns
+    assert 'rolling_error_cnt_7d' in res_rolling.columns
+    
+    res_cumsum = build_cumsum_history(df_tx)
+    assert list(res_cumsum['cumsum_amount'].values) == [10.0, 30.0, 60.0]
+
+def test_df_ato_and_geofraud_flags():
+    from src.features.ato_velocity import calculate_geofraud_flags, calculate_ato_alerts
+    import pandas as pd
+    
+    df_tx = pd.DataFrame({
+        'id': [1, 2, 3],
+        'client_id': [1, 1, 1],
+        'card_id': [101, 101, 101],
+        'amount_num': [50.0, 50.0, 50.0],
+        'amount': ['$50.0', '$50.0', '$50.0'],
+        'date_dt': pd.to_datetime(['2024-01-01 10:00:00', '2024-01-01 10:15:00', '2024-01-01 10:30:00']),
+        'date': ['2024-01-01 10:00:00', '2024-01-01 10:15:00', '2024-01-01 10:30:00'],
+        'merchant_city': ['Hanoi', 'Hanoi', 'Hanoi'],
+        'zip': [700000.0, 700000.0, 700000.0],
+        'errors': ['Bad PIN', 'Bad PIN', 'Bad PIN']
+    })
+    
+    df_users = pd.DataFrame({
+        'id': [1],
+        'latitude': [10.7769],
+        'longitude': [106.7009],
+        'address': ['123 Main St, 700000']
+    })
+    
+    df_cards = pd.DataFrame({
+        'id': [101],
+        'year_pin_last_changed': [2024]
+    })
+    
+    res_ato = calculate_ato_alerts(df_tx, df_cards)
+    assert 'is_ato_alert' in res_ato.columns
+    assert res_ato['is_ato_alert'].any()
+    
+    res_geo = calculate_geofraud_flags(df_tx, df_users)
+    assert 'is_geofraud' in res_geo.columns
+
