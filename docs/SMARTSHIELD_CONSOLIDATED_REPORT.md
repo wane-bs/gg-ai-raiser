@@ -5,7 +5,7 @@
 ---
 
 > [!NOTE]
-> Báo cáo này tổng hợp toàn bộ các kết quả phân tích nghiệp vụ, kiến trúc kỹ thuật, thực nghiệm mô hình Machine Learning và tích hợp GenAI từ dự án **SmartShield**. Dữ liệu thống kê được cập nhật chính xác theo kết quả thực thi thực tế từ notebook [`presentation_analyst_v2.ipynb`](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/presentation_analyst_v2.ipynb) và pipeline Backtest [`src/models/backtest_engine.py`](file:///c:/Users/FUJITSU/Downloads/ai-riser/src/models/backtest_engine.py).
+> Báo cáo này tổng hợp toàn bộ các kết quả phân tích nghiệp vụ, kiến trúc kỹ thuật, thực nghiệm mô hình Machine Learning và tích hợp GenAI từ dự án **SmartShield**. Dữ liệu thống kê được cập nhật chính xác theo kết quả thực thi thực tế từ notebook [`presentation_analyst_v2.ipynb`](../notebooks/presentation_analyst_v2.ipynb) và pipeline Backtest [`src/models/backtest_engine.py`](../src/models/backtest_engine.py).
 
 ---
 

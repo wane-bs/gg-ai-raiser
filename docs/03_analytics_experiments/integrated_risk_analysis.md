@@ -1,6 +1,6 @@
 # BÁO CÁO TỔNG HỢP TỔNG THỂ RỦI RO, KHÁM PHÁ RED MCC VÀ PHÂN CỤM K-MEANS
 
-> **Ground Truth**: Cập nhật và đồng bộ 100% bám sát kết quả thực nghiệm từ [presentation_analyst_v2.ipynb](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/presentation_analyst_v2.ipynb).
+> **Ground Truth**: Cập nhật và đồng bộ 100% bám sát kết quả thực nghiệm từ [presentation_analyst_v2.ipynb](../../notebooks/presentation_analyst_v2.ipynb).
 
 ---
 

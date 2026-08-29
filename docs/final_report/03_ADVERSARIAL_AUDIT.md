@@ -5,7 +5,7 @@
 ---
 
 ## 📑 Tóm Tắt Phản Biện (Abstract)
-Chuyên đề này trình bày kết quả kiểm định đối kháng (Adversarial Audit) được phát triển tại notebook [`phan_bien.ipynb`](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/phan_bien.ipynb) nhằm phát hiện và định lượng hóa 5 lỗ hổng kiến trúc lớn của hệ thống baseline v1.0. Các lỗ hổng này được phân tích và bản đồ hóa trực tiếp lên các tầng của **Phễu Sàng Lọc (Filtering Funnel)**, từ đó thiết lập phương án vá lỗi kỹ thuật thực chứng trong phiên bản v2.0.
+Chuyên đề này trình bày kết quả kiểm định đối kháng (Adversarial Audit) được phát triển tại notebook [`phan_bien.ipynb`](../../notebooks/phan_bien.ipynb) nhằm phát hiện và định lượng hóa 5 lỗ hổng kiến trúc lớn của hệ thống baseline v1.0. Các lỗ hổng này được phân tích và bản đồ hóa trực tiếp lên các tầng của **Phễu Sàng Lọc (Filtering Funnel)**, từ đó thiết lập phương án vá lỗi kỹ thuật thực chứng trong phiên bản v2.0.
 
 ---
 

@@ -1,7 +1,7 @@
 # Thiết Kế Kiến Trúc 3 Chế Độ Định Tuyến GenAI Profiler (Gemini API)
 ## SmartShield Layer 3 Intelligent Decisioning Engine
 
-> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)  
+> [⬅️ Quay lại Documentation Index](../../docs/index.md) | [📖 README](../../README.md)  
 > **Chủ đề**: `#BuildwithGoogleAI` | Gemini 2.5 Flash API Integration
 
 ---

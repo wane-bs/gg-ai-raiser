@@ -90,9 +90,9 @@ Chúng tôi thực hiện đánh giá đối chứng hiệu năng giữa hệ th
 
 Để tìm hiểu chi tiết từng thành phần trong phễu sàng lọc SmartShield v2.0, vui lòng truy cập các phụ lục báo cáo chuyên sâu dưới đây:
 
-1. 📘 **[CHUYÊN ĐỀ 1: PHƯƠNG PHÁP LUẬN NGHIÊN CỨU & KIỂM ĐỊNH THỐNG KÊ](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/01_METHODOLOGY.md)**: Quy trình xử lý EDA, lọc Ghost Users, kiểm định phi tham số Mann-Whitney U và Chi-Square độc lập.
-2. 📘 **[CHUYÊN ĐỀ 2: BỘ TỪ ĐIỂN ĐẶC TRƯNG HỌC MÁY](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/02_FEATURE_CATALOG.md)**: Danh mục đặc trưng phân stage theo phễu sàng lọc, công thức LaTeX cho DTI, Card Skewness, Portfolio Util và Credit Camouflage.
-3. 📘 **[CHUYÊN ĐỀ 3: BÁO CÁO PHẢN BIỆN ĐỐI KHÁNG](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/03_ADVERSARIAL_AUDIT.md)**: Quá trình lượng hóa và khắc phục 5 lỗ hổng kiến trúc lớn (Target Leakage, Cold-Start, SLA, KMeans cluster bias, Label contamination).
-4. 📘 **[CHUYÊN ĐỀ 4: BẢNG ĐIỂM MÔ HÌNH HỌC MÁY](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/04_MODEL_SCORECARD.md)**: ML Scorecard chi tiết so sánh hiệu năng các phiên bản và kết quả thử nghiệm cắt bỏ đặc trưng (Ablation).
-5. 📘 **[CHUYÊN ĐỀ 5: NHẬT KÝ QUYẾT ĐỊNH KIẾN TRÚC](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/05_ARCHITECTURE_ADR.md)**: Nhật ký ADRs 1-5 ghi nhận lý do lựa chọn DualModelEngine class, DBSCAN, sentinel values và ThreadPoolExecutor.
-6. 📘 **[CHUYÊN ĐỀ 6: BÁO CÁO TÍNH NĂNG API & BẢNG KIỂM THỬ](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/06_API_TESTING_REPORT.md)**: Hiện thực hóa lớp giao tiếp API, hàng đợi bất đồng bộ, cơ chế fallback an toàn và bảng log chi tiết 36 ca unit test.
+1. 📘 **[CHUYÊN ĐỀ 1: PHƯƠNG PHÁP LUẬN NGHIÊN CỨU & KIỂM ĐỊNH THỐNG KÊ](docs/final_report/01_METHODOLOGY.md)**: Quy trình xử lý EDA, lọc Ghost Users, kiểm định phi tham số Mann-Whitney U và Chi-Square độc lập.
+2. 📘 **[CHUYÊN ĐỀ 2: BỘ TỪ ĐIỂN ĐẶC TRƯNG HỌC MÁY](docs/final_report/02_FEATURE_CATALOG.md)**: Danh mục đặc trưng phân stage theo phễu sàng lọc, công thức LaTeX cho DTI, Card Skewness, Portfolio Util và Credit Camouflage.
+3. 📘 **[CHUYÊN ĐỀ 3: BÁO CÁO PHẢN BIỆN ĐỐI KHÁNG](docs/final_report/03_ADVERSARIAL_AUDIT.md)**: Quá trình lượng hóa và khắc phục 5 lỗ hổng kiến trúc lớn (Target Leakage, Cold-Start, SLA, KMeans cluster bias, Label contamination).
+4. 📘 **[CHUYÊN ĐỀ 4: BẢNG ĐIỂM MÔ HÌNH HỌC MÁY](docs/final_report/04_MODEL_SCORECARD.md)**: ML Scorecard chi tiết so sánh hiệu năng các phiên bản và kết quả thử nghiệm cắt bỏ đặc trưng (Ablation).
+5. 📘 **[CHUYÊN ĐỀ 5: NHẬT KÝ QUYẾT ĐỊNH KIẾN TRÚC](docs/final_report/05_ARCHITECTURE_ADR.md)**: Nhật ký ADRs 1-5 ghi nhận lý do lựa chọn DualModelEngine class, DBSCAN, sentinel values và ThreadPoolExecutor.
+6. 📘 **[CHUYÊN ĐỀ 6: BÁO CÁO TÍNH NĂNG API & BẢNG KIỂM THỬ](docs/final_report/06_API_TESTING_REPORT.md)**: Hiện thực hóa lớp giao tiếp API, hàng đợi bất đồng bộ, cơ chế fallback an toàn và bảng log chi tiết 36 ca unit test.

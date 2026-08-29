@@ -1,7 +1,7 @@
 # Feature Engineering & Behavioral Analysis (Risk Tech Data Pipeline)
 ## SmartShield Feature Architecture & Out-of-Time Forecasting Pipeline
 
-> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)  
+> [⬅️ Quay lại Documentation Index](../../docs/index.md) | [📖 README](../../README.md)  
 > **Tài liệu**: Đặc tả thiết kế tập đặc trưng trượt động, khoanh vùng rủi ro thực chứng và quy trình dự báo Temporal Out-of-Time.  
 > **Nguồn dữ liệu thô**: Bộ dữ liệu Banking & Finance (`users_data`, `cards_data`, `transactions_data`, `mcc_codes`).
 

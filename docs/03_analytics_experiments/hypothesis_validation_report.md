@@ -2,13 +2,13 @@
 > **Dự án:** Hệ thống SmartShield - GDG Cloud HCMC AI Riser 2026  
 > **Người thực hiện:** Antigravity AI Agent  
 > **Khách hàng mục tiêu:** Mr. Híu  
-> **Tài liệu tham chiếu:** [`presentation_analyst_v2.ipynb`](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/presentation_analyst_v2.ipynb)
+> **Tài liệu tham chiếu:** [`presentation_analyst_v2.ipynb`](../../notebooks/presentation_analyst_v2.ipynb)
 
 ---
 
 ## 1. Giới thiệu & Định hướng Kiểm định (Fact-based Methodology)
 
-Trong quá trình xây dựng Hệ thống Phòng chống Gian lận SmartShield, tệp notebook [`presentation_analyst_v2.ipynb`](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/presentation_analyst_v2.ipynb) đóng vai trò là nền tảng phân tích nhân khẩu học (Phần 1) và thiết lập luật cứng Tầng 2. Tuy nhiên, một số nhận định trong các cell Markdown "Đánh giá" (Cell 5, 8, 13, 20) mang tính cảm tính hoặc thiếu thực chứng toán học thống kê.
+Trong quá trình xây dựng Hệ thống Phòng chống Gian lận SmartShield, tệp notebook [`presentation_analyst_v2.ipynb`](../../notebooks/presentation_analyst_v2.ipynb) đóng vai trò là nền tảng phân tích nhân khẩu học (Phần 1) và thiết lập luật cứng Tầng 2. Tuy nhiên, một số nhận định trong các cell Markdown "Đánh giá" (Cell 5, 8, 13, 20) mang tính cảm tính hoặc thiếu thực chứng toán học thống kê.
 
 Báo cáo này thực hiện kiểm định và đánh giá lại các giả thuyết trên theo nguyên tắc **Fact-based**, sử dụng các phép thử thống kê chuẩn hóa với mức ý nghĩa $\alpha = 0.05$.
 
@@ -105,7 +105,7 @@ graph TD
 
 ## 3. Các bước Tối ưu hóa Notebook đã thực hiện
 
-Chúng tôi đã viết mã nguồn tự động hóa tối ưu hóa notebook [`presentation_analyst_v2.ipynb`](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/presentation_analyst_v2.ipynb) thông qua các script [`optimize_notebook.py`](file:///c:/Users/FUJITSU/Downloads/ai-riser/scripts/optimize_notebook.py) và [`optimize_notebook_layer2.py`](file:///c:/Users/FUJITSU/Downloads/ai-riser/scripts/optimize_notebook_layer2.py) với các chỉnh sửa cụ thể:
+Chúng tôi đã viết mã nguồn tự động hóa tối ưu hóa notebook [`presentation_analyst_v2.ipynb`](../../notebooks/presentation_analyst_v2.ipynb) thông qua các script [`optimize_notebook.py`](../../scripts/optimize_notebook.py) và [`optimize_notebook_layer2.py`](../../scripts/optimize_notebook_layer2.py) với các chỉnh sửa cụ thể:
 
 1. **Cập nhật Cell 5 (Đánh giá Độ tuổi):** Ghi nhận kết quả kiểm định Kruskal-Wallis và Chi-Square. Bổ sung đoạn mã chạy kiểm định thống kê và in bảng tóm tắt hoạt động nhóm tuổi ngay trong Cell Code 3.
 2. **Cập nhật Cell 8 & 12 (Thẻ tín dụng & Trùng lặp):** Ghi nhận sự trùng khớp 100% của số thẻ. Bổ sung đoạn mã chạy Wilcoxon paired test và tương quan Pearson/Spearman trong Cell Code 6. Tinh giản Cell Markdown 12 để loại bỏ các phân tích trùng lặp.

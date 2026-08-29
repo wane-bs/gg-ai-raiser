@@ -62,6 +62,6 @@ Tạo tệp báo cáo Markdown toàn diện tại `docs/03_analytics_experiments
 ---
 
 ## 2. Các Tài nguyên Đi kèm
-- **Cheat Sheet**: [`references/statistical_test_cheat_sheet.md`](file:///c:/Users/FUJITSU/Downloads/ai-riser/.agents/skills/fact-based-hypothesis-testing/references/statistical_test_cheat_sheet.md)
-- **Template Script Kiểm định**: [`templates/hypothesis_testing_template.py`](file:///c:/Users/FUJITSU/Downloads/ai-riser/.agents/skills/fact-based-hypothesis-testing/templates/hypothesis_testing_template.py)
-- **Template Tối ưu Notebook**: [`templates/optimize_notebook_template.py`](file:///c:/Users/FUJITSU/Downloads/ai-riser/.agents/skills/fact-based-hypothesis-testing/templates/optimize_notebook_template.py)
+- **Cheat Sheet**: [`references/statistical_test_cheat_sheet.md`](../../../.agents/skills/fact-based-hypothesis-testing/references/statistical_test_cheat_sheet.md)
+- **Template Script Kiểm định**: [`templates/hypothesis_testing_template.py`](../../../.agents/skills/fact-based-hypothesis-testing/templates/hypothesis_testing_template.py)
+- **Template Tối ưu Notebook**: [`templates/optimize_notebook_template.py`](../../../.agents/skills/fact-based-hypothesis-testing/templates/optimize_notebook_template.py)

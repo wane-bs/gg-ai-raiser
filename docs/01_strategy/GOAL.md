@@ -1,7 +1,7 @@
 # Quy chế & Hướng dẫn Nộp bài Dự thi AI Riser Vietnam 2026: Vibe Coding Day
 ## SmartShield Product Submission & Evaluation Guide
 
-> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)
+> [⬅️ Quay lại Documentation Index](../../docs/index.md) | [📖 README](../../README.md)
 
 ---
 

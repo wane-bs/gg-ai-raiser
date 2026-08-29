@@ -28,7 +28,7 @@ Giai đoạn đầu tiên của quy trình sàng lọc nhằm loại bỏ các h
 ```
 
 ### 1.1. Bản chất của Ghost Users & Thiên Vị Sống Sót (Survivorship Bias)
-Phân tích tại [`presentation_analyst_v2.ipynb`](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/presentation_analyst_v2.ipynb) chỉ ra rằng **155 hồ sơ (7.75%)** là các tài khoản mở nhưng không hoạt động. Trong thực tế quản lý rủi ro tín dụng:
+Phân tích tại [`presentation_analyst_v2.ipynb`](../../notebooks/presentation_analyst_v2.ipynb) chỉ ra rằng **155 hồ sơ (7.75%)** là các tài khoản mở nhưng không hoạt động. Trong thực tế quản lý rủi ro tín dụng:
 - Các tài khoản này đại diện cho nguy cơ **Sleeper Fraud** (kẻ gian nuôi tài khoản tạo điểm tín dụng rồi rút cạn hạn mức sau nhiều năm).
 - Tuy nhiên, trong phạm vi huấn luyện mô hình hành vi dòng tiền (Behavioral ML), việc giữ lại các hồ sơ không phát sinh bất kỳ dòng tiền nào sẽ tạo ra bias nghiêm trọng, làm giảm khả năng phân biệt của mô hình đối với các đặc trưng trượt (rolling features). Do đó, bộ lọc phễu đầu vào chỉ cho phép **1,845 active users** đi tiếp vào thân phễu.
 

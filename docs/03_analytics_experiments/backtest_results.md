@@ -168,7 +168,7 @@
 
 ## 🖼️ 4. HÌNH ẢNH TRỰC QUAN HÓA XẾP HẠNG LEADERBOARD
 
-![Backtest Leaderboard](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/assets/images/backtest_leaderboard.png)
+![Backtest Leaderboard](../../docs/assets/images/backtest_leaderboard.png)
 
 ---
 

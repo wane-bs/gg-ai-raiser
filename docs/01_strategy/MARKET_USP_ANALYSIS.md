@@ -1,7 +1,7 @@
 # Báo Cáo Phân Tích Thị Trường & Unique Selling Proposition (USP)
 ## SmartShield: Continuous Identity Assurance & Behavioral Risk Engine
 
-> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)  
+> [⬅️ Quay lại Documentation Index](../../docs/index.md) | [📖 README](../../README.md)  
 > **Cuộc thi**: GDG Cloud HCMC AI Riser 2026 | **Chủ đề**: `#BuildwithGoogleAI`
 
 ---

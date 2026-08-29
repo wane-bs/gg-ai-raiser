@@ -1,6 +1,6 @@
 # BÁO CÁO TOÀN DIỆN PHÂN TÍCH NHÂN KHẨU HỌC, TẬP ACT VS GHOST & KIỂM ĐỊNH GIẢ THUYẾT
 
-> **Ground Truth**: Cập nhật và đồng bộ 100% bám sát kết quả thực nghiệm từ [presentation_analyst_v2.ipynb](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/presentation_analyst_v2.ipynb).
+> **Ground Truth**: Cập nhật và đồng bộ 100% bám sát kết quả thực nghiệm từ [presentation_analyst_v2.ipynb](../../notebooks/presentation_analyst_v2.ipynb).
 
 ---
 

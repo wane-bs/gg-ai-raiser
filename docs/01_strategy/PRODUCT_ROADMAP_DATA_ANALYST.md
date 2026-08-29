@@ -1,6 +1,6 @@
 # **KẾ HOẠCH PHÁT TRIỂN SẢN PHẨM: "SMARTSHIELD - DIGITAL ONBOARDING & CONTINUOUS IDENTITY ASSURANCE ENGINE"**
 
-> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)
+> [⬅️ Quay lại Documentation Index](../../docs/index.md) | [📖 README](../../README.md)
 
 **Target Team:** Anti-Fraud | Risk Technology (Home Credit Vietnam)  
 **Position Track:** Data Analyst (Home Racer 2026)  

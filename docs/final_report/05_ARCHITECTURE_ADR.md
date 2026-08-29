@@ -38,7 +38,7 @@ Chuyên đề này ghi nhận các Quyết định Kiến trúc Thiết kế (Ar
 
 ### 2.1. ADR-001: Hiện Thực Hóa Lớp `DualModelEngine` Bằng Kế Thừa Class
 * **Bối cảnh**: Để giải quyết lỗ hổng Cold-Start trên người dùng mới có Tenure $\le 30$ ngày, hệ thống cần tích hợp song song mô hình tĩnh (Cold Model) và mô hình động (Warm Model).
-* **Quyết định**: Tạo class `DualModelEngine` kế thừa trực tiếp từ `BacktestEngine` trong module [`src/models/dual_model_engine.py`](file:///c:/Users/FUJITSU/Downloads/ai-riser/src/models/dual_model_engine.py).
+* **Quyết định**: Tạo class `DualModelEngine` kế thừa trực tiếp từ `BacktestEngine` trong module [`src/models/dual_model_engine.py`](../../src/models/dual_model_engine.py).
 * **Hệ quả**:
   - Đảm bảo tính đóng gói sạch sẽ (Clean Architecture), tách biệt hoàn toàn đặc trưng tĩnh và động.
   - Giữ nguyên cấu trúc pipeline backtest cũ để làm baseline đối chứng mà không làm loãng mã nguồn.

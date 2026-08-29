@@ -1,7 +1,7 @@
 # Kiến Trúc Hệ Thống & Luồng Xử Lý SmartShield
 ## Continuous Identity Assurance & Behavioral Risk Engine
 
-> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)  
+> [⬅️ Quay lại Documentation Index](../../docs/index.md) | [📖 README](../../README.md)  
 > **Sản phẩm**: SmartShield - Digital Onboarding & Continuous Identity Assurance Engine  
 > **Định vị nghiệp vụ**: Hệ thống giám sát rủi ro 3 tầng kết hợp giữa **Machine Learning truyền thống** và **Google GenAI Profiler (Gemini API)**.
 

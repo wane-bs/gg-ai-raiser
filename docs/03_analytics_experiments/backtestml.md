@@ -1,7 +1,7 @@
 # Đặc Tả 3 Khung Phân Loại Rủi Ro & Chiến Lược Thực Nghiệm Backtest ML
 ## SmartShield Predictive Risk Frameworks
 
-> [⬅️ Quay lại Documentation Index](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md) | [📖 README](file:///c:/Users/FUJITSU/Downloads/ai-riser/README.md)  
+> [⬅️ Quay lại Documentation Index](../../docs/index.md) | [📖 README](../../README.md)  
 > **Chủ đề**: Machine Learning Benchmarking & Data Splitting Strategies (User Time vs Txn Time)
 
 ---

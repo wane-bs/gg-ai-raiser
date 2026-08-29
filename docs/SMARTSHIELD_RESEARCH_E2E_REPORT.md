@@ -5,7 +5,7 @@
 ---
 
 > [!NOTE]
-> Báo cáo này trình bày chi tiết hành trình nghiên cứu, phát hiện lỗi hệ thống và quá trình tối ưu hóa kiến trúc SmartShield từ thực nghiệm 3 notebook cốt lõi: [`presentation_analyst_v2.ipynb`](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/presentation_analyst_v2.ipynb), [`02_feature_backtest.ipynb`](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/02_feature_backtest.ipynb), và [`phan_bien.ipynb`](file:///c:/Users/FUJITSU/Downloads/ai-riser/notebooks/phan_bien.ipynb). Hệ thống đã hoàn thành kiểm thử hồi quy 100% (36/36 tests passed).
+> Báo cáo này trình bày chi tiết hành trình nghiên cứu, phát hiện lỗi hệ thống và quá trình tối ưu hóa kiến trúc SmartShield từ thực nghiệm 3 notebook cốt lõi: [`presentation_analyst_v2.ipynb`](../notebooks/presentation_analyst_v2.ipynb), [`02_feature_backtest.ipynb`](../notebooks/02_feature_backtest.ipynb), và [`phan_bien.ipynb`](../notebooks/phan_bien.ipynb). Hệ thống đã hoàn thành kiểm thử hồi quy 100% (36/36 tests passed).
 
 ---
 
@@ -122,7 +122,7 @@ SmartShield v2.0 tổ chức lại hệ thống thành mô hình phân luồng s
 
 ## 4. 🔌 Lớp Tương Tác API & GenAI Router (API Connection Layer)
 
-Lớp tương tác được hiện thực hóa qua module [`genai_router.py`](file:///c:/Users/FUJITSU/Downloads/ai-riser/src/models/genai_router.py) tích hợp trực tiếp với bộ thư viện Google GenAI SDK mới:
+Lớp tương tác được hiện thực hóa qua module [`genai_router.py`](../src/models/genai_router.py) tích hợp trực tiếp với bộ thư viện Google GenAI SDK mới:
 
 * **Tên lớp**: `GenAIRouter`
 * **Công nghệ cốt lõi**: `google-genai` SDK kết nối mô hình `gemini-2.5-flash`.
