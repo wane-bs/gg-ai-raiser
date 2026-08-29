@@ -82,3 +82,23 @@ Khi một Code Cell đạt ngưỡng $> 30$ dòng, bắt buộc phải:
 ### **3. Bảo đảm tính an toàn & Kiểm thử (Unit Testing Synchronization)**
 * **pytest**: Mọi hàm/lớp mới sau khi trích xuất vào `src/` phải được bổ sung/mở rộng test case tương ứng ngay lập tức trong thư mục `tests/`.
 * **Xác minh**: Luôn chạy bộ suite test bằng lệnh `python -m pytest tests/ -v` trước khi đánh giá hoàn thành nhiệm vụ để đảm bảo không xảy ra rò rỉ hoặc gãy trục logic.
+
+### **4. Định nghĩa biến & Ràng buộc tương tác với `src/`**
+Để tránh NameError và lỗi runtime khi đồng bộ mã nguồn giữa Notebook và `src/`, tuân thủ các niêm luật sau:
+1. **Đồng bộ biến cơ sở (Base Directory)**: 
+   - Kiểm tra kỹ biến thư mục gốc được khai báo tại Cell đầu tiên của mỗi notebook (ví dụ: `base_dir` tại `presentation_analyst_v2.ipynb` hoặc `BASE` tại `02_feature_backtest.ipynb`).
+   - Tuyệt đối không hardcode hoặc sử dụng lẫn lộn giữa các notebook nếu không có khai báo tương ứng trong Namespace của cell.
+2. **Cấu hình Loky/WMIC bypass (Bắt buộc trên Windows)**:
+   - Các thuật toán phân cụm (`KMeans`) hoặc song song hóa (`joblib`) trên Windows có nguy cơ gọi tiến trình phụ `wmic` và gây lỗi `CreateProcess` nếu môi trường thiếu quyền hoặc thiếu PATH.
+   - Bắt buộc khai báo `os.environ['LOKY_MAX_CPU_COUNT'] = '4'` (hoặc số core phù hợp) ngay tại cell import đầu tiên để chỉ định cứng số luồng cho joblib và bỏ qua bước quét `wmic`.
+3. **Cấu hình đồ họa Headless (Tránh treo luồng plt.show)**:
+   - Khi viết các kịch bản chạy thử tự động (CI/CD hoặc các script test nền như `run_notebook_cells.py`), phải chuyển backend của Matplotlib sang chế độ không tương tác bằng cách khai báo:
+     ```python
+     import matplotlib
+     matplotlib.use('Agg')
+     import matplotlib.pyplot as plt
+     plt.show = lambda *args, **kwargs: None  # Mock để tránh blocking
+     ```
+4. **Niêm luật tương tác 1 chiều**:
+   - Notebook và Scripts **chỉ được phép import mã nguồn từ `src/`**. Tuyệt đối không định nghĩa lại các hàm tiện ích local (như `get_age_bracket`, `get_half_year`) gây loãng và xung đột logic kiểm thử.
+   - Khi chỉnh sửa Notebook, sử dụng công cụ tự động hóa hoặc toolbox để tương tác trên cấu trúc JSON, không sửa plain text để tránh làm hỏng định dạng file `.ipynb`.
