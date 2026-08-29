@@ -51,9 +51,8 @@ Kiến trúc v2.0 phân tách toàn bộ đặc trưng đầu vào thành hai t�
 * **num_cards_issued**: Số lượng thẻ được mở dồn dập trong cùng một hộ chiếu/CCCD.
 * **credit_score**: Điểm xếp hạng tín dụng tĩnh thu thập từ hệ thống CIC.
 * **yearly_income_num & total_debt_num**: Thu nhập và dư nợ đã được làm sạch và parse về số thực.
-* **avs_distance_km**: Khoảng cách Haversine giữa địa chỉ cư trú đăng ký lúc eKYC và tọa độ của POS giao dịch đầu tiên phát sinh.
-  - *Nếu là giao dịch trực tuyến (Online) hoặc khuyết thiếu tọa độ POS*: Gán giá trị sentinel **`-1.0`**.
 * **is_online_or_missing_geo**: Cờ nhị phân ($1$ nếu giao dịch online/thiếu tọa độ, $0$ nếu giao dịch vật lý) giúp mô hình phân biệt hai loại hành vi.
+* **Lưu ý thực chứng**: Đặc trưng `avs_distance_km` (khoảng cách Haversine eKYC) ban đầu được đề xuất nhưng đã bị loại bỏ hoàn toàn khỏi bộ đặc trưng huấn luyện thực tế của LightGBM do tỷ lệ khuyết tọa độ merchant lên đến 99.99% khiến biến này chỉ chứa giá trị không đổi hoặc sentinel rác.
 
 ### 2.2. Tập Đặc Trưng Dòng Tiền & Đa Thẻ (Warm Engine — Tenure $> 30$ ngày)
 Được kích hoạt khi khách hàng đã có lịch sử chi tiêu, loại bỏ hoàn toàn các đặc trưng rò rỉ dữ liệu và tích hợp các đặc trưng đa thẻ mới:

@@ -306,83 +306,34 @@ def predict_full_risk(data: FullRiskAssessmentRequest):
     Quy trình đánh giá rủi ro 3 tầng tích hợp toàn diện của SmartShield.
     """
     try:
-        # 1. Tầng 1: Onboarding
-        onb_res = verify_onboarding(data.onboarding_data)
-        
-        # 2. Tầng 2: Behavioral
-        beh_res = monitor_behavior(data.behavioral_data)
+        raw_id_str = str(data.client_id).strip().lower().replace("hc-", "").replace("client-", "").replace("user-", "").replace("card-", "")
+        try:
+            raw_id = int(raw_id_str)
+        except ValueError:
+            raw_id = 0
 
-        # 3. Tầng 3A: Tính toán xác suất rủi ro tổng hợp
-        base_prob = 0.10 # Base default baseline
-        
-        # Tăng xác suất rủi ro dựa trên các cờ cảnh báo tầng 1 & 2
-        if onb_res["is_synthetic_id_risk"]:
-            base_prob += 0.35
-        # Geofraud check removed per request
-        if beh_res["ato_result"].get("is_ato_alert"):
-            base_prob += 0.25
-        if beh_res["bustout_result"].get("is_bustout_alert"):
-            base_prob += 0.30
+        from src.data.client_repository import ClientRepository
+        repo = ClientRepository.get_instance()
+        assessment = repo.get_full_client_assessment(raw_id)
 
-        calculated_risk_prob = min(0.98, max(0.02, base_prob))
-        
-        # Phân tầng rủi ro & Dynamic Cut-off
-        tier_data = CutoffOptimizer.calibrate_business_tiers(
-            probability=calculated_risk_prob,
-            high_risk_threshold=0.70,
-            medium_risk_threshold=0.35
-        )
-        risk_tier = tier_data["risk_tier"]
-        
-        combined_flags = onb_res["flags"] + beh_res["behavioral_flags"]
-
-        # Trích xuất SHAP / Top contributors
-        features_dict = {
-            "credit_utilization": beh_res["bustout_result"]["credit_utilization"],
-            "high_risk_mcc_count": len(beh_res["bustout_result"]["matched_high_risk_mccs"]),
-            "ato_security_errors": beh_res["ato_result"]["error_count_in_window"],
-            "demographic_anomaly": 1 if onb_res["is_synthetic_id_risk"] else 0
-        }
-        df_sample = pd.DataFrame([features_dict])
-        
-        # Tạo top SHAP feature mock/heuristic dựa trên độ lệch
-        top_shap = []
-        for col, val in features_dict.items():
-            if val > 0:
-                top_shap.append({
-                    "feature": col,
-                    "value": val,
-                    "shap_value": round(float(val) * 0.15, 4),
-                    "abs_importance": round(float(val) * 0.15, 4)
-                })
-        top_shap.sort(key=lambda x: x["abs_importance"], reverse=True)
-        top_shap = top_shap[:5]
-
-        # Xác định hành động vận hành
-        actions = SmartActionTrigger.determine_actions(
-            risk_tier=risk_tier,
-            behavioral_flags=combined_flags
-        )
-
-        # 4. Tầng 3B: Báo cáo XAI Gemini (#BuildwithGoogleAI)
-        xai_report = report_generator.generate_report(
-            client_id=data.client_id,
-            risk_tier=risk_tier,
-            risk_probability=calculated_risk_prob,
-            top_shap_features=top_shap,
-            behavioral_flags=combined_flags,
-            recommended_actions=actions
-        )
+        top_shap_resp = []
+        for f in assessment["top_shap_features"]:
+            top_shap_resp.append({
+                "feature": f["feature"],
+                "value": float(f["value"]) if isinstance(f["value"], (int, float, np.number)) else 0.0,
+                "shap_value": f.get("shap_value", f["abs_importance"]),
+                "abs_importance": f["abs_importance"]
+            })
 
         return RiskAssessmentResponse(
             client_id=data.client_id,
-            risk_level=risk_tier,
-            risk_probability=round(calculated_risk_prob, 4),
-            is_approved=(risk_tier == "LOW"),
-            flags=combined_flags,
-            top_shap_features=top_shap,
-            recommended_actions=actions,
-            xai_diagnostic_report=xai_report
+            risk_level=assessment["risk_level"],
+            risk_probability=round(assessment["risk_probability"], 4),
+            is_approved=assessment["is_approved"],
+            flags=assessment["flags"],
+            top_shap_features=top_shap_resp,
+            recommended_actions=assessment["recommended_actions"],
+            xai_diagnostic_report=assessment["xai_diagnostic_report"]
         )
 
     except Exception as e:

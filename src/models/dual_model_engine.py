@@ -47,7 +47,7 @@ class DualModelEngine(BacktestEngine):
         # Cấu hình Feature Sets
         cold_features = [
             'dti', 'num_cards_issued', 'credit_score', 'yearly_income_num', 
-            'total_debt_num', 'avs_distance_km', 'is_online_or_missing_geo'
+            'total_debt_num', 'is_online_or_missing_geo'
         ]
         
         if window_size == 'multi':

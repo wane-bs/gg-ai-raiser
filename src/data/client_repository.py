@@ -24,6 +24,45 @@ class ClientRepository:
         
         # Pre-index active clients
         self.active_client_ids = set(self.df_txns['client_id'].unique())
+        self._train_hybrid_model()
+
+    def _train_hybrid_model(self):
+        from src.models.backtest_engine import BacktestEngine
+        from src.models.hybrid_model import HybridRiskModel
+        
+        engine = BacktestEngine(base_dir=self.base_dir)
+        engine.load_and_clean_data()
+        engine.build_feature_matrices()
+        
+        # Extract cluster information (DBSCAN clusters)
+        if engine.df_mcc_cluster is not None:
+            self.cluster_1_mccs = engine.df_mcc_cluster[engine.df_mcc_cluster['cluster'] == 1].index.tolist()
+            self.mcc_outliers = engine.df_mcc_cluster[engine.df_mcc_cluster['cluster'] == -1].index.tolist()
+        else:
+            self.cluster_1_mccs = [4829, 3359, 3640]
+            self.mcc_outliers = []
+            
+        df_data = engine.user_features_df.copy()
+        
+        feature_cols = [
+            'current_age_2024', 'yearly_income_num', 'total_debt_num', 'actual_cards_count',
+            'rolling_velocity_7_30', 'error_velocity_7_30', 'mcc_c1_velocity_7_90',
+            'card_spending_skewness', 'max_single_card_utilization', 'portfolio_utilization', 'is_credit_camouflage_flag'
+        ]
+        for w in [7, 30, 60, 90]:
+            w_str = f"{w}d"
+            feature_cols += [
+                f'rolling_tx_cnt_{w_str}', f'rolling_error_cnt_{w_str}', f'rolling_mean_amount_{w_str}',
+                f'rolling_mcc_c0_cnt_{w_str}', f'rolling_mcc_c1_cnt_{w_str}', f'rolling_mcc_c2_cnt_{w_str}'
+            ]
+            
+        self.feature_cols = feature_cols
+        X = df_data[feature_cols].fillna(0)
+        y = (df_data['target_fw4'] >= 35.0).astype(int)
+        
+        self.hybrid_model = HybridRiskModel(supervised_weight=0.75, anomaly_weight=0.25)
+        self.hybrid_model.fit(X, y)
+        self.df_user_features = df_data.set_index('client_id')
 
     @classmethod
     def get_instance(cls, base_dir=r"c:\Users\FUJITSU\Downloads\ai-riser"):
@@ -186,29 +225,36 @@ class ClientRepository:
         if total_limit == 0:
             total_limit = 10000.0
 
-        recent_spend = float(user_txns.tail(30)['amount_num'].sum()) if 'amount_num' in user_txns.columns else 1000.0
-        credit_util = min(0.98, round(recent_spend / total_limit, 2))
-        is_bustout = credit_util > 0.70
+        # Get actual feature vector from df_user_features & run Hybrid Model
+        if raw_client_id in self.df_user_features.index:
+            client_feats = self.df_user_features.loc[[raw_client_id]]
+            X_inst = client_feats[self.feature_cols]
+            
+            # Predict risk using HybridRiskModel
+            hybrid_score, sup_prob, anom_score = self.hybrid_model.predict_risk(X_inst)
+            calc_prob = float(hybrid_score[0])
+            
+            # Extract actual SHAP explainers
+            from src.models.shap_explainer import RiskSHAPExplainer
+            explainer = RiskSHAPExplainer(self.hybrid_model.lgb_model)
+            top_shap = explainer.explain_instance(X_inst, top_k=5)
+            
+            # Pull actual credit_utilization from features
+            credit_util = float(X_inst['portfolio_utilization'].iloc[0])
+        else:
+            calc_prob = 0.12
+            credit_util = 0.20
+            top_shap = []
 
+        is_bustout = credit_util > 0.85 or (calc_prob > 0.35 and any(m in self.mcc_outliers for m in user_txns['mcc'].tail(5).tolist()))
         bustout_res = {
             "is_bustout_alert": is_bustout,
             "credit_utilization": credit_util,
-            "matched_high_risk_mccs": [int(m) for m in user_txns['mcc'].tail(10).unique() if m in [5944, 7995, 6051, 4829]],
+            "matched_high_risk_mccs": [int(m) for m in user_txns['mcc'].tail(10).unique() if m in self.mcc_outliers],
             "bustout_flags": ["BUSTOUT_HIGH_UTILIZATION_ALERT"] if is_bustout else []
         }
 
         # 3. Tier 3: Hybrid Predictive ML & Risk Score Calibration
-        base_risk = 0.05
-        if is_synthetic:
-            base_risk += 0.35
-        # Geofraud weight removed
-        if is_ato:
-            base_risk += 0.25
-        if is_bustout:
-            base_risk += 0.30
-
-        calc_prob = min(0.98, max(0.02, round(base_risk, 4)))
-
         tier_cal = CutoffOptimizer.calibrate_business_tiers(
             probability=calc_prob,
             high_risk_threshold=0.70,
@@ -218,15 +264,6 @@ class ClientRepository:
 
         combined_flags = tier1_flags + ato_res["ato_flags"] + bustout_res["bustout_flags"]
         # Geofraud flag removed
-
-        # Top SHAP features
-        # Top SHAP features (Geofraud feature replaced/removed)
-        top_shap = [
-            {"feature": "credit_utilization", "value": credit_util, "abs_importance": round(credit_util * 0.35, 4)},
-            {"feature": "ato_security_errors", "value": err_count, "abs_importance": round(err_count * 0.08, 4)},
-            {"feature": "demographic_anomaly", "value": 1 if is_synthetic else 0, "abs_importance": 0.05}
-        ]
-        top_shap.sort(key=lambda x: x["abs_importance"], reverse=True)
 
         # Smart Operational Actions
         actions = SmartActionTrigger.determine_actions(
@@ -288,8 +325,18 @@ class ClientRepository:
         }
 
     def _build_default_assessment(self, raw_id: int) -> Dict[str, Any]:
+        client_id = f"HC-{raw_id:05d}"
+        actions = ["PASS_STAGE_1_IFRS9"]
+        xai_report = self.report_generator.generate_report(
+            client_id=client_id,
+            risk_tier="LOW",
+            risk_probability=0.12,
+            top_shap_features=[],
+            behavioral_flags=[],
+            recommended_actions=actions
+        )
         return {
-            "client_id": f"HC-{raw_id:05d}",
+            "client_id": client_id,
             "raw_id": raw_id,
             "risk_level": "LOW",
             "risk_probability": 0.12,
@@ -306,6 +353,6 @@ class ClientRepository:
             "recent_txns_count": 0,
             "flags": [],
             "top_shap_features": [],
-            "recommended_actions": ["PASS_STAGE_1_IFRS9"],
-            "xai_diagnostic_report": "Hồ sơ ở mức RỦI RO THẤP."
+            "recommended_actions": actions,
+            "xai_diagnostic_report": xai_report
         }

@@ -43,16 +43,13 @@ Các đặc trưng tĩnh thu thập từ thời điểm đăng ký hồ sơ khá
 * **Công thức**:
   $$\text{DTI} = \frac{\text{Total Debt}}{\max(\text{Yearly Income}, 1.0)}$$
 
-### 2.2. Khoảng Cách GPS Giao Dịch Đầu Tiên (AVS GPS Distance)
-* **Ý nghĩa nghiệp vụ**: Đối soát địa lý giữa địa chỉ cư trú đăng ký lúc eKYC và tọa độ của POS phát sinh giao dịch đầu tiên. Khoảng cách quá lớn cảnh báo việc mua bán/mượn tài khoản hoặc thiết lập Synthetic ID.
-* **Công thức Haversine**:
-  $$d = 2R \arcsin\left(\sqrt{\sin^2\left(\frac{\Delta \varphi}{2}\right) + \cos(\varphi_1)\cos(\varphi_2)\sin^2\left(\frac{\Delta \lambda}{2}\right)}\right)$$
-  Trong đó $R = 6371.0088\text{ km}$, $\varphi$ là vĩ độ, $\lambda$ là kinh độ.
-* **Sentinel Value xử lý giao dịch Online**:
-  - Giao dịch thương mại điện tử không có định vị GPS được gán giá trị đặc biệt:
-    $$\text{avs\_distance\_km} = -1.0$$
-  - Đi kèm chỉ báo nhị phân để mô hình tự học hành vi online:
-    $$\text{is\_online\_or\_missing\_geo} = 1$$
+### 2.2. Chỉ báo Giao dịch trực tuyến hoặc thiếu GPS (Onboarding Geo Indicator)
+* **Ý nghĩa nghiệp vụ**: Các giao dịch thương mại điện tử không có định vị GPS hoặc các giao dịch thiếu tọa độ chính xác được gắn nhãn nhị phân để mô hình tự học hành vi trực tuyến và phát hiện bất thường lúc onboarding.
+* **Công thức logic**:
+  $$\text{is\_online\_or\_missing\_geo} = 1$$
+* **Lưu ý kiểm định thực chứng (Data Audit)**: 
+  > [!NOTE]
+  > Đặc trưng khoảng cách thực tế `avs_distance_km` ban đầu được đề xuất nhưng qua kiểm định chéo thực chứng cho thấy tỷ lệ khuyết tọa độ thực tế của merchant lên đến 99.99% (chỉ có 11 giao dịch khớp ZIP thực tế). Hệ thống điền khuyết tự động bằng cách gán tọa độ nhà của khách hàng khiến khoảng cách luôn luôn bằng `0.0` hoặc `-1.0`. Do đó, đặc trưng này đã bị loại bỏ hoàn toàn khỏi bộ đặc trưng huấn luyện thực tế của LightGBM để tránh nhiễu mô hình.
 
 ---
 

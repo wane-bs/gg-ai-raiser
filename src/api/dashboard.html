@@ -378,7 +378,7 @@
                         <span class="text-xs font-mono text-neonRed font-bold" id="tier2AlertBadge"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</span>
                     </div>
                     <div class="space-y-3 font-mono text-xs" id="tier2Content">
-                        <div class="bg-cyan-950/40 p-3 rounded border border-cyan-900 text-cyan-200">
+                        <div class="hidden bg-cyan-950/40 p-3 rounded border border-cyan-900 text-cyan-200">
                             <div class="flex justify-between font-bold text-neonCyan">
                                 <span><i class="fa-solid fa-earth-americas text-xs"></i> Geographic AVS Check:</span>
                                 <span id="valGeofraudSpeed">Safe Distance</span>
@@ -812,9 +812,9 @@
                     <span class="text-gray-400">AVS Zipcode Match:</span>
                     <span class="text-neonGreen font-bold">${t1.avs.is_avs_valid ? 'MATCHED' : 'SUSPICIOUS'}</span>
                 </div>
-                <div class="bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
+                <div class="hidden bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
                     <span class="text-gray-400">Haversine Geo Distance:</span>
-                    <span class="text-neonCyan font-bold">${t1.avs.haversine_km} km (Safe)</span>
+                    <span class="text-neonCyan font-bold">${t1.avs.avs_distance_km} km (Safe)</span>
                 </div>
                 <div class="bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
                     <span class="text-gray-400">Synthetic ID Check:</span>
@@ -825,7 +825,7 @@
             // Update Tier 2
             const t2 = data.tier2_result;
             // Geographic AVS Check update (replacing Geofraud velocity with verified Haversine distance)
-            document.getElementById('valGeofraudSpeed').innerText = `${t1.avs.haversine_km} km`;
+            document.getElementById('valGeofraudSpeed').innerText = `${t1.avs.avs_distance_km} km`;
             document.getElementById('valATOErrors').innerText = `${t2.ato.error_count_in_window} Lỗi Events`;
             document.getElementById('valBustoutUtil').innerText = `${(t2.bustout.credit_utilization * 100).toFixed(0)}% Limit Used`;
 
