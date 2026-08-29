@@ -29,10 +29,48 @@ from src.models.shap_explainer import RiskSHAPExplainer
 from src.tracking.xai_report_generator import XAIReportGenerator
 from src.tracking.smart_action_trigger import SmartActionTrigger
 
+tags_metadata = [
+    {
+        "name": "Dashboard UI",
+        "description": "Giao diện Cyber-Glassmorphic Web Dashboard UI tương tác trực quan cho Chuyên viên Rủi ro.",
+    },
+    {
+        "name": "Health",
+        "description": "Cổng kiểm tra trạng thái vận hành (Health Check) của SmartShield Risk Engine.",
+    },
+    {
+        "name": "Layer 1: Static Onboarding",
+        "description": "Tầng 1: Static Onboarding Verification & eKYC Assurance (AVS Address Check + Demographic Check).",
+    },
+    {
+        "name": "Layer 2: Continuous Behavioral",
+        "description": "Tầng 2: Continuous Behavioral Engine (Kinematic Geofraud, ATO Velocity & Bust-Out Index).",
+    },
+    {
+        "name": "Layer 3: Full Predictive & GenAI Profiler",
+        "description": "Tầng 3: Hybrid Predictive Engine (LightGBM + Isolation Forest) & Google Gemini GenAI Profiler (#BuildwithGoogleAI).",
+    },
+    {
+        "name": "Science Mode",
+        "description": "Chế độ Science: Phân tích thực tế trên tập Dataset Bài 7 (Banking & Finance) & Tối ưu chỉ số F2 / PR-AUC.",
+    },
+]
+
 app = FastAPI(
     title="SmartShield - Continuous Identity Assurance & Behavioral Risk Engine",
-    description="Hệ thống giám sát rủi ro 3 tầng kết hợp Machine Learning truyền thống và Google Gemini API (#BuildwithGoogleAI)",
-    version="1.0.0"
+    description="""
+# 🛡️ SmartShield API Specification v2.0
+### Continuous Identity Assurance & Behavioral Risk Engine
+**Sản phẩm dự thi Cuộc thi GDG Cloud HCMC AI Riser 2026 (#BuildwithGoogleAI)**
+
+Hệ thống quản trị rủi ro tín dụng 3 tầng kết hợp **Machine Learning truyền thống (LightGBM + Isolation Forest)** và **Google Gemini API (Gemini 2.5 Flash)**:
+- **Tầng 1**: Static Onboarding & eKYC Assurance (`/api/v1/onboarding/verify`)
+- **Tầng 2**: Continuous Behavioral Telemetry (`/api/v1/behavioral/monitor`)
+- **Tầng 3**: Full Predictive Risk & GenAI Profiler (`/api/v1/predict-risk`)
+- **Science Mode**: Exploratory Analytics (`/api/v1/science/analytics`)
+    """,
+    version="2.0.0",
+    openapi_tags=tags_metadata
 )
 
 # Khởi tạo Report Generator
@@ -54,7 +92,34 @@ def health_check():
         "status": "healthy",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "service": "SmartShield Risk Engine",
-        "engine_version": "1.0.0"
+        "engine_version": "2.0.0"
+    }
+
+@app.get("/api/v1/docs/preview", tags=["Documentation Portal"])
+def preview_markdown_document(doc_name: str = "final_report"):
+    """
+    Đọc tệp tài liệu Markdown (.md) cho lớp xem trước (Preview Modal) trên Web Dashboard UI.
+    """
+    base_proj_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+    doc_map = {
+        "final_report": os.path.join(base_proj_dir, "docs", "final_report", "INDEX.md"),
+        "readme": os.path.join(base_proj_dir, "README.md"),
+        "project_structure": os.path.join(base_proj_dir, "PROJECT_STRUCTURE.md"),
+        "model_scorecard": os.path.join(base_proj_dir, "docs", "final_report", "04_MODEL_SCORECARD.md")
+    }
+
+    target_path = doc_map.get(doc_name.lower(), os.path.join(base_proj_dir, "README.md"))
+
+    if not os.path.exists(target_path):
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy tệp tài liệu: {doc_name}")
+
+    with open(target_path, "r", encoding="utf-8", errors="ignore") as f:
+        content = f.read()
+
+    return {
+        "doc_name": doc_name,
+        "file_path": os.path.basename(target_path),
+        "content": content
     }
 
 @app.get("/api/v1/science/analytics", tags=["Science Mode"])
@@ -109,6 +174,44 @@ def get_science_analytics():
             "tier_3b": "Google Gemini GenAI XAI Profiler"
         }
     }
+
+from src.data.client_repository import ClientRepository
+
+@app.get("/api/v1/clients/search", tags=["Layer 1: Static Onboarding"])
+def search_clients(query: str = "", limit: int = 15):
+    """
+    Truy vấn tìm kiếm ID User (client_id) hoặc ID Thẻ (card_id) trong Dataset Bài 7.
+    """
+    try:
+        repo = ClientRepository.get_instance()
+        results = repo.search_clients(query=query, limit=limit)
+        return {"query": query, "count": len(results), "results": results}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Lỗi truy vấn danh sách khách hàng: {str(e)}"
+        )
+
+@app.get("/api/v1/clients/{client_id}/full-assessment", tags=["Layer 3: Full Predictive & GenAI Profiler"])
+def get_client_full_assessment(client_id: str):
+    """
+    Truy vấn toàn bộ hồ sơ khách hàng từ Dataset Bài 7, tự động chạy 3 tầng Rủi ro và sinh báo cáo Gemini XAI (#BuildwithGoogleAI).
+    """
+    try:
+        raw_id_str = str(client_id).strip().lower().replace("hc-", "").replace("client-", "").replace("user-", "").replace("card-", "")
+        try:
+            raw_id = int(raw_id_str)
+        except ValueError:
+            raw_id = 0
+
+        repo = ClientRepository.get_instance()
+        assessment = repo.get_full_client_assessment(raw_id)
+        return assessment
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Lỗi đánh giá hồ sơ rủi ro khách hàng {client_id}: {str(e)}"
+        )
 
 @app.post("/api/v1/onboarding/verify", tags=["Layer 1: Static Onboarding"])
 def verify_onboarding(data: OnboardingVerifyRequest):

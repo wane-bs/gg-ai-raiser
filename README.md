@@ -128,9 +128,18 @@ $env:GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
 export GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
 ```
 
-### 3️⃣ Thao Tác CLI & Kiểm Thử Tự Động
+### 3️⃣ Khởi Chạy Web Dashboard & OpenAPI / Swagger
 ```bash
-# 🧪 1. Chạy toàn bộ suite 36 test cases hồi quy
+# Khởi chạy FastAPI local server trên cổng 8080
+uvicorn src.api.main:app --host 127.0.0.1 --port 8080 --reload
+```
+Sau khi server khởi chạy thành công, truy cập các địa chỉ sau:
+- 🖥️ **Web Dashboard UI**: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
+- 📖 **Tài liệu OpenAPI / Swagger**: [http://localhost:8080/docs](http://localhost:8080/docs)
+
+### 4️⃣ Thao Tác CLI & Kiểm Thử Tự Động
+```bash
+# 🧪 1. Chạy toàn bộ suite 41 test cases hồi quy
 python -m pytest -v
 
 # 📈 2. Huấn luyện chéo & sinh ML Scorecard Leaderboard (Tầng 2)
