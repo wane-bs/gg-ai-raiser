@@ -434,3 +434,51 @@ def build_labels(df, y_start, y_end):
     
     return agg[['client_id', 'target_fw1', 'target_fw2', 'target_fw3']]
 
+
+FEATURE_SETS = {
+    'rolling_7d': ['rolling_tx_cnt_7d', 'rolling_error_cnt_7d', 'rolling_mean_amount_7d', 'rolling_mcc_c0_cnt_7d', 'rolling_mcc_c1_cnt_7d', 'rolling_mcc_c2_cnt_7d'],
+    'rolling_30d': ['rolling_tx_cnt_30d', 'rolling_error_cnt_30d', 'rolling_mean_amount_30d', 'rolling_mcc_c0_cnt_30d', 'rolling_mcc_c1_cnt_30d', 'rolling_mcc_c2_cnt_30d'],
+    'rolling_60d': ['rolling_tx_cnt_60d', 'rolling_error_cnt_60d', 'rolling_mean_amount_60d', 'rolling_mcc_c0_cnt_60d', 'rolling_mcc_c1_cnt_60d', 'rolling_mcc_c2_cnt_60d'],
+    'rolling_90d': ['rolling_tx_cnt_90d', 'rolling_error_cnt_90d', 'rolling_mean_amount_90d', 'rolling_mcc_c0_cnt_90d', 'rolling_mcc_c1_cnt_90d', 'rolling_mcc_c2_cnt_90d']
+}
+
+
+def get_enriched_snapshot(df_tx_rolling, df_users_active, df_cards, cutoff, feature_sets):
+    # 1. Snapshot rolling
+    snap = snapshot_at(df_tx_rolling, cutoff, feature_sets)
+    # 2. Merge users
+    df_enriched = snap.merge(df_users_active, left_on='client_id', right_on='id', how='left').fillna(0)
+    if 'client_id' not in df_enriched.columns and 'id' in df_enriched.columns:
+        df_enriched['client_id'] = df_enriched['id']
+    
+    # 3. Aggregations
+    tx_hist = df_tx_rolling[df_tx_rolling['date_dt'] <= cutoff].copy()
+    
+    df_cards_cp = df_cards.copy()
+    df_cards_cp['credit_limit_num'] = df_cards_cp['credit_limit'].astype(str).str.replace('$', '', regex=False).str.replace(',', '', regex=False).astype(float)
+    card_limits = df_cards_cp.set_index('id')['credit_limit_num'].to_dict()
+    tx_hist['card_limit'] = tx_hist['card_id'].map(card_limits).fillna(5000)
+    
+    tx_hist = tx_hist.sort_values(by=['client_id', 'date_dt']).reset_index(drop=True)
+    g = tx_hist.set_index('date_dt').groupby('client_id')
+    tx_hist['rolling_30d_spend'] = g['amount_num'].rolling('30d').sum().fillna(0).values
+    tx_hist['rolling_utilization'] = tx_hist['rolling_30d_spend'] / np.maximum(tx_hist['card_limit'], 1.0)
+    
+    hist_agg = tx_hist.groupby('client_id').agg(
+        total_tx_count_hist=('id_x', 'count') if 'id_x' in tx_hist.columns else ('id', 'count'),
+        total_spend_hist=('amount_num', 'sum'),
+        avg_tx_amount_hist=('amount_num', 'mean'),
+        max_tx_amount_hist=('amount_num', 'max'),
+        max_utilization_hist=('rolling_utilization', 'max')
+    ).reset_index()
+    
+    df_enriched = df_enriched.merge(hist_agg, on='client_id', how='left').fillna(0)
+    
+    # 4. Velocities
+    df_enriched['rolling_velocity_7_30'] = (df_enriched['rolling_tx_cnt_7d'] * 4.0) / np.maximum(df_enriched['rolling_tx_cnt_30d'], 1.0)
+    df_enriched['error_velocity_7_30'] = (df_enriched['rolling_error_cnt_7d'] * 4.0) / np.maximum(df_enriched['rolling_error_cnt_30d'], 1.0)
+    df_enriched['mcc_c1_velocity_7_90'] = (df_enriched['rolling_mcc_c1_cnt_7d'] * 12.0) / np.maximum(df_enriched['rolling_mcc_c1_cnt_90d'], 1.0)
+    
+    return df_enriched
+
+

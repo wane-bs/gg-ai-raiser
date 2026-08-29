@@ -17,8 +17,8 @@ Hệ thống thư mục dự án được tổ chức và phân định trách n
 ## 2. 📓 QUY TẮC CẬP NHẬT CÁC FILE `.ipynb`
 
 Để bảo đảm cấu trúc file Jupyter Notebook không bị hỏng khi cập nhật trực tiếp:
-1. **Bước 1**: Thực hiện sử dụng script `scripts/list_cells.py` để xác định chính xác số thứ tự (Index) và nội dung cell cần cập nhật.
-2. **Bước 2**: Sử dụng công cụ kiểm thử thực thi `scratch/test_notebook_exec.py` để chạy thử nghiệm trước.
+1. **Bước 1**: Sử dụng công cụ dòng lệnh `scratch/toolbox.py` với lệnh `notebook list <notebook_path>` hoặc `notebook view <notebook_path> --cells <indices>` để xác định chính xác số thứ tự (Index) và nội dung cell cần cập nhật.
+2. **Bước 2**: Sử dụng công cụ dòng lệnh `scratch/toolbox.py` với lệnh `notebook run <notebook_path>` để chạy kiểm thử thực thi tất cả các code cells trước.
 3. **Bước 3**: Gọi script hỗ trợ cập nhật tự động `scratch/update_notebook.py` để ghi đè hoặc chỉnh sửa cell thay vì sửa đổi thủ công trên định dạng JSON thô.
 
 ***Lưu ý***: khi tôi gọi vị trí 1 cell thì di chuyển theo cả cụm 3 cell và thay đổi hay điều chỉnh thì điều chỉnh cả 3 cell theo QUY TẮC THIẾT KẾ KHUNG 3-CELL PATTERN
