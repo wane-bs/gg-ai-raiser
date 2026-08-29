@@ -4,20 +4,22 @@ Dự án được tổ chức và chuẩn hóa theo mô hình phân tách rõ r�
 
 ```text
 ai-riser/
-├── docs/                                 # Hệ thống tài liệu nghiệp vụ và kỹ thuật (Tái cấu trúc)
+├── docs/                                 # Hệ thống tài liệu nghiệp vụ và kỹ thuật
 │   ├── 01_strategy/                      # Tài liệu chiến lược & phân tích thị trường
-│   ├── 02_architecture/                  # Đặc tả thiết kế kiến trúc hệ thống (SMARTSHIELD_ARCHITECTURE)
-│   ├── 03_analytics_experiments/         # Phân tích nhân khẩu học, backtest & thực nghiệm ML mới
-│   ├── assets/                           # Sơ đồ và biểu đồ trực quan hóa
-│   ├── index.md                          # Cổng thông tin tài liệu (Documentation Portal Gateway)
-│   └── SMARTSHIELD_CONSOLIDATED_REPORT.md# Báo cáo công nghệ tổng hợp toàn diện (Master Report)
+│   ├── 02_architecture/                  # Đặc tả thiết kế kiến trúc hệ thống
+│   ├── 03_analytics_experiments/         # Phân tích nhân khẩu học, backtest & thực nghiệm ML
+│   ├── final_report/                     # Báo cáo thu hoạch khoa học cuối cùng v2.0 (Phễu sàng lọc)
+│   │   ├── INDEX.md                      # Executive Summary & Bản đồ chuyên đề
+│   │   ├── 01_METHODOLOGY.md             # Phương pháp luận EDA & Lọc Ghost Users
+│   │   ├── 02_FEATURE_CATALOG.md         # Danh mục đặc trưng (Cold-Start vs Warm)
+│   │   ├── 03_ADVERSARIAL_AUDIT.md       # Báo cáo phản biện đối kháng 5 lỗ hổng
+│   │   ├── 04_MODEL_SCORECARD.md         # Bảng điểm ML Scorecard so sánh v1.0 vs v2.0
+│   │   ├── 05_ARCHITECTURE_ADR.md        # Nhật ký quyết định kiến trúc ADRs 1-5
+│   │   └── 06_API_TESTING_REPORT.md      # Luồng API async & Báo cáo 36 ca unit test
 ├── notebooks/                            # Thư mục nghiên cứu tương tác (Jupyter Notebooks)
-│   ├── analyst.ipynb                     # Phân tích EDA và kiểm định giả thuyết ban đầu
-│   ├── analyst.py                        # Script hỗ trợ chuyển đổi mã nguồn phân tích
-│   ├── presentation_analyst_v2.ipynb     # Notebook trình bày chính thức (EDA mới, Red MCCs & Backtest Tầng 2 & Tầng 3)
-│   ├── research.ipynb                    # Nghiên cứu thử nghiệm các mô hình phụ
-│   └── og/                               # Thư mục lưu trữ các notebook phiên bản cũ (Được Git ignore)
-├── scratch/                              # Thư mục chứa tệp nháp & kiểm thử tạm (bị Git ignore)
+│   ├── presentation_analyst_v2.ipynb     # Notebook trình bày chính thức (EDA mới, Red MCCs)
+│   ├── 02_feature_backtest.ipynb         # Notebook thực nghiệm & so sánh mô hình ML
+│   ├── phan_bien.ipynb                   # Notebook kiểm định phản biện đối kháng
 ├── scripts/                              # Thư mục chứa kịch bản thực thi CLI tự động
 │   ├── run_backtest.py                   # Chạy pipeline huấn luyện chéo & sinh Leaderboard ML mới
 │   ├── run_genai_demo.py                 # Chạy kiểm thử định tuyến GenAI Router với Gemini API
@@ -28,16 +30,31 @@ ai-riser/
 │   ├── analytics/                        # Các helper phân tích thống kê và kiểm định
 │   ├── api/                              # Giao diện lập trình FastAPI Web server & endpoints
 │   ├── data/                             # Tầng 1: Demographic & AVS Checkers
-│   ├── features/                         # Tầng 2: Dynamic Velocity & Red MCC Detectors (Không Geofraud)
-│   ├── models/                           # Tầng 3: Hybrid ML Model (LGBM Regressor Framework 4) & GenAI Router
+│   ├── features/                         # Tầng 2: Dynamic Velocity, Portfolio & Cold-Start Features
+│   │   ├── ato_velocity.py
+│   │   ├── bustout_detector.py
+│   │   ├── card_portfolio_features.py    # Đặc trưng lệch đa thẻ & credit camouflage
+│   │   ├── cold_start_features.py        # Đặc trưng onboarding eKYC tĩnh cho khách hàng mới
+│   │   └── rolling_features.py
+│   ├── models/                           # Tầng 3: Hybrid ML Model, Dual-Model Engine & GenAI Router
+│   │   ├── backtest_engine.py
+│   │   ├── dual_model_engine.py          # Lớp mô hình Kép DualModelEngine
+│   │   ├── genai_router.py               # Lớp API GenAI Router bất đồng bộ
+│   │   └── hybrid_model.py
 │   ├── tracking/                         # Gemini Risk Profiler & XAI Report Generators
 │   └── utils/                            # Các hàm bổ trợ (Cấu hình hệ thống)
-└── tests/                                # Bộ kiểm thử tự động phân tách theo tầng rủi ro
+└── tests/                                # Bộ kiểm thử tự động 36 ca hồi quy
     ├── test_api.py                       # Kiểm thử endpoints của FastAPI Web Server
+    ├── test_card_portfolio_features.py   # Kiểm thử tính toán đặc trưng lệch đa thẻ
+    ├── test_clustering_auditor.py        # Kiểm thử đối chứng DBSCAN vs KMeans
+    ├── test_cold_start_analyzer.py       # Kiểm thử điểm mù Cold-Start
+    ├── test_cold_start_features.py       # Kiểm thử đặc trưng onboarding eKYC tĩnh
+    ├── test_dual_model_engine.py         # Kiểm thử lớp DualModelEngine
     ├── test_layer1_onboarding.py         # Kiểm thử các logic thẩm định eKYC tĩnh Tầng 1
     ├── test_layer2_behavioral.py         # Kiểm thử động học hành vi và phát hiện lỗi Tầng 2
     ├── test_layer3_ml.py                 # Kiểm thử mô hình LightGBM và tối ưu ngưỡng Tầng 3
-    └── test_layer3_genai.py              # Kiểm thử định tuyến và báo cáo Gemini API Tầng 3
+    ├── test_layer3_genai.py              # Kiểm thử định tuyến và báo cáo Gemini API Tầng 3
+    └── test_sla_analyzer.py              # Kiểm thử thời gian phản hồi API async
 ```
 
 ---
@@ -46,12 +63,14 @@ ai-riser/
 
 ### 1. Phân Hệ Mã Nguồn Lõi (`src/`)
 * **Tầng 1 (`src/data/`)**: Thẩm định eKYC tĩnh lúc đăng ký, chuẩn hóa tuổi động và phân lập để loại bỏ Ghost Users.
-* **Tầng 2 (`src/features/`)**: Behavioral Risk Engine. Logic hiện tại đã **loại bỏ hoàn toàn Geofraud / Vận tốc di chuyển vật lý**, chuyển sang tập trung tính toán **Gia tốc rủi ro (Risk Velocity)** ngắn-dài hạn (`rolling_velocity_7_30`, `error_velocity_7_30`, `mcc_c1_velocity_7_90`) và phân cụm định lượng 21 Red MCCs.
-* **Tầng 3 (`src/models/` & `src/tracking/`)**: Intelligent Decisioning. Model lõi sử dụng LightGBM Regressor (Framework 4 Continuous Risk Score) và GenAI Router (Gemini API) định tuyến 3 chế độ (XAI, Collection, Skip-Tracing) dựa trên điểm số rủi ro liên tục mà không có payload chứa tọa độ địa lý hay vận tốc không gian.
+* **Tầng 2 (`src/features/`)**: Behavioral Risk Engine. Logic hiện tại tích hợp **Portfolio spending skewness** và **Credit Camouflage flag** để phân biệt chính xác gian lận trên tệp điểm FICO > 750, loại bỏ hoàn toàn Geofraud vận tốc vật lý.
+* **Tầng 3 (`src/models/` & `src/tracking/`)**: Phân tách luồng thông minh qua **`DualModelEngine`** (Cold-Start eKYC tĩnh vs Warm Behavioral động) và **`GenAIRouter`** bất đồng bộ qua `ThreadPoolExecutor` bảo đảm độ trễ chặn giao dịch chính đạt SLA dưới 0.2ms.
 
 ### 2. Nghiên Cứu Tương Tác & Thuyết Trình (`notebooks/`)
-* **`presentation_analyst_v2.ipynb`**: Là **Ground Truth** chính thức của dự án. Chứa toàn bộ chuỗi phân tích, thống kê mô tả, kiểm định thực chứng, huấn luyện đối chứng chéo 64+ cấu hình và chạy mô phỏng GenAI Router Tầng 3.
-* **`og/`**: Thư mục lưu trữ các notebook phiên bản cũ được tách biệt và bỏ qua bởi Git nhằm tránh gây rối mã nguồn chính.
+* **`presentation_analyst_v2.ipynb`**: EDA nền tảng, khảo sát Red MCCs và năm tham chiếu.
+* **`02_feature_backtest.ipynb`**: ML Backtesting, benchmark và tối ưu hóa ngưỡng phân lớp.
+* **`phan_bien.ipynb`**: Báo cáo phân tích đối kháng lượng hóa 5 lỗ hổng lớn và đề xuất phương án vá.
 
 ### 3. Hệ Thống Tài Liệu (`docs/`)
-* Đã được tái cấu trúc hoàn chỉnh thành 3 sub-folder phân tầng khoa học, xóa bỏ các tài liệu lẻ đứng ngoài thư mục gốc và khắc phục hoàn toàn 100% các liên kết đứt gãy (broken links).
+* Hệ thống tài liệu đã được tổ chức lại theo cấu trúc phân tầng khoa học và bổ sung thư mục **`docs/final_report/`** đóng vai trò là Báo cáo khoa học tổng hợp thực chứng cuối cùng của dự án.
+

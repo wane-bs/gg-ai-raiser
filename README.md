@@ -52,19 +52,19 @@ Hệ thống đã được tích hợp giao diện **Cyber-Glassmorphism UI** hi
   - Lọc người dùng ma (Ghost Users) và chuẩn hóa độ tuổi động 2024.
 
 ### **Tầng 2: Continuous eKYC & Transaction Monitoring (Behavioral Engine)**
-* **Mục tiêu**: Phát hiện hành vi chiếm đoạt tài khoản (ATO) và bùng nợ/tẩu tán tài sản (Bust-Out) thông qua phân tích chuỗi thời gian.
+* **Mục tiêu**: Phát hiện hành vi chiếm đoạt tài khoản (ATO) và thấu chi bùng nợ ngụy trang (Credit Camouflage / Selective Bust-Out) của nhóm khách hàng FICO cao.
 * **Logic xử lý**:
   - **Risk Velocity & Multi-Window Interactions**: Tính toán gia tốc rủi ro ngắn-dài hạn (`rolling_velocity_7_30`, `error_velocity_7_30`, `mcc_c1_velocity_7_90`).
-  - **Quantitative Red MCC Discovery**: Định lượng 21 mã Red MCCs có tỷ lệ lỗi cao ($> 3\%$) hoặc Credit Score thấp ($< 710$), phân cụm K-Means ($k=3$) để theo dấu dòng tiền.
-  - **Lưu ý**: Logic ML đã loại bỏ hoàn toàn Geofraud/Vận tốc di chuyển vật lý để đảm bảo độ tin cậy và không rò rỉ dữ liệu.
+  - **Card Spending Skewness & Camouflage**: Tích hợp các đặc trưng đa thẻ (`card_spending_skewness`, `portfolio_utilization`, `is_credit_camouflage_flag`) loại bỏ FP rate trên nhóm khách hàng tốt.
+  - **DBSCAN MCC Outlier Extraction**: Phân cụm mật độ DBSCAN thay thế KMeans tăng Silhouette score lên **`0.6142`**, cô lập chính xác **18 điểm dị biệt MCC**.
+  - **Lưu ý**: Đã gỡ bỏ các đặc trưng rò rỉ target (`max_utilization_hist`) để thiết lập mô hình baseline học máy sạch.
 
 ### **Tầng 3: Intelligent Decisioning & XAI Dashboard (Analytics & BI Layer)**
-* **Mục tiêu**: Phân loại rủi ro, giải trình nguyên nhân và tự động hóa kích hoạt vận hành qua Gemini API.
+* **Mục tiêu**: Phân loại rủi ro, ra quyết định chặn giao dịch thực tế dưới 0.2ms và định tuyến bất đồng bộ sang GenAI giải trình nguyên nhân.
 * **Module xử lý**:
-  - `src.models.hybrid_model.HybridRiskModel`: Hồi quy điểm rủi ro Framework 4 (LightGBM Regressor) + Dò bất thường không giám sát (Isolation Forest).
-  - `src.models.shap_explainer.RiskSHAPExplainer`: Trích xuất Top SHAP Contributors.
-  - `src.models.cutoff_optimizer.CutoffOptimizer`: Tối ưu hóa F1-score, PR-AUC & Dynamic Cut-offs.
-  - `src.models.genai_router.GenAIRouter`: Định tuyến tự động 3 chế độ (XAI Report, Collection, Skip-Tracing) sử dụng điểm rủi ro liên tục và các System Prompt mới bằng tiếng Việt mà không chứa payload tọa độ địa lý.
+  - `src.models.dual_model_engine.DualModelEngine`: Mô hình Kép phân tách cohort Cold-Start (Onboarding eKYC tĩnh) và Warm (Behavioral động).
+  - `src.models.hybrid_model.HybridRiskModel`: Phối hợp LightGBM Regressor (Framework 4 Score) và Isolation Forest.
+  - `src.models.genai_router.GenAIRouter`: Định tuyến bất đồng bộ nền (`enqueue_async_report`) qua hàng đợi phi chặn tới Gemini API (`gemini-2.5-flash`), đi kèm cơ chế fallback an toàn (Mocking mode).
 
 ---
 
@@ -103,7 +103,8 @@ python -m pytest -v
 
 ## 4. 📚 Hệ Thống Tài Liệu Kỹ Thuật (Documentation Portal)
 
-Toàn bộ tài liệu phân tích nghiệp vụ, kiến trúc, thực nghiệm ML và GenAI được lưu trữ và lập chỉ mục chi tiết tại **[docs/index.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md)**:
+Báo cáo khoa học tổng hợp thực chứng cuối cùng của dự án SmartShield v2.0 (bao gồm phương pháp luận, danh mục đặc trưng học máy, báo cáo phản biện rủi ro đối kháng, bảng điểm ML scorecard, quyết định kiến trúc ADRs và hướng dẫn API bất đồng bộ) được lưu trữ tại:
 
-* 🏆 **[BÁO CÁO CÔNG NGHỆ TỔNG HỢP DỰ ÁN (MASTER REPORT)](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/SMARTSHIELD_CONSOLIDATED_REPORT.md)**
-* 📄 [Bản Đồ Chỉ Mục Toàn Diện (Documentation Portal)](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/index.md)
+👉 🏆 **[BÁO CÁO KHOA HỌC TỔNG HỢP CUỐI CÙNG (MASTER REPORT)](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/INDEX.md)**
+
+

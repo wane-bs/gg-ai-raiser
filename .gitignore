@@ -60,3 +60,18 @@ scratch/*
 # Archive old notebooks
 notebooks/og/
 
+# Chỉ ghi nhận các Jupyter Notebook phiên bản final chính thức
+notebooks/*.ipynb
+!notebooks/presentation_analyst_v2.ipynb
+!notebooks/02_feature_backtest.ipynb
+!notebooks/phan_bien.ipynb
+
+# Không ghi nhận các tệp nháp
+.pytest_cache
+
+# Không ghi các tài liệu nháp
+docs/*
+!docs/final_report/
+
+
+
