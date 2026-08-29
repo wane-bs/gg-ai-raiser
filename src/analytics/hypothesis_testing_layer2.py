@@ -91,77 +91,8 @@ def run_layer2_hypothesis_testing(base_dir=r"c:\Users\FUJITSU\Downloads\ai-riser
         'interpretation': "Tỷ lệ sử dụng hạn mức khác biệt có ý nghĩa thống kê giữa các loại MCC." if p_kw_mcc < 0.05 else "Không có sự khác biệt có ý nghĩa về tỷ lệ sử dụng hạn mức."
     }
     
-    # ----------------------------------------------------
-    # TEST 5: Geofraud Velocity vs Transaction Amount & Failure (Cell 24)
-    # ----------------------------------------------------
-    print("\n--- Running Test 5: Geofraud Velocity vs Amount & Failure ---")
-    txs_geo = txs_clean[txs_clean['merchant_city'] != 'ONLINE'].copy()
-    txs_geo = txs_geo.sort_values(by=['client_id', 'date_dt'])
+    # Test 5 (Geofraud Velocity) was removed by request as it was not backed by sufficient EDA validation.
     
-    users['latitude_num'] = pd.to_numeric(users['latitude'], errors='coerce')
-    users_valid_coords = users.dropna(subset=['latitude_num', 'longitude']).copy()
-    users_valid_coords.loc[:, 'zip_extracted'] = users_valid_coords['address'].str.extract(r'\b(\d{5})\b')[0].astype(float)
-    zip_coords_map = users_valid_coords.dropna(subset=['zip_extracted']).groupby('zip_extracted')[['latitude_num', 'longitude']].mean().reset_index()
-    zip_coords_map = zip_coords_map.rename(columns={'zip_extracted': 'zip', 'latitude_num': 'tx_lat', 'longitude': 'tx_lon'})
-    
-    txs_geo = txs_geo.merge(zip_coords_map, on='zip', how='left')
-    client_coords = users[['id', 'latitude_num', 'longitude']].rename(columns={'id': 'client_id', 'latitude_num': 'client_lat', 'longitude': 'client_lon'})
-    txs_geo = txs_geo.merge(client_coords, on='client_id', how='left')
-    
-    txs_geo['tx_lat'] = txs_geo['tx_lat'].fillna(txs_geo['client_lat'])
-    txs_geo['tx_lon'] = txs_geo['tx_lon'].fillna(txs_geo['client_lon'])
-    
-    global_lat = users_valid_coords['latitude_num'].mean()
-    global_lon = users_valid_coords['longitude'].mean()
-    txs_geo['tx_lat'] = txs_geo['tx_lat'].fillna(global_lat)
-    txs_geo['tx_lon'] = txs_geo['tx_lon'].fillna(global_lon)
-    
-    txs_geo['prev_lat'] = txs_geo.groupby('client_id')['tx_lat'].shift(1)
-    txs_geo['prev_lon'] = txs_geo.groupby('client_id')['tx_lon'].shift(1)
-    txs_geo['prev_time'] = txs_geo.groupby('client_id')['date_dt'].shift(1)
-    
-    def haversine_np(lon1, lat1, lon2, lat2):
-        lon1, lat1, lon2, lat2 = map(np.radians, [lon1, lat1, lon2, lat2])
-        dlon = lon2 - lon1
-        dlat = lat2 - lat1
-        a = np.sin(dlat/2.0)**2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon/2.0)**2
-        c = 2 * np.arcsin(np.sqrt(a))
-        km = 6367 * c
-        return km
-
-    txs_geo['distance_km'] = haversine_np(txs_geo['prev_lon'], txs_geo['prev_lat'], txs_geo['tx_lon'], txs_geo['tx_lat'])
-    txs_geo['time_diff_hours'] = (txs_geo['date_dt'] - txs_geo['prev_time']).dt.total_seconds() / 3600.0
-    txs_geo['speed_kmh'] = np.where(txs_geo['time_diff_hours'] > 0, txs_geo['distance_km'] / txs_geo['time_diff_hours'], 0)
-    txs_geo['is_geofraud'] = (txs_geo['speed_kmh'] > 800).astype(int)
-    
-    # 5A: Mann-Whitney U Test for Geofraud vs Transaction Amount
-    geo_amount = txs_geo[txs_geo['is_geofraud'] == 1]['amount_num'].values
-    normal_amount = txs_geo[txs_geo['is_geofraud'] == 0]['amount_num'].values
-    
-    mw_geo, p_mw_geo = stats.mannwhitneyu(geo_amount, normal_amount, alternative='greater')
-    print(f"Mann-Whitney U Geofraud vs Amount p-value: {p_mw_geo:.4e}")
-    print(f"Average Geofraud Amount: ${geo_amount.mean():.2f}, Normal Amount: ${normal_amount.mean():.2f}")
-    
-    results['h5a_geofraud_amount'] = {
-        'mw_stat': float(mw_geo),
-        'p_value': float(p_mw_geo),
-        'avg_geofraud_amount': float(geo_amount.mean()) if len(geo_amount) > 0 else 0,
-        'avg_normal_amount': float(normal_amount.mean()),
-        'interpretation': "Giao dịch Geofraud có giá trị giao dịch lớn hơn có ý nghĩa thống kê." if p_mw_geo < 0.05 else "Không có sự khác biệt có ý nghĩa thống kê về giá trị giao dịch."
-    }
-    
-    # 5B: Chi-Square Test for Geofraud vs Transaction Error
-    contingency_geo_error = pd.crosstab(txs_geo['is_geofraud'], txs_geo['has_error'])
-    try:
-        chi2_ge, p_chi2_ge, _, _ = stats.chi2_contingency(contingency_geo_error)
-        print(f"Chi-square Geofraud vs Error p-value: {p_chi2_ge:.4e}")
-        results['h5b_geofraud_error'] = {
-            'chi2_stat': float(chi2_ge),
-            'p_value': float(p_chi2_ge),
-            'interpretation': "Tỷ lệ lỗi giao dịch của Geofraud khác biệt có ý nghĩa thống kê." if p_chi2_ge < 0.05 else "Không có sự khác biệt có ý nghĩa thống kê về tỷ lệ lỗi."
-        }
-    except Exception as e:
-        print(f"Cannot run Chi-Square for Geofraud vs Error: {e}")
         
     # ----------------------------------------------------
     # TEST 6: ATO Alerts vs Credit Utilization (Cell 26)

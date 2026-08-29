@@ -33,11 +33,8 @@ class SmartActionTrigger:
             actions.append("Tự động phê duyệt hồ sơ/giao dịch tức thì qua luồng Straight-Through Processing (STP).")
             actions.append("Duy trì giám sát hành vi liên tục ngầm trong nền (Continuous Background Monitoring).")
 
-        # Bổ sung hành động đặc thù nếu có flag ATO hoặc Geofraud
+        # Bổ sung hành động đặc thù nếu có flag ATO
         for flag in behavioral_flags:
-            if "GEOFRAUD" in flag or "IMPOSSIBLE_SPEED" in flag:
-                if "Khóa phiên giao dịch tại POS nghi vấn do vi phạm khoảng cách vật lý." not in actions:
-                    actions.append("Khóa phiên giao dịch tại POS nghi vấn do vi phạm khoảng cách vật lý.")
             if "ATO" in flag or "BAD_PIN" in flag:
                 if "Yêu cầu đặt lại mã PIN và mật khẩu qua kênh xác thực 2 lớp (2FA)." not in actions:
                     actions.append("Yêu cầu đặt lại mã PIN và mật khẩu qua kênh xác thực 2 lớp (2FA).")

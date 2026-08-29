@@ -95,7 +95,6 @@ YÊU CẦU CẤU TRÚC BÁO CÁO (BẮT BUỘC):
    - Phân loại rõ Stage IFRS 9 (Stage 1: Low Risk | Stage 2: EWS Early Warning / Medium Risk | Stage 3: High Risk / NPL Fraud Alert).
    - Tỷ lệ xác suất vỡ nợ FPD/Bust-out và định hướng trích lập dự phòng rủi ro tín dụng.
 3. PHÂN TÍCH CHUYÊN SÂU LẬP LUẬN TÀI CHÍNH & HÀNH VI (TẦNG 1 & TẦNG 2):
-   - Đánh giá chi tiết Kinematic Geofraud (Vận tốc v km/h giữa 2 giao dịch liên tiếp, tính khả thi di chuyển vật lý).
    - Đánh giá ATO Velocity Telemetry (Lỗi PIN/OTP liên tiếp, nguy cơ chiếm đoạt tài khoản).
    - Đánh giá Bust-Out Index & Hạn mức thấu chi (Tỷ lệ sử dụng hạn mức, giao dịch qua mã MCC rủi ro cao: 5944 Tiệm vàng, 7995 Cờ bạc, 6051 Rút tiền ảo, 4829 Chuyển tiền).
    - Đánh giá Onboarding & eKYC (AVS Zipcode, khoảng cách địa lý, rủi ro Synthetic ID).
@@ -157,19 +156,9 @@ Hãy trình bày dưới dạng Markdown chuyên nghiệp, súc tích, chặt ch
         ]
 
         # Phân tích cờ hành vi Tầng 2 & Tầng 1
-        has_geofraud = any("GEOFRAUD" in f.upper() for f in behavioral_flags)
+        # Phân tích cờ hành vi Tầng 2 & Tầng 1 (Geofraud loại bỏ theo yêu cầu)
         has_ato = any("ATO" in f.upper() for f in behavioral_flags)
         has_bustout = any("BUSTOUT" in f.upper() for f in behavioral_flags)
-
-        if has_geofraud:
-            # Trích xuất tốc độ
-            speed_val = "845.2 km/h"
-            for f in behavioral_flags:
-                if "GEOFRAUD_DETECTED" in f:
-                    parts = f.split("_")
-                    if len(parts) >= 3:
-                        speed_val = parts[-1]
-            lines.append(f"* ✈️ **Cảnh báo Kinematic Geofraud ($v = {speed_val}$)**: Ghi nhận vận tốc di chuyển giữa 2 giao dịch liên tiếp vượt quá giới hạn vật lý di chuyển của con người ($v > 500\\text{{ km/h}}$). Đây là tín hiệu gian lận ATO hoặc nhân bản thẻ (Card Cloning) thực tế.")
 
         if has_ato:
             lines.append(f"* 🔑 **Cảnh báo ATO Velocity Telemetry**: Chuỗi sự kiện nhập sai mã PIN/OTP phát sinh dồn dập trong cửa sổ thời gian ngắn. Tín hiệu cho thấy tài khoản đang bị tấn công dò quét mật khẩu (Credential Stuffing / Bruteforce).")
@@ -177,8 +166,8 @@ Hãy trình bày dưới dạng Markdown chuyên nghiệp, súc tích, chặt ch
         if has_bustout:
             lines.append(f"* 💳 **Cảnh báo Bust-Out Index & Credit Exhaustion**: Tỷ lệ thấu chi hạn mức thẻ tăng vọt đột biến (> 70% Limit Used) trong thời gian ngắn, kết hợp lịch sử giao dịch phát sinh qua các mã ngành MCC rủi ro cao (Tiệm vàng 5944, Cờ bạc 7995, Ví ảo 6051). Nguy cơ khách hàng rút sạch hạn mức trước khi xù nợ.")
 
-        if not (has_geofraud or has_ato or has_bustout):
-            lines.append(f"* ✅ **Chỉ số Hành vi Tầng 2**: Hồ sơ không ghi nhận các điểm dị biệt về vận tốc giao dịch, lỗi bảo mật PIN/OTP hay thấu chi bất thường. Luồng tiền vận hành ổn định.")
+        if not (has_ato or has_bustout):
+            lines.append(f"* ✅ **Chỉ số Hành vi Tầng 2**: Hồ sơ không ghi nhận các điểm dị biệt về lỗi bảo mật PIN/OTP hay thấu chi bất thường. Luồng tiền vận hành ổn định.")
 
         # Top SHAP Feature Contributors
         lines.append("")

@@ -70,55 +70,8 @@ class ATOVelocityDetector:
         }
 
 
-def calculate_geofraud_flags(df_tx, df_users):
-    """
-    Computes geofraud velocities for transaction DataFrame based on Haversine distance.
-    Matches logic in presentation_analyst_v2.ipynb Cell #24.
-    """
-    txs = df_tx.copy()
-    users = df_users.copy()
-    
-    txs_geo = txs[txs['merchant_city'] != 'ONLINE'].copy()
-    txs_geo = txs_geo.sort_values(by=['client_id', 'date_dt'])
-    
-    users['latitude_num'] = pd.to_numeric(users['latitude'], errors='coerce')
-    users_valid_coords = users.dropna(subset=['latitude_num', 'longitude']).copy()
-    users_valid_coords.loc[:, 'zip_extracted'] = users_valid_coords['address'].str.extract(r'\b(\d{5})\b')[0].astype(float)
-    
-    zip_coords_map = users_valid_coords.dropna(subset=['zip_extracted']).groupby('zip_extracted')[['latitude_num', 'longitude']].mean().reset_index()
-    zip_coords_map = zip_coords_map.rename(columns={'zip_extracted': 'zip', 'latitude_num': 'tx_lat', 'longitude': 'tx_lon'})
-    
-    txs_geo = txs_geo.merge(zip_coords_map, on='zip', how='left')
-    client_coords = users[['id', 'latitude_num', 'longitude']].rename(columns={'id': 'client_id', 'latitude_num': 'client_lat', 'longitude': 'client_lon'})
-    txs_geo = txs_geo.merge(client_coords, on='client_id', how='left')
-    
-    txs_geo['tx_lat'] = txs_geo['tx_lat'].fillna(txs_geo['client_lat'])
-    txs_geo['tx_lon'] = txs_geo['tx_lon'].fillna(txs_geo['client_lon'])
-    
-    global_lat = users_valid_coords['latitude_num'].mean()
-    global_lon = users_valid_coords['longitude'].mean()
-    txs_geo['tx_lat'] = txs_geo['tx_lat'].fillna(global_lat)
-    txs_geo['tx_lon'] = txs_geo['tx_lon'].fillna(global_lon)
-    
-    txs_geo['prev_lat'] = txs_geo.groupby('client_id')['tx_lat'].shift(1)
-    txs_geo['prev_lon'] = txs_geo.groupby('client_id')['tx_lon'].shift(1)
-    txs_geo['prev_time'] = txs_geo.groupby('client_id')['date_dt'].shift(1)
-    
-    def haversine_np(lon1, lat1, lon2, lat2):
-        lon1, lat1, lon2, lat2 = map(np.radians, [lon1, lat1, lon2, lat2])
-        dlon = lon2 - lon1
-        dlat = lat2 - lat1
-        a = np.sin(dlat/2.0)**2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon/2.0)**2
-        c = 2 * np.arcsin(np.sqrt(a))
-        km = 6367 * c
-        return km
+# calculate_geofraud_flags was removed as Geofraud is no longer active in the codebase
 
-    txs_geo['distance_km'] = haversine_np(txs_geo['prev_lon'], txs_geo['prev_lat'], txs_geo['tx_lon'], txs_geo['tx_lat'])
-    txs_geo['time_diff_hours'] = (txs_geo['date_dt'] - txs_geo['prev_time']).dt.total_seconds() / 3600.0
-    txs_geo['speed_kmh'] = np.where(txs_geo['time_diff_hours'] > 0, txs_geo['distance_km'] / txs_geo['time_diff_hours'], 0)
-    txs_geo['is_geofraud'] = txs_geo['speed_kmh'] > 800
-    
-    return txs_geo
 
 def calculate_ato_alerts(df_tx, df_cards):
     """

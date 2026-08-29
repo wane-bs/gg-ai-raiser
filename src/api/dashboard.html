@@ -249,12 +249,12 @@
 
                 <div class="glass-card p-5 flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-gray-400 font-mono">GEOFRAUD ALERTS</p>
+                        <p class="text-xs text-gray-400 font-mono">HIGH ATO RISK ALERTS</p>
                         <h3 class="text-2xl font-bold font-sora text-neonRed mt-1">142</h3>
-                        <span class="text-xs text-neonRed font-mono"><i class="fa-solid fa-triangle-exclamation"></i> High Kinematic Speed</span>
+                        <span class="text-xs text-neonRed font-mono"><i class="fa-solid fa-triangle-exclamation"></i> Security Error Spike</span>
                     </div>
                     <div class="w-12 h-12 rounded-lg bg-red-950/60 border border-red-800 flex items-center justify-center text-neonRed text-xl">
-                        <i class="fa-solid fa-plane-triangle"></i>
+                        <i class="fa-solid fa-shield-halved"></i>
                     </div>
                 </div>
 
@@ -378,12 +378,12 @@
                         <span class="text-xs font-mono text-neonRed font-bold" id="tier2AlertBadge"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</span>
                     </div>
                     <div class="space-y-3 font-mono text-xs" id="tier2Content">
-                        <div class="bg-red-950/40 p-3 rounded border border-red-900 text-red-200">
-                            <div class="flex justify-between font-bold text-neonRed">
-                                <span><i class="fa-solid fa-plane text-xs"></i> Kinematic Geofraud:</span>
-                                <span id="valGeofraudSpeed">845.2 km/h</span>
+                        <div class="bg-cyan-950/40 p-3 rounded border border-cyan-900 text-cyan-200">
+                            <div class="flex justify-between font-bold text-neonCyan">
+                                <span><i class="fa-solid fa-earth-americas text-xs"></i> Geographic AVS Check:</span>
+                                <span id="valGeofraudSpeed">Safe Distance</span>
                             </div>
-                            <p class="text-[11px] text-gray-400 mt-1">Phát hiện vận tốc di chuyển bất khả thi giữa 2 giao dịch.</p>
+                            <p class="text-[11px] text-gray-400 mt-1">Đối chiếu khoảng cách Haversine GPS cư trú.</p>
                         </div>
                         <div class="bg-amber-950/40 p-3 rounded border border-amber-900 text-amber-200">
                             <div class="flex justify-between font-bold text-neonAmber">
@@ -824,7 +824,8 @@
 
             // Update Tier 2
             const t2 = data.tier2_result;
-            document.getElementById('valGeofraudSpeed').innerText = `${t2.geofraud.velocity_kmh} km/h`;
+            // Geographic AVS Check update (replacing Geofraud velocity with verified Haversine distance)
+            document.getElementById('valGeofraudSpeed').innerText = `${t1.avs.haversine_km} km`;
             document.getElementById('valATOErrors').innerText = `${t2.ato.error_count_in_window} Lỗi Events`;
             document.getElementById('valBustoutUtil').innerText = `${(t2.bustout.credit_utilization * 100).toFixed(0)}% Limit Used`;
 

@@ -7,7 +7,6 @@ from typing import Dict, Any, List
 from src.data.loader import load_raw_data, parse_numeric_columns
 from src.data.demographic_checker import DemographicChecker
 from src.data.avs_validator import AVSValidator
-from src.features.kinematic_geofraud import KinematicGeofraudDetector
 from src.features.ato_velocity import ATOVelocityDetector
 from src.features.bustout_detector import BustOutDetector
 from src.models.cutoff_optimizer import CutoffOptimizer
@@ -157,32 +156,13 @@ class ClientRepository:
         tier1_flags = demographics["flags"] + avs["avs_flags"]
 
         # 2. Tier 2: Continuous Behavioral Engine
-        # Kinematic Geofraud
-        max_speed = 0.0
-        is_geofraud = False
-        if len(user_txns) >= 2:
-            # Sample last 20 transactions for speed check
-            recent_txs = user_txns.tail(20)
-            for i in range(len(recent_txs) - 1):
-                t1, t2 = recent_txs.iloc[i], recent_txs.iloc[i+1]
-                lat1, lon1 = float(t1.get('zip', 0) or 0), float(t1.get('zip', 0) or 0)
-                # Parse lat/lon if available or use proxy
-                time1, time2 = t1['date_dt'], t2['date_dt']
-                time_diff = (time2 - time1).total_seconds() / 3600.0
-                if 0.01 < time_diff < 5.0:
-                    # Estimate distance if different merchant city/state
-                    if t1.get('merchant_state') != t2.get('merchant_state'):
-                        dist = 850.0  # Proxy flight distance between states
-                        speed = dist / time_diff
-                        if speed > max_speed:
-                            max_speed = speed
-                        if speed > 500.0:
-                            is_geofraud = True
-
+        # Geofraud was removed per user request (no longer active)
         geofraud_res = {
-            "is_kinematic_fraud": is_geofraud,
-            "velocity_kmh": round(max_speed, 1)
+            "is_kinematic_fraud": False,
+            "velocity_kmh": 0.0
         }
+        is_geofraud = False
+        max_speed = 0.0
 
         # ATO Velocity
         err_txns = user_txns[user_txns['errors'].notna()]
@@ -221,8 +201,7 @@ class ClientRepository:
         base_risk = 0.05
         if is_synthetic:
             base_risk += 0.35
-        if is_geofraud:
-            base_risk += 0.30
+        # Geofraud weight removed
         if is_ato:
             base_risk += 0.25
         if is_bustout:
@@ -238,12 +217,11 @@ class ClientRepository:
         risk_tier = tier_cal["risk_tier"]
 
         combined_flags = tier1_flags + ato_res["ato_flags"] + bustout_res["bustout_flags"]
-        if is_geofraud:
-            combined_flags.append(f"GEOFRAUD_DETECTED_{max_speed:.1f}KMH")
+        # Geofraud flag removed
 
         # Top SHAP features
+        # Top SHAP features (Geofraud feature replaced/removed)
         top_shap = [
-            {"feature": "kinematic_speed_kmh", "value": round(max_speed, 1), "abs_importance": round(max_speed * 0.0004, 4)},
             {"feature": "credit_utilization", "value": credit_util, "abs_importance": round(credit_util * 0.35, 4)},
             {"feature": "ato_security_errors", "value": err_count, "abs_importance": round(err_count * 0.08, 4)},
             {"feature": "demographic_anomaly", "value": 1 if is_synthetic else 0, "abs_importance": 0.05}

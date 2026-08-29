@@ -21,7 +21,6 @@ from src.api.schemas import (
 )
 from src.data.avs_validator import AVSValidator
 from src.data.demographic_checker import DemographicChecker
-from src.features.kinematic_geofraud import KinematicGeofraudDetector
 from src.features.ato_velocity import ATOVelocityDetector
 from src.features.bustout_detector import BustOutDetector
 from src.models.cutoff_optimizer import CutoffOptimizer
@@ -249,23 +248,8 @@ def monitor_behavior(data: BehavioralMonitorRequest):
     """
     Tầng 2: Continuous Behavioral Engine (Kinematic Geofraud, ATO Velocity & Bust-Out).
     """
-    # 1. Đánh giá Kinematic Geofraud nếu có >= 2 giao dịch
+    # 1. Geofraud was removed per user request
     geofraud_result = {"is_kinematic_fraud": False, "velocity_kmh": 0.0}
-    if len(data.recent_transactions) >= 2:
-        t1, t2 = data.recent_transactions[-2], data.recent_transactions[-1]
-        try:
-            time1 = datetime.fromisoformat(t1.timestamp)
-            time2 = datetime.fromisoformat(t2.timestamp)
-            geofraud_result = KinematicGeofraudDetector.calculate_velocity(
-                prev_lat=t1.lat,
-                prev_lon=t1.lon,
-                prev_time=time1,
-                curr_lat=t2.lat,
-                curr_lon=t2.lon,
-                curr_time=time2
-            )
-        except Exception:
-            pass
 
     # 2. Đánh giá ATO Velocity
     events = []
@@ -334,8 +318,7 @@ def predict_full_risk(data: FullRiskAssessmentRequest):
         # Tăng xác suất rủi ro dựa trên các cờ cảnh báo tầng 1 & 2
         if onb_res["is_synthetic_id_risk"]:
             base_prob += 0.35
-        if beh_res["geofraud_result"].get("is_kinematic_fraud"):
-            base_prob += 0.30
+        # Geofraud check removed per request
         if beh_res["ato_result"].get("is_ato_alert"):
             base_prob += 0.25
         if beh_res["bustout_result"].get("is_bustout_alert"):
@@ -358,7 +341,6 @@ def predict_full_risk(data: FullRiskAssessmentRequest):
             "credit_utilization": beh_res["bustout_result"]["credit_utilization"],
             "high_risk_mcc_count": len(beh_res["bustout_result"]["matched_high_risk_mccs"]),
             "ato_security_errors": beh_res["ato_result"]["error_count_in_window"],
-            "kinematic_speed_kmh": beh_res["geofraud_result"]["velocity_kmh"],
             "demographic_anomaly": 1 if onb_res["is_synthetic_id_risk"] else 0
         }
         df_sample = pd.DataFrame([features_dict])

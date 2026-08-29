@@ -4,43 +4,10 @@ Unit Tests for Layer 2: Continuous Behavioral Engine
 
 import pytest
 from datetime import datetime, timedelta
-from src.features.kinematic_geofraud import KinematicGeofraudDetector
 from src.features.ato_velocity import ATOVelocityDetector
 from src.features.bustout_detector import BustOutDetector
 
-def test_kinematic_geofraud_impossible_speed():
-    # Điểm 1: TP. Hồ Chí Minh (10.7769, 106.7009)
-    # Điểm 2: Hà Nội (21.0285, 105.8542) ~ 1130 km
-    # Thời gian giữa 2 giao dịch: 30 phút -> v ~ 2260 km/h > 800 km/h
-    t1 = datetime(2026, 8, 17, 10, 0, 0)
-    t2 = datetime(2026, 8, 17, 10, 30, 0)
-    
-    res = KinematicGeofraudDetector.calculate_velocity(
-        prev_lat=10.7769,
-        prev_lon=106.7009,
-        prev_time=t1,
-        curr_lat=21.0285,
-        curr_lon=105.8542,
-        curr_time=t2
-    )
-    assert res["is_kinematic_fraud"] is True
-    assert res["velocity_kmh"] > 800.0
-
-def test_kinematic_geofraud_normal_speed():
-    # Di chuyển trong thành phố: 5 km trong 30 phút -> 10 km/h
-    t1 = datetime(2026, 8, 17, 10, 0, 0)
-    t2 = datetime(2026, 8, 17, 10, 30, 0)
-    
-    res = KinematicGeofraudDetector.calculate_velocity(
-        prev_lat=10.7769,
-        prev_lon=106.7009,
-        prev_time=t1,
-        curr_lat=10.8000,
-        curr_lon=106.7200,
-        curr_time=t2
-    )
-    assert res["is_kinematic_fraud"] is False
-    assert res["velocity_kmh"] < 800.0
+# test_kinematic_geofraud_impossible_speed and test_kinematic_geofraud_normal_speed were removed as Geofraud is no longer active
 
 def test_ato_velocity_alert():
     now = datetime(2026, 8, 17, 12, 0, 0)
@@ -88,8 +55,8 @@ def test_rolling_features_and_cumsum():
     res_cumsum = build_cumsum_history(df_tx)
     assert list(res_cumsum['cumsum_amount'].values) == [10.0, 30.0, 60.0]
 
-def test_df_ato_and_geofraud_flags():
-    from src.features.ato_velocity import calculate_geofraud_flags, calculate_ato_alerts
+def test_df_ato_alerts():
+    from src.features.ato_velocity import calculate_ato_alerts
     import pandas as pd
     
     df_tx = pd.DataFrame({
@@ -120,7 +87,4 @@ def test_df_ato_and_geofraud_flags():
     res_ato = calculate_ato_alerts(df_tx, df_cards)
     assert 'is_ato_alert' in res_ato.columns
     assert res_ato['is_ato_alert'].any()
-    
-    res_geo = calculate_geofraud_flags(df_tx, df_users)
-    assert 'is_geofraud' in res_geo.columns
 

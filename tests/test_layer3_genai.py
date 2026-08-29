@@ -10,7 +10,7 @@ from src.tracking.gemini_profiler import GeminiRiskProfiler
 def test_smart_action_trigger_high_risk():
     actions = SmartActionTrigger.determine_actions(
         risk_tier="HIGH",
-        behavioral_flags=["GEOFRAUD_DETECTED", "ATO_ALERT"]
+        behavioral_flags=["BAD_PIN", "ATO_ALERT"]
     )
     assert any("tạm khóa chiều thanh toán" in a for a in actions)
     assert any("Đội điều tra Gian lận" in a for a in actions)
