@@ -2,7 +2,9 @@
   "mcpServers": {
     "git-inspector": {
       "command": "uvx",
-      "args": ["mcp-server-git"]
+      "args": [
+        "mcp-server-git"
+      ]
     },
     "project-sqlite": {
       "command": "uvx",
@@ -11,6 +13,16 @@
         "--db-path",
         "c:/Users/FUJITSU/Downloads/ai-riser/dataset/project_cache.db"
       ]
+    },
+    "videogen": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@videogen/mcp"
+      ],
+      "env": {
+        "VIDEOGEN_API_KEY": "sk_videogen_live_..."
+      }
     }
   }
 }

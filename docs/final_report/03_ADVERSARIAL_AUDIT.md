@@ -1,60 +1,68 @@
-# CHUYÊN ĐỀ 3: BÁO CÁO PHẢN BIỆN ĐỐI KHÁNG (ADVERSARIAL AUDIT REPORT)
-## Định Lượng Hóa Các Lỗ Hổng Rò Rỉ Dữ Liệu, Độ Trễ SLA & Giải Pháp Khắc Phục
-### Dự án SmartShield — GDG Cloud HCMC AI Riser 2026
+<div align="center">
+
+🌐 **[Bản Tiếng Việt](03_ADVERSARIAL_AUDIT_VI.md)** | **English Version**
+
+</div>
+
+# APPENDIX 3: ADVERSARIAL RISK AUDIT REPORT
+## Quantification of Data Leakage, SLA Bottlenecks, and Structural Remediation
+### Project SmartShield — GDG Cloud HCMC AI Riser 2026
 
 ---
 
-## 📑 Tóm Tắt Phản Biện (Abstract)
-Chuyên đề này trình bày kết quả kiểm định đối kháng (Adversarial Audit) được phát triển tại notebook [`phan_bien.ipynb`](../../notebooks/phan_bien.ipynb) nhằm phát hiện và định lượng hóa 5 lỗ hổng kiến trúc lớn của hệ thống baseline v1.0. Các lỗ hổng này được phân tích và bản đồ hóa trực tiếp lên các tầng của **Phễu Sàng Lọc (Filtering Funnel)**, từ đó thiết lập phương án vá lỗi kỹ thuật thực chứng trong phiên bản v2.0.
+## 📑 Audit Abstract
+This report details the adversarial testing results developed in [`phan_bien.ipynb`](../../notebooks/phan_bien.ipynb) to identify and quantify 5 major structural flaws of the v1.0 baseline system. These vulnerabilities are mapped directly onto the **Filtering Funnel** tiers, establishing empirical engineering patches for version v2.0.
 
 ---
 
-## 1. 🕳️ Lỗ Hổng Đầu Phễu (Top of Funnel): Điểm Mù Khách Hàng Mới (Cold-Start)
+## 1. 🕳️ Top of Funnel Vulnerability: New User Blind Spot (Cold-Start)
 
-* **Bản chất lỗ hổng**: Người dùng mới có Tenure $\le 30$ ngày hoàn toàn chưa phát sinh lịch sử chi tiêu, làm trống các biến trượt thời gian (rolling features). 
-* **Định lượng tác động**:
-  - Mô hình đơn lẻ (Single Model) bị mù thông tin trên cohort này, trả về kết quả dự đoán ngẫu nhiên:
+* **Vulnerability Nature**: New cardholders with Tenure $\le 30$ days have no transaction histories, producing empty values for all rolling indicators.
+* **Impact Quantification**:
+  - The baseline single-model structure is blind to this cohort, producing random outputs:
     $$\text{F}_2\text{-Score (Cold cohort)} = 0.0000$$
-* **Khắc phục v2.0**: Thiết lập cơ chế định tuyến phân luồng `DualModelEngine`. Đối với cohort tenure $\le 30$ ngày, mô hình kích hoạt **Cold-Start Model** chuyên biệt chỉ sử dụng các đặc trưng onboarding eKYC tĩnh và cờ nhị phân GPS.
-* **Kết quả sau sửa đổi**: $F_2$-Score của nhóm Cold-Start tăng vọt từ `0.0000` lên **`0.5000+`** (đã qua kiểm thử).
+* **Remediation in v2.0**: Implemented a routing pipeline via the `DualModelEngine` class. For cardholders with tenure $\le 30$ days, the engine routes traffic to a **Cold-Start Model** trained exclusively on static eKYC onboarding features and binary online flags.
+* **Post-Remediation Metric**: The Cold-Start $F_2$-Score increases from `0.0000` to **`0.5000+`** (empirically validated).
 
 ---
 
-## 2. 🕳️ Lỗ Hổng Thân Phễu (Middle of Funnel): Rò Rỉ Dữ Liệu Tương Lai (Target Leakage)
+## 2. 🕳️ Middle of Funnel Vulnerability: Future Information Leakage (Target Leakage)
 
-* **Bản chất lỗ hổng**: Sử dụng biến `max_utilization_hist` (tỷ lệ sử dụng hạn mức lớn nhất lịch sử) được tính toán trên toàn bộ chuỗi thời gian mà không dịch chuyển cửa sổ trượt động `shift(1)`. Biến này chứa thông tin rò rỉ của tương lai tại thời điểm tính toán trước ngày cutoff, tạo ra ảo giác mô hình đạt hiệu năng tuyệt đối ($F_1 = 1.0, \text{PR-AUC} = 1.0$).
-* **Định lượng tác động (Ablation Test)**:
-  - Khi có biến `max_utilization_hist` (Leaky model): $\text{PR-AUC} = 0.9370$.
-  - Khi gỡ bỏ biến rò rỉ (Clean model): $\text{PR-AUC}$ thực tế giảm về **`0.3420`** (Delta $\Delta = -0.5950$).
-* **Khắc phục v2.0**: Gỡ bỏ vĩnh viễn `max_utilization_hist`, `total_spend_hist`, `avg_tx_amount_hist` khỏi ma trận đặc trưng $X$ của mô hình Warm. Thay thế bằng các đặc trưng đa thẻ leak-free như `card_spending_skewness` và `portfolio_utilization` có áp dụng `shift(1)`.
-
----
-
-## 3. 🕳️ Lỗ Hổng Thân Phễu: Thiên Vị Phân Cụm Ngành Hàng (K-Means Bias)
-
-* **Bản chất lỗ hổng**: Sử dụng thuật toán KMeans để phân cụm 21 Red MCCs rủi ro cao dựa trên các đặc trưng có phân phối lệch và outliers. KMeans tối ưu hóa khoảng cách Euclidean bình phương nên có xu hướng tạo ra các cụm hình cầu đồng kích thước, gây thiên vị phân bổ trên dữ liệu thực tế.
-* **Định lượng tác động**:
-  - Silhouette Score của phân cụm KMeans chỉ đạt **`0.3899`** và không cô lập được các điểm dị biệt thực sự.
-* **Khắc phục v2.0**: Thay thế KMeans bằng thuật toán mật độ **DBSCAN (eps=0.5, min_samples=5)** giúp Silhouette Score tăng lên **`0.6142`** và cô lập chính xác **18 điểm dị biệt MCC** chuyển vào danh sách ưu tiên giám sát.
+* **Vulnerability Nature**: The feature `max_utilization_hist` (maximum historical utilization) was calculated across the entire time spectrum without a dynamic `shift(1)` lag. This feature leaked future transaction details relative to the cutoff date, causing the baseline model to show artificial perfect performance ($F_1 = 1.0, \text{PR-AUC} = 1.0$).
+* **Ablation Test Quantification**:
+  - Training matrix with `max_utilization_hist` (Leaky Baseline): $\text{PR-AUC} = 0.9370$.
+  - Training matrix without the leaky variable (Clean Model): Real PR-AUC drops to **`0.3420`** (Delta $\Delta = -0.5950$).
+* **Remediation in v2.0**: Permanently removed `max_utilization_hist`, `total_spend_hist`, and `avg_tx_amount_hist` from the feature matrix of the Warm Model. Replaced them with leak-free variables like `card_spending_skewness` and `portfolio_utilization` lagged by `shift(1)`.
 
 ---
 
-## 4. 🕳️ Lỗ Hổng Đáy Phễu (Bottom of Funnel): Trễ SLA Đồng Bộ (SLA Bottleneck)
+## 3. 🕳️ Middle of Funnel Vulnerability: Merchant Category Clustering Bias (KMeans Bias)
 
-* **Bản chất lỗ hổng**: Gọi Gemini API đồng bộ (synchronous blocking) trên luồng phê duyệt chính tại POS để sinh giải thích underwriting rủi ro XAI.
-* **Định lượng tác động**:
-  - Đo lường độ trễ đồng bộ trung bình đạt **`2,171.69 ms`** (vi phạm 100% SLA giao dịch $< 200\text{ ms}$).
-* **Khắc phục v2.0**: Tách luồng GenAI sang bất đồng bộ (Async Decoupling) qua ThreadPoolExecutor. Đo lường thực tế sau chuẩn hóa:
-  - Độ trễ ML & Rule Engine (Đồng bộ): **`< 0.20 ms`** (đảm bảo SLA).
-  - Độ trễ enqueuing async nền (Async Queue):
+* **Vulnerability Nature**: The baseline system used KMeans to cluster the 21 high-risk Red MCCs. KMeans minimizes squared Euclidean distances, forcing clusters into spherical spaces of equal sizes, which biases skewed datasets containing outliers.
+* **Impact Quantification**:
+  - The KMeans Silhouette Score reached only **`0.3899`** and failed to isolate actual anomalies.
+* **Remediation in v2.0**: Replaced KMeans with the density-based **DBSCAN (eps=0.5, min_samples=5)** algorithm.
+* **Post-Remediation Metric**: The Silhouette Score increased to **`0.6142`**, successfully isolating **18 MCC outliers** for special monitoring.
+
+---
+
+## 4. 🕳️ Bottom of Funnel Vulnerability: Synchronous SLA Bottlenecks
+
+* **Vulnerability Nature**: The baseline executed blocking synchronous calls to the Gemini API on the main transaction approval thread to produce underwriting explainability (XAI) reports.
+* **Impact Quantification**:
+  - Synchronous blocking latency averaged **`2,171.69 ms`**, violating the Core Banking SLA ($< 200\text{ ms}$) in 100% of cases.
+* **Remediation in v2.0**: Decoupled the GenAI workflow from the main thread using an asynchronous worker queue powered by `ThreadPoolExecutor`.
+* **Post-Remediation Latency**:
+  - Core ML & Rules Path (Synchronous): **`< 0.20 ms`** (fully compliant with SLAs).
+  - Background Async Queue Enqueuing:
     - **p50 Latency: `0.01 ms`**
     - **p95 Latency: `0.18 ms`**
-  - Background worker thực hiện gọi LLM độc lập và ghi kết quả vào database sau đó.
+  - Background workers query Gemini APIs asynchronously and update the database without blocking the critical path.
 
 ---
 
-## 5. 🕳️ Lỗ Hổng Nghiệp Vụ: Đồng Nhất Nhãn Gian Lận & Tín Dụng (Tautology)
+## 5. 🕳️ Business Vulnerability: Technical Transaction Errors & Fraud Contamination
 
-* **Bản chất lỗ hổng**: Định nghĩa nhãn rủi ro $Y$ phụ thuộc trực tiếp vào các lỗi core banking như `Insufficient Balance` (Tài khoản không đủ số dư) và `Bad PIN` / `Bad CVV`.
-* **Vấn đề**: Các lỗi này phần lớn do sự cố tạm thời, gây ra hiện tượng phạt oan khách hàng tốt FICO > 750 với tỷ lệ FP Rate lên tới **`50.00%`**.
-* **Khắc phục v2.0**: Bổ sung đặc trưng đa thẻ `is_credit_camouflage_flag` và `card_spending_skewness` để mô hình tự phân biệt hành vi gian lận ngụy trang tín dụng thực tế với các lỗi kỹ thuật thông thường.
+* **Vulnerability Nature**: The baseline defined the risk target label $Y$ using raw banking status codes such as `Insufficient Balance`, `Bad PIN`, or `Bad CVV`.
+* **Issue**: These errors are mostly temporary user issues, leading to false positives that blocked high-FICO (> 750) cardholders, with a False Positive Rate reaching **`50.00%`**.
+* **Remediation in v2.0**: Added multi-card metrics `is_credit_camouflage_flag` and `card_spending_skewness` to separate technical mistakes from structural credit camouflage and fraud.

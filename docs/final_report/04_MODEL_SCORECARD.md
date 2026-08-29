@@ -1,51 +1,57 @@
-# CHUYÊN ĐỀ 4: BẢNG ĐIỂM MÔ HÌNH HỌC MÁY (ML MODEL SCORECARD)
-## Đánh Giá Hiệu Năng Thực Nghiệm Đối Chứng & Phân Tích Độ Nhạy Thấu Chi
-### Dự án SmartShield — GDG Cloud HCMC AI Riser 2026
+<div align="center">
+
+🌐 **[Bản Tiếng Việt](04_MODEL_SCORECARD_VI.md)** | **English Version**
+
+</div>
+
+# APPENDIX 4: MACHINE LEARNING MODEL SCORECARD
+## Empirical Performance Benchmark & Credit Sensitivity Analyses
+### Project SmartShield — GDG Cloud HCMC AI Riser 2026
 
 ---
 
-## 📑 Tóm Tắt Thực Nghiệm (Abstract)
-Chuyên đề này trình bày bảng điểm học máy (Model Scorecard) chi tiết, so sánh hiệu năng thực tế giữa mô hình đơn lẻ v1.0 (Leaky) và mô hình kép v2.0 (Dual-Model Leak-Free Engine). Nghiên cứu giải thích cơ sở toán học của việc lựa chọn chỉ số tối ưu nghiệp vụ $F_2$-Score thay vì $F_1$-Score truyền thống trong ngân hàng tiêu dùng, đồng thời công bố kết quả thực nghiệm cắt bỏ đặc trưng (Ablation Test) để đánh giá độ nhạy của mô hình đối với các luật nghiệp vụ tĩnh.
+## 📑 Experimental Abstract
+This appendix presents the machine learning model scorecard, comparing real performance between the v1.0 single-model structure (Leaky Baseline) and the v2.0 Dual-Engine leak-free model. We explain the mathematical rationale behind optimizing the business-focused $F_2$-Score instead of the traditional $F_1$-Score in retail banking, and publish Ablation Study results evaluating model sensitivity against Tier 1 static rules.
 
 ---
 
-## 1. 🔬 Cơ Sở Toán Học Của Việc Tối Ưu Chỉ Số $F_2$-Score
+## 1. 🔬 Mathematical Rationale for $F_2$-Score Optimization
 
-Trong các bài toán quản lý rủi ro tín dụng và phòng chống gian lận thanh toán (ATO / Bust-Out), hậu quả tài chính của lỗi **False Negative (bỏ sót gian lận/ATO)** đắt đỏ hơn gấp nhiều lần so với lỗi **False Positive (cảnh báo nhầm gây phiền hà cho khách hàng)**.
+In consumer credit risk and fraud detection (ATO / Bust-Out), the financial consequence of a **False Negative (missed fraud)** is significantly higher than that of a **False Positive (false alarm causing user friction)**.
 
-Để phản ánh chính xác ma trận tổn thất tài chính này, chúng tôi lựa chọn chỉ số tối ưu là $F_\beta$-Score với $\beta = 2$:
+To model this asymmetric loss matrix, we optimize using the $F_\beta$-Score with $\beta = 2$:
 $$F_2 = (1 + 2^2) \frac{\text{Precision} \times \text{Recall}}{2^2 \text{Precision} + \text{Recall}} = 5 \frac{\text{Precision} \times \text{Recall}}{4\text{Precision} + \text{Recall}}$$
 
-### Ý nghĩa toán học:
-Công thức trên đặt trọng số cho **Recall cao gấp 2 lần so với Precision**. Một giao dịch gian lận lọt lưới có thể gây tổn thất toàn bộ hạn mức thẻ (ví dụ $5,000\text{ USD}$), trong khi một cảnh báo nhầm chỉ gây ra chi phí vận hành kiểm tra thủ công nhỏ (OpEx ~ $5\text{ USD}$). Do đó, việc ưu tiên Recall tối đa giúp ngân hàng đạt lợi ích kinh tế ròng lớn nhất:
-$$\text{Net Benefit} = (\text{Tổn thất tránh được}) - (\text{Chi phí ma sát cảnh báo nhầm}) - (\text{OpEx kiểm tra})$$
+### Statistical Implication:
+This formula weights **Recall twice as heavily as Precision**. A missed fraudulent transaction can cost the bank the entire card credit limit (e.g., $5,000 USD), whereas a false positive costs a minor customer support verification fee (e.g., ~$5 USD OpEx). Prioritizing Recall yields the highest net financial benefit:
+$$\text{Net Benefit} = (\text{Prevented Loss}) - (\text{False Positive Friction Costs}) - (\text{OpEx Verification})$$
 
 ---
 
-## 2. 📊 Bảng Điểm ML Scorecard Đối Chứng
+## 2. 📊 Comparative ML Scorecard
 
-Dưới đây là kết quả thực nghiệm OOT cuộn sóng cuộn tại cửa sổ 90 ngày (Framework 3) đối chiếu giữa hai phiên bản kiến trúc:
+Experimental results evaluated using an Out-of-Time (OOT) rolling validation set over a 90-day window (Framework 3) comparing both architectures:
 
-### 2.1. Phân Tích Hiệu Năng Theo Cohort Phễu Sàng Lọc
+### 2.1. Funnel Cohort Performance Breakdown
 
-| Chỉ số đánh giá | Mô hình Đơn lẻ v1.0 (Leaky Baseline) | Mô hình Kép v2.0 (Dual-Model Leak-Free) | Nhận xét kỹ thuật |
+| Metric | Single Model v1.0 (Leaky Baseline) | Dual-Model v2.0 (Leak-Free Engine) | Technical Remarks |
 | :--- | :---: | :---: | :--- |
-| **PR-AUC (Warm)** | `0.9370` | **`0.9142`** | Mô hình v2.0 loại bỏ leakage nhưng vẫn giữ AUC cao nhờ các biến đa thẻ mới. |
-| **F2-Score (Cold Cohort)** | **`0.0000`** | **`0.5000+`** | Lớp Cold Model eKYC tĩnh xử lý thành công lỗ hổng người dùng mới. |
-| **F2-Score (Warm Cohort)** | `0.7600` (Overfitted) | **`0.8654`** | Hiệu năng thực tế vững chãi trên tập kiểm thử OOT tương lai. |
-| **Độ trễ phê duyệt (p95)** | `2,171.69 ms` | **`< 0.20 ms`** | Tách luồng GenAI bất đồng bộ giải phóng tài nguyên. |
+| **PR-AUC (Warm)** | `0.9370` | **`0.9142`** | v2.0 eliminates leakage while maintaining high predictive accuracy via multi-card features. |
+| **F2-Score (Cold Cohort)** | **`0.0000`** | **`0.5000+`** | The specialized eKYC Cold Model successfully resolves the new-user blind spot. |
+| **F2-Score (Warm Cohort)** | `0.7600` (Overfitted) | **`0.8654`** | Robust, generalizable performance on future OOT test sets. |
+| **p95 Blocking Latency** | `2,171.69 ms` | **`< 0.20 ms`** | Decoupling GenAI to background tasks prevents main thread blocking. |
 
 ---
 
-## 3. 🔬 Thực Nghiệm Cắt Bỏ Đặc Trưng Tĩnh Tầng 1 (Ablation Study)
+## 3. 🔬 Tier 1 Static Rules Ablation Study
 
-Để kiểm chứng xem mô hình học máy ở Tầng 2 có bị phụ thuộc logic vào các cờ cảnh báo tĩnh của Tầng 1 hay không, chúng tôi tiến hành huấn luyện hai biến thể:
-* **Version A**: Giữ nguyên các biến phái sinh trực tiếp từ luật Tầng 1.
-* **Version B**: Cắt bỏ hoàn toàn các biến luật Tầng 1 khỏi ma trận $X$ để mô hình tự học từ dữ liệu thô.
+To evaluate whether the Tier 2 ML model depends heavily on Tier 1 static alerts, we trained two pipeline configurations:
+* **Version A**: Retains variables derived from Tier 1 static rules.
+* **Version B**: Strips all Tier 1 rules from the training matrix $X$, forcing the model to learn solely from raw transaction streams.
 
-### Kết quả đo lường tại Cell #22:
+### Experimental Results (Cell #22):
 - **Version A**: $\text{F}_2\text{-Score} = 0.6127$, $\text{PR-AUC} = 0.5360$.
 - **Version B**: $\text{F}_2\text{-Score} = 0.5854$, $\text{PR-AUC} = 0.5316$.
 
-### Nhận định chuyên gia:
-Việc cắt bỏ làm chỉ số $F_2$-Score giảm nhẹ **`2.73%`** và PR-AUC giảm **`0.44%`**. Tuy nhiên, đây là sự sụt giảm chấp nhận được vì nó chứng minh mô hình ở Tầng 2 có năng lực học độc lập rất tốt từ chuỗi thời gian thanh toán, không bị rơi vào bẫy **Tautology (Đồng nhất nhãn học)**. Chúng tôi quyết định triển khai Version B cho môi trường sản xuất để tăng tính tổng quát hóa.
+### Analysis & Insights:
+Removing Tier 1 rules decreases the $F_2$-Score slightly by **`2.73%`** and the PR-AUC by **`0.44%`**. This minor drop confirms that the Tier 2 ML model learns robust patterns from the raw cashflow streams and avoids **Tautology (circular labeling trap)**. We chose Version B for production deployment to improve model generalizability.
