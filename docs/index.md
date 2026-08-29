@@ -44,13 +44,35 @@ graph TD
     Mod4 --> I2["correlation_charts.png"]
     Mod4 --> I3["layer2_risk_charts.png"]
     Mod4 --> I4["backtest_leaderboard.png"]
+
+    Portal --> Mod5["📁 final_report/<br/>(Báo Cáo Thu Hoạch Cuối Cùng)"]
+    Mod5 --> F16["INDEX.md"]
+    Mod5 --> F17["01_METHODOLOGY.md"]
+    Mod5 --> F18["02_FEATURE_CATALOG.md"]
+    Mod5 --> F19["03_ADVERSARIAL_AUDIT.md"]
+    Mod5 --> F20["04_MODEL_SCORECARD.md"]
+    Mod5 --> F21["05_ARCHITECTURE_ADR.md"]
+    Mod5 --> F22["06_API_TESTING_REPORT.md"]
 ```
 
 ---
 
 ## 📑 2. Danh Mục Tài Liệu Theo Thư Mục Chức Năng
 
+### 🏆 Báo Cáo Thu Hoạch Cuối Cùng (`docs/final_report/`)
+
+| Tài liệu | Định dạng | Tóm tắt nội dung chính | Đối tượng độc giả |
+| :--- | :---: | :--- | :--- |
+| [INDEX.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/INDEX.md) | Markdown | Cổng điều hướng & Báo cáo Tóm tắt (Executive Summary) của SmartShield v2.0. | Ban Giám Khảo, PO |
+| [01_METHODOLOGY.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/01_METHODOLOGY.md) | Markdown | Chi tiết phương pháp luận EDA, loại bỏ Ghost Users, kiểm định phi tham số Mann-Whitney U và Chi-Square. | Data Scientist, Lead |
+| [02_FEATURE_CATALOG.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/02_FEATURE_CATALOG.md) | Markdown | Bộ từ điển đặc trưng nạp học máy phân tách Onboarding Cold-Start vs Dòng tiền Warm. | ML Engineer, Feature Designer |
+| [03_ADVERSARIAL_AUDIT.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/03_ADVERSARIAL_AUDIT.md) | Markdown | Đo lường đối kháng và lượng hóa 5 lỗ hổng (Leakage, Cold-Start, SLA, Kmeans bias, Label contamination). | Model Validator, Auditor |
+| [04_MODEL_SCORECARD.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/04_MODEL_SCORECARD.md) | Markdown | So sánh chi tiết hiệu năng giữa mô hình v1.0 (Leaky) và mô hình v2.0 (Dual-Model Engine). | Data Scientist, Validator |
+| [05_ARCHITECTURE_ADR.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/05_ARCHITECTURE_ADR.md) | Markdown | Nhật ký Quyết định Thiết kế Kiến trúc (ADRs 1-5) của SmartShield v2.0. | Solution Architect, Lead |
+| [06_API_TESTING_REPORT.md](file:///c:/Users/FUJITSU/Downloads/ai-riser/docs/final_report/06_API_TESTING_REPORT.md) | Markdown | Báo cáo luồng API bất đồng bộ, cơ chế fallback an toàn và bảng log 36 ca kiểm thử đơn vị. | QA Engineer, Devops |
+
 ### 🏆 Các Báo Cáo Tổng Hợp Toàn Diện (Master Reports)
+
 
 | Tài liệu | Định dạng | Tóm tắt nội dung chính | Đối tượng độc giả |
 | :--- | :---: | :--- | :--- |
