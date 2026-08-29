@@ -131,7 +131,7 @@ class ClientRepository:
 
         return results
 
-    def get_full_client_assessment(self, raw_client_id: int) -> Dict[str, Any]:
+    def get_full_client_assessment(self, raw_client_id: int, lang: str = "vi") -> Dict[str, Any]:
         """
         Extracts real client profile, evaluates 3-tier risk engine, and returns complete assessment.
         """
@@ -279,7 +279,8 @@ class ClientRepository:
             risk_probability=calc_prob,
             top_shap_features=top_shap,
             behavioral_flags=combined_flags,
-            recommended_actions=actions
+            recommended_actions=actions,
+            lang=lang
         )
 
         cards_list = []

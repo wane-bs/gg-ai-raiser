@@ -95,22 +95,42 @@ def health_check():
     }
 
 @app.get("/api/v1/docs/preview", tags=["Documentation Portal"])
-def preview_markdown_document(doc_name: str = "final_report"):
+def preview_markdown_document(doc_name: str = "final_report", lang: str = "vi"):
     """
     Đọc tệp tài liệu Markdown (.md) cho lớp xem trước (Preview Modal) trên Web Dashboard UI.
     """
     base_proj_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-    doc_map = {
-        "final_report": os.path.join(base_proj_dir, "docs", "final_report", "INDEX.md"),
-        "readme": os.path.join(base_proj_dir, "README.md"),
-        "project_structure": os.path.join(base_proj_dir, "PROJECT_STRUCTURE.md"),
-        "model_scorecard": os.path.join(base_proj_dir, "docs", "final_report", "04_MODEL_SCORECARD.md")
-    }
+    
+    if lang == "en":
+        doc_map = {
+            "final_report": os.path.join(base_proj_dir, "docs", "final_report", "INDEX.md"),
+            "readme": os.path.join(base_proj_dir, "README.md"),
+            "project_structure": os.path.join(base_proj_dir, "PROJECT_STRUCTURE.md"),
+            "model_scorecard": os.path.join(base_proj_dir, "docs", "final_report", "04_MODEL_SCORECARD.md")
+        }
+    else:
+        doc_map = {
+            "final_report": os.path.join(base_proj_dir, "docs", "final_report", "INDEX_VI.md"),
+            "readme": os.path.join(base_proj_dir, "README_VI.md"),
+            "project_structure": os.path.join(base_proj_dir, "PROJECT_STRUCTURE_VI.md"),
+            "model_scorecard": os.path.join(base_proj_dir, "docs", "final_report", "04_MODEL_SCORECARD_VI.md")
+        }
 
     target_path = doc_map.get(doc_name.lower(), os.path.join(base_proj_dir, "README.md"))
 
     if not os.path.exists(target_path):
-        raise HTTPException(status_code=404, detail=f"Không tìm thấy tệp tài liệu: {doc_name}")
+        # Fallback to English version if Vietnamese is missing
+        if lang == "vi":
+            fallback_map = {
+                "final_report": os.path.join(base_proj_dir, "docs", "final_report", "INDEX.md"),
+                "readme": os.path.join(base_proj_dir, "README.md"),
+                "project_structure": os.path.join(base_proj_dir, "PROJECT_STRUCTURE.md"),
+                "model_scorecard": os.path.join(base_proj_dir, "docs", "final_report", "04_MODEL_SCORECARD.md")
+            }
+            target_path = fallback_map.get(doc_name.lower(), os.path.join(base_proj_dir, "README.md"))
+        
+        if not os.path.exists(target_path):
+            raise HTTPException(status_code=404, detail=f"Không tìm thấy tệp tài liệu: {doc_name}")
 
     with open(target_path, "r", encoding="utf-8", errors="ignore") as f:
         content = f.read()
@@ -192,7 +212,7 @@ def search_clients(query: str = "", limit: int = 15):
         )
 
 @app.get("/api/v1/clients/{client_id}/full-assessment", tags=["Layer 3: Full Predictive & GenAI Profiler"])
-def get_client_full_assessment(client_id: str):
+def get_client_full_assessment(client_id: str, lang: str = "vi"):
     """
     Truy vấn toàn bộ hồ sơ khách hàng từ Dataset Bài 7, tự động chạy 3 tầng Rủi ro và sinh báo cáo Gemini XAI (#BuildwithGoogleAI).
     """
@@ -204,7 +224,7 @@ def get_client_full_assessment(client_id: str):
             raw_id = 0
 
         repo = ClientRepository.get_instance()
-        assessment = repo.get_full_client_assessment(raw_id)
+        assessment = repo.get_full_client_assessment(raw_id, lang=lang)
         return assessment
     except Exception as e:
         raise HTTPException(

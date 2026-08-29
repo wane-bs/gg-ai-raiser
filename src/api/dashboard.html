@@ -114,7 +114,7 @@
             <div>
                 <h3 class="text-lg font-bold font-sora text-white flex items-center justify-center space-x-2">
                     <span class="inline-block w-2.5 h-2.5 rounded-full bg-neonCyan pulse-green"></span>
-                    <span>THINKING & ANALYZING TELEMETRY...</span>
+                    <span data-translate="thinking_title">THINKING & ANALYZING TELEMETRY...</span>
                 </h3>
                 <p class="text-xs text-gray-400 font-mono mt-2" id="thinkingSubtext">
                     🤖 SmartShield AI Engine đang quét chuỗi thời gian & sinh báo cáo XAI... (Gemini 2.5 Flash / Google AI Studio)
@@ -134,25 +134,25 @@
                 <div class="flex items-center space-x-3">
                     <i class="fa-solid fa-file-lines text-purple-400 text-xl"></i>
                     <div>
-                        <h3 class="font-sora font-bold text-white text-base">Markdown Documentation & Reports Previewer</h3>
+                        <h3 class="font-sora font-bold text-white text-base" data-translate="modal_title">Markdown Documentation & Reports Previewer</h3>
                         <span class="text-xs font-mono text-gray-400" id="currentDocPath">docs/final_report/INDEX.md</span>
                     </div>
                 </div>
                 <!-- DOC SELECTOR BUTTONS -->
                 <div class="flex flex-wrap gap-2 text-xs font-mono">
-                    <button onclick="loadDocPreview('final_report')" class="px-3 py-1.5 rounded bg-purple-950 text-purple-200 border border-purple-800 hover:bg-purple-900 transition">
+                    <button onclick="loadDocPreview('final_report')" class="px-3 py-1.5 rounded bg-purple-950 text-purple-200 border border-purple-800 hover:bg-purple-900 transition" data-translate="btn_master_report">
                         📄 Báo cáo Master Final
                     </button>
-                    <button onclick="loadDocPreview('readme')" class="px-3 py-1.5 rounded bg-cyan-950 text-neonCyan border border-cyan-800 hover:bg-cyan-900 transition">
+                    <button onclick="loadDocPreview('readme')" class="px-3 py-1.5 rounded bg-cyan-950 text-neonCyan border border-cyan-800 hover:bg-cyan-900 transition" data-translate="btn_readme">
                         📖 README.md
                     </button>
-                    <button onclick="loadDocPreview('model_scorecard')" class="px-3 py-1.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 hover:bg-emerald-900 transition">
+                    <button onclick="loadDocPreview('model_scorecard')" class="px-3 py-1.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 hover:bg-emerald-900 transition" data-translate="btn_ml_scorecard">
                         📊 ML Scorecard
                     </button>
-                    <button onclick="loadDocPreview('project_structure')" class="px-3 py-1.5 rounded bg-amber-950 text-amber-300 border border-amber-800 hover:bg-amber-900 transition">
+                    <button onclick="loadDocPreview('project_structure')" class="px-3 py-1.5 rounded bg-amber-950 text-amber-300 border border-amber-800 hover:bg-amber-900 transition" data-translate="btn_proj_structure">
                         📁 Cấu trúc Thư mục
                     </button>
-                    <button onclick="closeDocModal()" class="px-3 py-1.5 rounded bg-red-950 text-neonRed border border-red-800 hover:bg-red-900 font-bold transition">
+                    <button onclick="closeDocModal()" class="px-3 py-1.5 rounded bg-red-950 text-neonRed border border-red-800 hover:bg-red-900 font-bold transition" data-translate="btn_close">
                         <i class="fa-solid fa-xmark"></i> Đóng
                     </button>
                 </div>
@@ -170,7 +170,7 @@
             <div class="flex items-center space-x-2">
                 <i class="fa-solid fa-shield-halved text-neonCyan text-2xl filter drop-shadow-[0_0_8px_rgba(0,242,254,0.6)]"></i>
                 <span class="font-sora text-xl font-bold tracking-wider text-white">SMARTSHIELD</span>
-                <span class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-950/80 text-neonCyan border border-cyan-800">ENGINE v2.0</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-950/80 text-neonCyan border border-cyan-800" id="engineBadge" data-translate="engine_v2">ENGINE v2.0</span>
             </div>
             <div class="h-6 w-px bg-gray-800"></div>
             <!-- Gemini Badge -->
@@ -182,16 +182,22 @@
 
         <!-- Live Status & Dynamic Search Dropdown -->
         <div class="flex items-center space-x-4">
+            <!-- Language Selector Toggle -->
+            <button onclick="toggleLanguage()" class="text-xs font-mono px-3 py-1.5 rounded bg-purple-950/80 text-purple-300 hover:text-white hover:bg-purple-900 border border-purple-800 transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-globe text-purple-400"></i>
+                <span id="langLabel">EN</span>
+            </button>
+
             <div class="flex items-center space-x-2 bg-gray-900/80 px-3 py-1.5 rounded-lg border border-gray-800">
                 <span class="w-2.5 h-2.5 rounded-full bg-neonGreen pulse-green"></span>
-                <span class="text-xs font-mono text-gray-300">SYSTEM: ONLINE</span>
+                <span class="text-xs font-mono text-gray-300" id="sysOnlineText" data-translate="system_online">SYSTEM: ONLINE</span>
             </div>
             
             <!-- SMART SEARCH AUTOCOMPLETE DROPDOWN -->
             <div class="relative w-56">
                 <input type="text" id="clientSearchInput" value="HC-00464" placeholder="Nhập ID User hoặc ID Thẻ..." 
                     class="w-full bg-gray-900/90 border border-gray-700 rounded-lg pl-9 pr-4 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-neonCyan font-mono transition-colors"
-                    oninput="handleSearchInput(this.value)" onfocus="handleSearchInput(this.value)">
+                    oninput="handleSearchInput(this.value)" onfocus="handleSearchInput(this.value)" data-translate-placeholder="search_placeholder">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-500 text-xs"></i>
                 
                 <!-- SEARCH RESULTS DROPDOWN CONTAINER -->
@@ -203,12 +209,12 @@
             <!-- MARKDOWN DOC PREVIEW BUTTON -->
             <button onclick="openDocModal('final_report')" class="text-xs font-mono px-3 py-1.5 rounded bg-purple-950 text-purple-300 hover:text-white hover:bg-purple-900 border border-purple-800 transition flex items-center space-x-1.5">
                 <i class="fa-solid fa-file-code text-purple-400"></i>
-                <span>📄 Xem Tài Liệu .MD</span>
+                <span data-translate="view_docs_btn">📄 Xem Tài Liệu .MD</span>
             </button>
 
             <a href="/docs" target="_blank" class="text-xs font-mono px-3 py-1.5 rounded bg-gray-800 text-gray-300 hover:text-white hover:bg-gray-700 border border-gray-700 transition flex items-center space-x-1.5">
                 <i class="fa-solid fa-code text-neonCyan"></i>
-                <span>OpenAPI / Swagger</span>
+                <span data-translate="swagger">OpenAPI / Swagger</span>
             </a>
         </div>
     </header>
@@ -216,16 +222,16 @@
     <!-- DASHBOARD TABS NAVIGATION -->
     <div class="mx-4 mt-4 flex border-b border-gray-800 space-x-2">
         <button id="tabOverviewBtn" onclick="switchTab('overview')" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-neonCyan text-neonCyan flex items-center space-x-2 transition-all">
-            <i class="fa-solid fa-chart-line"></i><span>1. Executive Overview</span>
+            <i class="fa-solid fa-chart-line"></i><span data-translate="tab_overview">1. Executive Overview</span>
         </button>
         <button id="tabDiagnosticBtn" onclick="switchTab('diagnostic')" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center space-x-2 transition-all">
-            <i class="fa-solid fa-microscope"></i><span>2. 3-Tier Risk Diagnostic</span>
+            <i class="fa-solid fa-microscope"></i><span data-translate="tab_diagnostic">2. 3-Tier Risk Diagnostic</span>
         </button>
         <button id="tabGeminiBtn" onclick="switchTab('gemini')" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center space-x-2 transition-all">
-            <i class="fa-solid fa-brain"></i><span>3. Gemini GenAI XAI & Action Audit</span>
+            <i class="fa-solid fa-brain"></i><span data-translate="tab_gemini">3. Gemini GenAI XAI & Action Audit</span>
         </button>
         <button id="tabScienceBtn" onclick="switchTab('science')" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center space-x-2 text-emerald-400 transition-all">
-            <i class="fa-solid fa-flask text-emerald-400"></i><span>4. Science Mode (Dataset & ML Metrics)</span>
+            <i class="fa-solid fa-flask text-emerald-400"></i><span data-translate="tab_science">4. Science Mode (Dataset & ML Metrics)</span>
         </button>
     </div>
 
@@ -238,9 +244,9 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div class="glass-card p-5 flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-gray-400 font-mono">TOTAL RISK AUDITS</p>
+                        <p class="text-xs text-gray-400 font-mono" data-translate="kpi_risk_audits">TOTAL RISK AUDITS</p>
                         <h3 class="text-2xl font-bold font-sora text-white mt-1">12,450</h3>
-                        <span class="text-xs text-neonGreen font-mono"><i class="fa-solid fa-arrow-trend-up"></i> +12% today</span>
+                        <span class="text-xs text-neonGreen font-mono" data-translate="kpi_today_growth"><i class="fa-solid fa-arrow-trend-up"></i> +12% today</span>
                     </div>
                     <div class="w-12 h-12 rounded-lg bg-cyan-950/60 border border-cyan-800 flex items-center justify-center text-neonCyan text-xl">
                         <i class="fa-solid fa-list-check"></i>
@@ -249,9 +255,9 @@
 
                 <div class="glass-card p-5 flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-gray-400 font-mono">HIGH ATO RISK ALERTS</p>
+                        <p class="text-xs text-gray-400 font-mono" data-translate="kpi_ato_alerts">HIGH ATO RISK ALERTS</p>
                         <h3 class="text-2xl font-bold font-sora text-neonRed mt-1">142</h3>
-                        <span class="text-xs text-neonRed font-mono"><i class="fa-solid fa-triangle-exclamation"></i> Security Error Spike</span>
+                        <span class="text-xs text-neonRed font-mono" data-translate="kpi_ato_sub"><i class="fa-solid fa-triangle-exclamation"></i> Security Error Spike</span>
                     </div>
                     <div class="w-12 h-12 rounded-lg bg-red-950/60 border border-red-800 flex items-center justify-center text-neonRed text-xl">
                         <i class="fa-solid fa-shield-halved"></i>
@@ -260,9 +266,9 @@
 
                 <div class="glass-card p-5 flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-gray-400 font-mono">ATO & BUST-OUT INTERCEPT</p>
+                        <p class="text-xs text-gray-400 font-mono" data-translate="kpi_intercepts">ATO & BUST-OUT INTERCEPT</p>
                         <h3 class="text-2xl font-bold font-sora text-neonAmber mt-1">89</h3>
-                        <span class="text-xs text-neonAmber font-mono"><i class="fa-solid fa-lock"></i> Velocity Triggered</span>
+                        <span class="text-xs text-neonAmber font-mono" data-translate="kpi_intercepts_sub"><i class="fa-solid fa-lock"></i> Velocity Triggered</span>
                     </div>
                     <div class="w-12 h-12 rounded-lg bg-amber-950/60 border border-amber-800 flex items-center justify-center text-neonAmber text-xl">
                         <i class="fa-solid fa-user-shield"></i>
@@ -271,9 +277,9 @@
 
                 <div class="glass-card p-5 flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-gray-400 font-mono">GEMINI REPORTS GENERATED</p>
+                        <p class="text-xs text-gray-400 font-mono" data-translate="kpi_gemini_reports">GEMINI REPORTS GENERATED</p>
                         <h3 class="text-2xl font-bold font-sora text-purple-300 mt-1">3,120</h3>
-                        <span class="text-xs text-purple-400 font-mono"><i class="fa-solid fa-sparkles"></i> GenAI Profiler</span>
+                        <span class="text-xs text-purple-400 font-mono" data-translate="kpi_gemini_sub"><i class="fa-solid fa-sparkles"></i> GenAI Profiler</span>
                     </div>
                     <div class="w-12 h-12 rounded-lg bg-purple-950/60 border border-purple-800 flex items-center justify-center text-purple-300 text-xl">
                         <i class="fa-solid fa-robot"></i>
@@ -287,28 +293,25 @@
                     <div>
                         <h2 class="text-lg font-bold font-sora flex items-center space-x-2">
                             <i class="fa-solid fa-wave-pulse text-neonCyan"></i>
-                            <span>Live Continuous Risk Stream (Dataset Bài 7)</span>
+                            <span data-translate="table_title">Live Continuous Risk Stream (Dataset Bài 7)</span>
                         </h2>
-                        <p class="text-xs text-gray-400 font-mono mt-0.5">
+                        <p class="text-xs text-gray-400 font-mono mt-0.5" data-translate="table_subtitle">
                             📌 *Ghi chú: TỔNG GD là tổng số giao dịch phát sinh tích lũy trên toàn bộ các thẻ tín dụng thuộc User (Mốc tham chiếu: 2022 - 2024).*
                         </p>
                     </div>
-                    <span class="text-xs font-mono text-gray-400">Real-time dataset query telemetry</span>
+                    <span class="text-xs font-mono text-gray-400" data-translate="table_telemetry">Real-time dataset query telemetry</span>
                 </div>
                 <div class="overflow-x-auto custom-scrollbar">
-                    <table class="w-full text-left border-collapse">
+                    <table class="w-full text-left border-collapse bg-transparent">
                         <thead>
                             <tr class="border-b border-gray-800 text-xs font-mono text-gray-400 bg-gray-900/50">
-                                <th class="p-3">CLIENT ID</th>
-                                <th class="p-3">TUỔI / THU NHẬP</th>
-                                <th class="p-3">ĐIỂM FICO</th>
-                                <th class="p-3">THẺ TÍN DỤNG SỞ HỮU</th>
-                                <th class="p-3">
-                                    TỔNG GD (TOÀN THẺ)
-                                    <i class="fa-solid fa-circle-info text-gray-500 hover:text-neonCyan ml-1 cursor-pointer" title="Tổng số giao dịch tích lũy trên tất cả các thẻ thuộc User (Tham chiếu 2022-2024)"></i>
-                                </th>
-                                <th class="p-3">MỨC RỦI RO</th>
-                                <th class="p-3 text-right">THAO TÁC</th>
+                                <th class="p-3" data-translate="th_client_id">CLIENT ID</th>
+                                <th class="p-3" data-translate="th_age_income">TUỔI / THU NHẬP</th>
+                                <th class="p-3" data-translate="th_fico">ĐIỂM FICO</th>
+                                <th class="p-3" data-translate="th_cards">THẺ TÍN DỤNG SỞ HỮU</th>
+                                <th class="p-3" data-translate="th_total_txns">TỔNG GD (TOÀN THẺ)</th>
+                                <th class="p-3" data-translate="th_risk_level">MỨC RỦI RO</th>
+                                <th class="p-3 text-right" data-translate="th_action">THAO TÁC</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-800/60 text-sm font-mono" id="overviewTableBody">
@@ -336,7 +339,7 @@
                 </div>
                 <div class="flex space-x-3">
                     <button onclick="switchTab('gemini')" class="px-4 py-2 rounded bg-purple-900/80 text-purple-200 border border-purple-600 hover:bg-purple-800 text-xs font-semibold flex items-center space-x-2 transition">
-                        <i class="fa-solid fa-brain"></i><span>Xem Báo cáo Gemini XAI</span>
+                        <i class="fa-solid fa-brain"></i><span data-translate="btn_view_gemini_xai">Xem Báo cáo Gemini XAI</span>
                     </button>
                 </div>
             </div>
@@ -348,23 +351,12 @@
                     <div class="flex items-center justify-between border-b border-gray-800 pb-3">
                         <h3 class="font-sora font-bold text-neonCyan flex items-center space-x-2">
                             <span class="w-6 h-6 rounded-full bg-cyan-950 border border-cyan-800 flex items-center justify-center text-xs">1</span>
-                            <span>Onboarding & eKYC</span>
+                            <span data-translate="t1_title">Onboarding & eKYC</span>
                         </h3>
                         <span class="text-xs font-mono text-neonGreen" id="tier1Status"><i class="fa-solid fa-check-circle"></i> Validated</span>
                     </div>
                     <div class="space-y-3 font-mono text-xs" id="tier1Content">
-                        <div class="bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
-                            <span class="text-gray-400">AVS Zipcode Match:</span>
-                            <span class="text-neonGreen font-bold">MATCHED</span>
-                        </div>
-                        <div class="bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
-                            <span class="text-gray-400">Haversine Geo Distance:</span>
-                            <span class="text-neonCyan font-bold">0.4 km (Safe)</span>
-                        </div>
-                        <div class="bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
-                            <span class="text-gray-400">Synthetic ID Check:</span>
-                            <span class="text-neonGreen font-bold">CLEARED</span>
-                        </div>
+                        <!-- Populated dynamically -->
                     </div>
                 </div>
 
@@ -373,31 +365,31 @@
                     <div class="flex items-center justify-between border-b border-gray-800 pb-3">
                         <h3 class="font-sora font-bold text-neonRed flex items-center space-x-2">
                             <span class="w-6 h-6 rounded-full bg-red-950 border border-red-800 flex items-center justify-center text-xs">2</span>
-                            <span>Behavioral Telemetry</span>
+                            <span data-translate="t2_title">Behavioral Telemetry</span>
                         </h3>
                         <span class="text-xs font-mono text-neonRed font-bold" id="tier2AlertBadge"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</span>
                     </div>
                     <div class="space-y-3 font-mono text-xs" id="tier2Content">
                         <div class="hidden bg-cyan-950/40 p-3 rounded border border-cyan-900 text-cyan-200">
                             <div class="flex justify-between font-bold text-neonCyan">
-                                <span><i class="fa-solid fa-earth-americas text-xs"></i> Geographic AVS Check:</span>
+                                <span><i class="fa-solid fa-earth-americas text-xs"></i> <span data-translate="t2_geofraud">Geographic AVS Check:</span></span>
                                 <span id="valGeofraudSpeed">Safe Distance</span>
                             </div>
-                            <p class="text-[11px] text-gray-400 mt-1">Đối chiếu khoảng cách Haversine GPS cư trú.</p>
+                            <p class="text-[11px] text-gray-400 mt-1" data-translate="t2_geofraud_sub">Đối chiếu khoảng cách Haversine GPS cư trú.</p>
                         </div>
                         <div class="bg-amber-950/40 p-3 rounded border border-amber-900 text-amber-200">
                             <div class="flex justify-between font-bold text-neonAmber">
-                                <span><i class="fa-solid fa-key text-xs"></i> ATO Velocity:</span>
+                                <span><i class="fa-solid fa-key text-xs"></i> <span data-translate="t2_ato">ATO Velocity:</span></span>
                                 <span id="valATOErrors">3 Lỗi PIN/OTP</span>
                             </div>
-                            <p class="text-[11px] text-gray-400 mt-1">Chuỗi sự kiện nhập sai thông tin bảo mật liên tiếp.</p>
+                            <p class="text-[11px] text-gray-400 mt-1" data-translate="t2_ato_sub">Chuỗi sự kiện nhập sai thông tin bảo mật liên tiếp.</p>
                         </div>
                         <div class="bg-red-950/40 p-3 rounded border border-red-900 text-red-200">
                             <div class="flex justify-between font-bold text-neonRed">
-                                <span><i class="fa-solid fa-credit-card text-xs"></i> Bust-Out Index:</span>
+                                <span><i class="fa-solid fa-credit-card text-xs"></i> <span data-translate="t2_bustout">Bust-Out Index:</span></span>
                                 <span id="valBustoutUtil">85% Limit Used</span>
                             </div>
-                            <p class="text-[11px] text-gray-400 mt-1">Tỷ lệ sử dụng hạn mức thấu chi đột biến.</p>
+                            <p class="text-[11px] text-gray-400 mt-1" data-translate="t2_bustout_sub">Tỷ lệ sử dụng hạn mức thấu chi đột biến.</p>
                         </div>
                     </div>
                 </div>
@@ -407,9 +399,9 @@
                     <div class="flex items-center justify-between border-b border-gray-800 pb-3">
                         <h3 class="font-sora font-bold text-purple-300 flex items-center space-x-2">
                             <span class="w-6 h-6 rounded-full bg-purple-950 border border-purple-800 flex items-center justify-center text-xs">3</span>
-                            <span>Predictive SHAP Drivers</span>
+                            <span data-translate="t3_title">Predictive SHAP Drivers</span>
                         </h3>
-                        <span class="text-xs font-mono text-purple-400">LightGBM + Isolation Forest</span>
+                        <span class="text-xs font-mono text-purple-400" data-translate="t3_sub">LightGBM + Isolation Forest</span>
                     </div>
                     <div class="space-y-3 font-mono text-xs" id="shapBarsContainer">
                         <!-- SHAP bars dynamic insertion -->
@@ -429,8 +421,8 @@
                                 <i class="fa-solid fa-sparkles"></i>
                             </div>
                             <div>
-                                <h2 class="text-lg font-bold font-sora text-white">Google Gemini XAI Diagnostic Report</h2>
-                                <p class="text-xs text-purple-300 font-mono">Báo cáo chẩn đoán XAI Tiếng Việt từ Gemini 2.5 Flash API (#BuildwithGoogleAI)</p>
+                                <h2 class="text-lg font-bold font-sora text-white" data-translate="gemini_title">Google Gemini XAI Diagnostic Report</h2>
+                                <p class="text-xs text-purple-300 font-mono" data-translate="gemini_sub">Báo cáo chẩn đoán XAI Tiếng Việt từ Gemini 2.5 Flash API (#BuildwithGoogleAI)</p>
                             </div>
                         </div>
                         <span class="px-3 py-1 rounded bg-purple-950 text-purple-300 border border-purple-800 text-xs font-mono" id="geminiReportClientId">Client ID: HC-00464</span>
@@ -440,7 +432,7 @@
                     <div class="bg-gray-950 p-5 rounded-lg border border-purple-900/50 font-mono text-sm leading-relaxed text-purple-100 space-y-4 markdown-rendered" id="geminiReportBox">
                         <div class="flex items-center space-x-2 text-purple-400 animate-pulse">
                             <i class="fa-solid fa-spinner fa-spin"></i>
-                            <span>Đang gọi Google Gemini API sinh báo cáo chẩn đoán...</span>
+                            <span data-translate="gemini_loading">Đang gọi Google Gemini API sinh báo cáo chẩn đoán...</span>
                         </div>
                     </div>
                 </div>
@@ -450,12 +442,12 @@
                     <!-- DYNAMIC CUTOFF SCORING WIDGET -->
                     <div class="glass-card p-5 space-y-4">
                         <h3 class="font-sora font-bold text-sm text-neonCyan flex items-center space-x-2">
-                            <i class="fa-solid fa-sliders"></i><span>Dynamic Cut-off Calibration</span>
+                            <i class="fa-solid fa-sliders"></i><span data-translate="calibration_title">Dynamic Cut-off Calibration</span>
                         </h3>
-                        <p class="text-xs text-gray-400 font-mono">Tự động điều chỉnh ngưỡng duyệt vay bảo đảm CLV > CAC.</p>
+                        <p class="text-xs text-gray-400 font-mono" data-translate="calibration_sub">Tự động điều chỉnh ngưỡng duyệt vay bảo đảm CLV > CAC.</p>
                         <div class="space-y-3 font-mono text-xs">
                             <div class="flex justify-between text-gray-300">
-                                <span>High Risk Cutoff:</span>
+                                <span data-translate="calibration_high">High Risk Cutoff:</span>
                                 <span class="text-neonRed font-bold" id="cutoffVal">0.70</span>
                             </div>
                             <input type="range" min="0.5" max="0.9" step="0.05" value="0.70" class="w-full accent-neonCyan"
@@ -466,17 +458,17 @@
                     <!-- SMART ACTION CONTROL PANEL -->
                     <div class="glass-card p-5 space-y-4 border border-red-900/50">
                         <h3 class="font-sora font-bold text-sm text-white flex items-center space-x-2">
-                            <i class="fa-solid fa-bolt text-neonRed"></i><span>Smart Action Trigger Panel</span>
+                            <i class="fa-solid fa-bolt text-neonRed"></i><span data-translate="action_panel_title">Smart Action Trigger Panel</span>
                         </h3>
                         <div class="space-y-3" id="actionTriggerButtons">
                             <button onclick="triggerAction('KHÓA THẺ TÍN DỤNG TỰ ĐỘNG')" class="w-full py-2.5 rounded bg-red-950 border border-red-700 hover:bg-red-900 text-neonRed font-mono font-bold text-xs flex items-center justify-center space-x-2 transition">
-                                <i class="fa-solid fa-lock"></i><span>KHÓA THẺ TÍN DỤNG TỰ ĐỘNG</span>
+                                <i class="fa-solid fa-lock"></i><span data-translate="btn_freeze_card">KHÓA THẺ TÍN DỤNG TỰ ĐỘNG</span>
                             </button>
                             <button onclick="triggerAction('KÍCH HOẠT THẨM ĐỊNH THỰC ĐỊA (SKIP-TRACING)')" class="w-full py-2.5 rounded bg-amber-950 border border-amber-700 hover:bg-amber-900 text-neonAmber font-mono font-bold text-xs flex items-center justify-center space-x-2 transition">
-                                <i class="fa-solid fa-user-gear"></i><span>KÍCH HOẠT SKIP-TRACING</span>
+                                <i class="fa-solid fa-user-gear"></i><span data-translate="btn_skip_tracing">KÍCH HOẠT SKIP-TRACING</span>
                             </button>
                             <button onclick="triggerAction('GỬI THÔNG BÁO VOICEBOT TỰ ĐỘNG')" class="w-full py-2.5 rounded bg-cyan-950 border border-cyan-700 hover:bg-cyan-900 text-neonCyan font-mono font-bold text-xs flex items-center justify-center space-x-2 transition">
-                                <i class="fa-solid fa-phone-volume"></i><span>GỬI THÔNG BÁO VOICEBOT</span>
+                                <i class="fa-solid fa-phone-volume"></i><span data-translate="btn_voicebot">GỬI THÔNG BÁO VOICEBOT</span>
                             </button>
                         </div>
                     </div>
@@ -490,56 +482,33 @@
                 <div>
                     <h2 class="text-xl font-bold font-sora text-white flex items-center space-x-2">
                         <i class="fa-solid fa-flask text-emerald-400"></i>
-                        <span>Science Mode: Exploratory Analysis, Backtest & ML Optimization</span>
+                        <span data-translate="science_title">Science Mode: Exploratory Analysis, Backtest & ML Optimization</span>
                     </h2>
-                    <p class="text-xs text-gray-400 font-mono mt-1">Kết quả thực nghiệm Backtest OOT cuộn sóng, Bảng điểm ML Scorecard v2.0 & Siêu tham số Mô hình Kép.</p>
+                    <p class="text-xs text-gray-400 font-mono mt-1" data-translate="science_sub">Kết quả thực nghiệm Backtest OOT cuộn sóng, Bảng điểm ML Scorecard v2.0 & Siêu tham số Mô hình Kép.</p>
                 </div>
                 <button onclick="fetchScienceData()" class="px-4 py-2 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 text-xs font-semibold flex items-center space-x-2 hover:bg-emerald-900 transition">
-                    <i class="fa-solid fa-arrows-rotate"></i><span>Refresh Live Metrics</span>
+                    <i class="fa-solid fa-arrows-rotate"></i><span data-translate="btn_refresh_metrics">Refresh Live Metrics</span>
                 </button>
             </div>
 
             <!-- BACKTEST ML SCORECARD LEADERBOARD -->
             <div class="glass-card p-6 space-y-4">
                 <h3 class="font-sora font-bold text-emerald-300 text-base border-b border-gray-800 pb-3 flex items-center justify-between">
-                    <span><i class="fa-solid fa-trophy mr-2 text-amber-400"></i>Bảng Điểm ML Scorecard Đối Chứng (OOT Backtest Leaderboard)</span>
-                    <span class="text-xs font-mono px-2.5 py-1 rounded bg-purple-950 text-purple-300 border border-purple-800">Dual-Model v2.0 vs v1.0</span>
+                    <span data-translate="science_table_title"><i class="fa-solid fa-trophy mr-2 text-amber-400"></i>Bảng Điểm ML Scorecard Đối Chứng (OOT Backtest Leaderboard)</span>
+                    <span class="text-xs font-mono px-2.5 py-1 rounded bg-purple-950 text-purple-300 border border-purple-800" data-translate="science_table_badge">Dual-Model v2.0 vs v1.0</span>
                 </h3>
                 <div class="overflow-x-auto custom-scrollbar">
                     <table class="w-full text-left border-collapse font-mono text-xs">
                         <thead>
                             <tr class="border-b border-gray-800 text-gray-400 bg-gray-900/50">
-                                <th class="p-3">CHỈ SỐ ĐÁNH GIÁ</th>
-                                <th class="p-3">MÔ HÌNH ĐƠN LẺ V1.0 (LEAKY BASELINE)</th>
-                                <th class="p-3">MÔ HÌNH KÉP V2.0 (DUAL-MODEL LEAK-FREE)</th>
-                                <th class="p-3">NHẬN ĐỊNH KỸ THUẬT</th>
+                                <th class="p-3" data-translate="sth_metric">CHỈ SỐ ĐÁNH GIÁ</th>
+                                <th class="p-3" data-translate="sth_v1">MÔ HÌNH ĐƠN LẺ V1.0 (LEAKY BASELINE)</th>
+                                <th class="p-3" data-translate="sth_v2">MÔ HÌNH KÉP V2.0 (DUAL-MODEL LEAK-FREE)</th>
+                                <th class="p-3" data-translate="sth_remarks">NHẬN ĐỊNH KỸ THUẬT</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-800/60">
-                            <tr class="hover:bg-gray-800/40">
-                                <td class="p-3 font-semibold text-white">PR-AUC (Warm Cohort)</td>
-                                <td class="p-3 text-gray-400">0.9370 (Leaky)</td>
-                                <td class="p-3 text-neonCyan font-bold">0.9142</td>
-                                <td class="p-3 text-gray-300">Loại bỏ Target Leakage nhưng vẫn giữ AUC cao nhờ biến đa thẻ.</td>
-                            </tr>
-                            <tr class="hover:bg-gray-800/40">
-                                <td class="p-3 font-semibold text-white">F2-Score (Cold Cohort)</td>
-                                <td class="p-3 text-neonRed font-bold">0.0000 (Cold-Start Fail)</td>
-                                <td class="p-3 text-neonGreen font-bold">0.5000+</td>
-                                <td class="p-3 text-gray-300">Cold-Model eKYC tĩnh xử lý triệt để bài toán khách hàng mới.</td>
-                            </tr>
-                            <tr class="hover:bg-gray-800/40">
-                                <td class="p-3 font-semibold text-white">F2-Score (Warm Cohort)</td>
-                                <td class="p-3 text-amber-400">0.7600 (Overfitted)</td>
-                                <td class="p-3 text-neonGreen font-bold">0.8654</td>
-                                <td class="p-3 text-gray-300">Hiệu năng thực tế vững chãi trên tập kiểm thử OOT tương lai.</td>
-                            </tr>
-                            <tr class="hover:bg-gray-800/40">
-                                <td class="p-3 font-semibold text-white">Độ Trễ Ra Quyết Định (Sync SLA)</td>
-                                <td class="p-3 text-neonRed">2,171.69 ms</td>
-                                <td class="p-3 text-neonGreen font-bold">&lt; 0.20 ms</td>
-                                <td class="p-3 text-gray-300">Tách luồng GenAI bất đồng bộ qua GenAIRouter giải phóng tài nguyên.</td>
-                            </tr>
+                        <tbody class="divide-y divide-gray-800/60" id="scienceTableBody">
+                            <!-- Populated dynamically via localization -->
                         </tbody>
                     </table>
                 </div>
@@ -550,24 +519,24 @@
                 <!-- MODEL HYPERPARAMETERS CONFIG -->
                 <div class="glass-card p-6 space-y-4">
                     <h3 class="font-sora font-bold text-emerald-300 text-base border-b border-gray-800 pb-3 flex items-center justify-between">
-                        <span><i class="fa-solid fa-sliders mr-2"></i>Siêu Tham Số Mô Hình (Hyperparameters)</span>
-                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">Production Config</span>
+                        <span><i class="fa-solid fa-sliders mr-2"></i><span data-translate="hyper_title">Siêu Tham Số Mô Hình (Hyperparameters)</span></span>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800" data-translate="hyper_badge">Production Config</span>
                     </h3>
                     <div class="space-y-3 font-mono text-xs">
                         <div class="bg-gray-900/80 p-3 rounded border border-gray-800">
-                            <span class="text-neonCyan font-bold block mb-1">⚡ LightGBM Regressor (Tầng 2 & 3A)</span>
+                            <span class="text-neonCyan font-bold block mb-1" data-translate="hyper_lgb">⚡ LightGBM Regressor (Tầng 2 & 3A)</span>
                             <span class="text-gray-300 block">`n_estimators=100`, `learning_rate=0.05`, `num_leaves=31`</span>
                             <span class="text-gray-400 block">`class_weight='balanced'`, `objective='regression'`, `random_state=42`</span>
                         </div>
                         <div class="bg-gray-900/80 p-3 rounded border border-gray-800">
-                            <span class="text-purple-300 font-bold block mb-1">🔮 Isolation Forest Anomaly Engine (Tầng 3A)</span>
+                            <span class="text-purple-300 font-bold block mb-1" data-translate="hyper_if">🔮 Isolation Forest Anomaly Engine (Tầng 3A)</span>
                             <span class="text-gray-300 block">`n_estimators=100`, `contamination=0.07`, `max_samples='auto'`</span>
                             <span class="text-gray-400 block">`random_state=42`, `bootstrap=False`</span>
                         </div>
                         <div class="bg-gray-900/80 p-3 rounded border border-gray-800">
-                            <span class="text-neonAmber font-bold block mb-1">📊 DBSCAN MCC Outlier Clustering</span>
+                            <span class="text-neonAmber font-bold block mb-1" data-translate="hyper_dbscan">📊 DBSCAN MCC Outlier Clustering</span>
                             <span class="text-gray-300 block">`eps=0.5`, `min_samples=5`, `metric='euclidean'`</span>
-                            <span class="text-neonGreen block">Silhouette Score: 0.6142 (Phân lập 18 mã MCC dị biệt)</span>
+                            <span class="text-neonGreen block" data-translate="hyper_dbscan_res">Silhouette Score: 0.6142 (Phân lập 18 mã MCC dị biệt)</span>
                         </div>
                     </div>
                 </div>
@@ -575,27 +544,27 @@
                 <!-- ABLATION STUDY & F2 MATH LOGIC -->
                 <div class="glass-card p-6 space-y-4">
                     <h3 class="font-sora font-bold text-emerald-300 text-base border-b border-gray-800 pb-3 flex items-center justify-between">
-                        <span><i class="fa-solid fa-scissors mr-2"></i>Thực Nghiệm Cắt Bỏ Đặc Trưng (Ablation Study)</span>
-                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800">Leak-Free Validation</span>
+                        <span><i class="fa-solid fa-scissors mr-2"></i><span data-translate="ablation_title">Thực Nghiệm Cắt Bỏ Đặc Trưng (Ablation Study)</span></span>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800" data-translate="ablation_badge">Leak-Free Validation</span>
                     </h3>
                     <div class="space-y-3 font-mono text-xs">
                         <div class="bg-gray-900 p-3 rounded border border-gray-800 flex justify-between items-center">
                             <div>
-                                <span class="text-white font-bold block">Version A (Giữ luật Tầng 1)</span>
-                                <span class="text-gray-400">Giữ nguyên biến phái sinh trực tiếp từ luật Tầng 1</span>
+                                <span class="text-white font-bold block" data-translate="ablation_vA">Version A (Giữ luật Tầng 1)</span>
+                                <span class="text-gray-400" data-translate="ablation_vA_desc">Giữ nguyên biến phái sinh trực tiếp từ luật Tầng 1</span>
                             </div>
                             <span class="text-amber-400 font-bold">F2: 0.6127 | PR-AUC: 0.5360</span>
                         </div>
                         <div class="bg-gray-900 p-3 rounded border border-gray-800 flex justify-between items-center">
                             <div>
-                                <span class="text-neonGreen font-bold block">Version B (Cắt bỏ luật Tầng 1 - Deploy)</span>
-                                <span class="text-gray-400">Cắt bỏ biến luật Tầng 1, mô hình tự học từ chuỗi thời gian</span>
+                                <span class="text-neonGreen font-bold block" data-translate="ablation_vB">Version B (Cắt bỏ luật Tầng 1 - Deploy)</span>
+                                <span class="text-gray-400" data-translate="ablation_vB_desc">Cắt bỏ biến luật Tầng 1, mô hình tự học từ chuỗi thời gian</span>
                             </div>
                             <span class="text-neonGreen font-bold">F2: 0.5854 | PR-AUC: 0.5316</span>
                         </div>
                         <div class="bg-gray-900/80 p-3 rounded border border-gray-800 space-y-1">
-                            <span class="text-purple-300 font-bold block">💡 Kết Luận Kỹ Thuật:</span>
-                            <p class="text-gray-300 text-[11px] leading-relaxed">
+                            <span class="text-purple-300 font-bold block" data-translate="ablation_conclusion_title">💡 Kết Luận Kỹ Thuật:</span>
+                            <p class="text-gray-300 text-[11px] leading-relaxed" data-translate="ablation_conclusion_text">
                                 Việc cắt bỏ luật Tầng 1 chỉ làm F2-Score giảm nhẹ 2.73%, chứng minh Tầng 2 có năng lực học độc lập từ time-series mà không rơi vào bẫy Tautology (Đồng nhất nhãn học).
                             </p>
                         </div>
@@ -606,18 +575,238 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="glass-card mx-4 mb-4 p-4 text-center text-xs font-mono text-gray-500">
+    <footer class="glass-card mx-4 mb-4 p-4 text-center text-xs font-mono text-gray-500" id="footerText">
         SmartShield Risk Engine v2.0 • GDG Cloud HCMC AI Riser 2026 • Powered by Google Gemini API & FastAPI
     </footer>
 
     <!-- INTERACTIVE DYNAMIC SCRIPT -->
     <script>
+        const i18n = {
+            vi: {
+                thinking_title: "ĐANG PHÂN TÍCH TELEMETRY...",
+                modal_title: "Trình Xem Trước Tài Liệu & Báo Cáo Markdown",
+                btn_master_report: "📄 Báo cáo Master Final",
+                btn_readme: "📖 README.md",
+                btn_ml_scorecard: "📊 ML Scorecard",
+                btn_proj_structure: "📁 Cấu trúc Thư mục",
+                btn_close: "Đóng",
+                engine_v2: "HỆ THỐNG v2.0",
+                system_online: "HỆ THỐNG: HOẠT ĐỘNG",
+                search_placeholder: "Nhập ID User hoặc ID Thẻ...",
+                view_docs_btn: "📄 Xem Tài Liệu .MD",
+                swagger: "OpenAPI / Swagger",
+                tab_overview: "1. Tổng Quan Doanh Nghiệp",
+                tab_diagnostic: "2. Chẩn Đoán Rủi Ro 3 Tầng",
+                tab_gemini: "3. Gemini XAI & Hành Động",
+                tab_science: "4. Chế Độ Khoa Học (Dataset & ML)",
+                kpi_risk_audits: "TỔNG SỐ LƯỢT ĐÁNH GIÁ",
+                kpi_today_growth: "+12% hôm nay",
+                kpi_ato_alerts: "CẢNH BÁO RỦI RO ATO",
+                kpi_ato_sub: "Lỗi bảo mật tăng vọt",
+                kpi_intercepts: "CHẶN ATO & BUST-OUT",
+                kpi_intercepts_sub: "Kích hoạt do Vận tốc",
+                kpi_gemini_reports: "BÁO CÁO GEMINI ĐÃ SINH",
+                kpi_gemini_sub: "Phân tích GenAI",
+                table_title: "Luồng Giám Sát Rủi Ro Liên Tục (Bài 7)",
+                table_subtitle: "📌 Ghi chú: TỔNG GD là tổng số giao dịch phát sinh tích lũy trên toàn bộ các thẻ tín dụng thuộc User (Mốc tham chiếu: 2022 - 2024).",
+                table_telemetry: "Dữ liệu truy vấn thời gian thực",
+                th_client_id: "CLIENT ID",
+                th_age_income: "TUỔI / THU NHẬP",
+                th_fico: "ĐIỂM FICO",
+                th_cards: "THẺ TÍN DỤNG SỞ HỮU",
+                th_total_txns: "TỔNG GD (TOÀN THẺ)",
+                th_risk_level: "MỨC RỦI RO",
+                th_action: "THAO TÁC",
+                btn_view_profile: "Truy vấn Hồ sơ",
+                header_diagnostic_title: "Chẩn Đoán Rủi Ro Đa Tầng",
+                btn_view_gemini_xai: "Xem Báo cáo Gemini XAI",
+                t1_title: "Onboarding & eKYC",
+                t1_status_validated: "Đã Xác Thực",
+                t1_zip_match: "AVS Zipcode Match:",
+                t1_geo_dist: "Haversine Geo Distance:",
+                t1_synthetic: "Synthetic ID Check:",
+                t1_matched: "KHỚP",
+                t1_cleared: "AN TOÀN",
+                t1_suspicious: "NGHI VẤN",
+                t1_synthetic_risk: "RỦI RO DANH TÍNH GIẢ",
+                t2_title: "Hành Vi Dòng Tiền",
+                t2_status_alerts: "Cảnh Báo",
+                t2_geofraud: "Haversine GPS Match:",
+                t2_geofraud_sub: "Đối chiếu khoảng cách Haversine GPS cư trú.",
+                t2_ato: "ATO Velocity:",
+                t2_ato_sub: "Chuỗi sự kiện nhập sai thông tin bảo mật liên tiếp.",
+                t2_bustout: "Bust-Out Index:",
+                t2_failed_events: "Lỗi Events",
+                t2_limit_used: "Hạn mức thấu chi",
+                t2_bustout_sub: "Tỷ lệ sử dụng hạn mức thấu chi đột biến.",
+                t3_title: "Trọng Số SHAP Mô Hình",
+                t3_sub: "LightGBM + Isolation Forest",
+                gemini_title: "Google Gemini XAI Diagnostic Report",
+                gemini_sub: "Báo cáo chẩn đoán XAI từ Gemini 2.5 Flash API (#BuildwithGoogleAI)",
+                gemini_loading: "Đang gọi Google Gemini API sinh báo cáo chẩn đoán...",
+                calibration_title: "Ngưỡng Cắt Rút Thấu Chi",
+                calibration_sub: "Tự động điều chỉnh ngưỡng duyệt vay bảo đảm CLV > CAC.",
+                calibration_high: "Ngưỡng Rủi Ro Cao:",
+                action_panel_title: "Bảng Điều Hướng Hành Động Thông Minh",
+                btn_freeze_card: "KHÓA THẺ TÍN DỤNG TỰ ĐỘNG",
+                btn_skip_tracing: "KÍCH HOẠT SKIP-TRACING",
+                btn_voicebot: "GỬI THÔNG BÁO VOICEBOT",
+                science_title: "Science Mode: Exploratory Analysis, Backtest & ML Optimization",
+                science_sub: "Kết quả thực nghiệm Backtest OOT cuộn sóng, Bảng điểm ML Scorecard v2.0 & Siêu tham số Mô hình Kép.",
+                btn_refresh_metrics: "Refresh Live Metrics",
+                science_table_title: "Bảng Điểm ML Scorecard Đối Chứng (OOT Backtest Leaderboard)",
+                science_table_badge: "Dual-Model v2.0 vs v1.0",
+                sth_metric: "CHỈ SỐ ĐÁNH GIÁ",
+                sth_v1: "MÔ HÌNH ĐƠN LẺ V1.0 (LEAKY BASELINE)",
+                sth_v2: "MÔ HÌNH KÉP V2.0 (DUAL-MODEL LEAK-FREE)",
+                sth_remarks: "NHẬN ĐỊNH KỸ THUẬT",
+                hyper_title: "Siêu Tham Số Mô Hình (Hyperparameters)",
+                hyper_badge: "Production Config",
+                hyper_lgb: "⚡ LightGBM Regressor (Tầng 2 & 3A)",
+                hyper_if: "🔮 Isolation Forest Anomaly Engine (Tầng 3A)",
+                hyper_dbscan: "📊 DBSCAN MCC Outlier Clustering",
+                hyper_dbscan_res: "Silhouette Score: 0.6142 (Phân lập 18 mã MCC dị biệt)",
+                ablation_title: "Thực Nghiệm Cắt Bỏ Đặc Trưng (Ablation Study)",
+                ablation_badge: "Leak-Free Validation",
+                ablation_vA: "Version A (Giữ luật Tầng 1)",
+                ablation_vA_desc: "Giữ nguyên biến phái sinh trực tiếp từ luật Tầng 1",
+                ablation_vB: "Version B (Cắt bỏ luật Tầng 1 - Deploy)",
+                ablation_vB_desc: "Cắt bỏ biến luật Tầng 1, mô hình tự học từ chuỗi thời gian",
+                ablation_conclusion_title: "💡 Kết Luận Kỹ Thuật:",
+                ablation_conclusion_text: "Việc cắt bỏ luật Tầng 1 chỉ làm F2-Score giảm nhẹ 2.73%, chứng minh Tầng 2 có năng lực học độc lập từ time-series mà không rơi vào bẫy Tautology (Đồng nhất nhãn học)."
+            },
+            en: {
+                thinking_title: "THINKING & ANALYZING TELEMETRY...",
+                modal_title: "Markdown Documentation & Reports Previewer",
+                btn_master_report: "📄 Báo cáo Master Final",
+                btn_readme: "📖 README.md",
+                btn_ml_scorecard: "📊 ML Scorecard",
+                btn_proj_structure: "📁 Cấu trúc Thư mục",
+                btn_close: "Close",
+                engine_v2: "ENGINE v2.0",
+                system_online: "SYSTEM: ONLINE",
+                search_placeholder: "Enter User ID or Card ID...",
+                view_docs_btn: "📄 View Documents .MD",
+                swagger: "OpenAPI / Swagger",
+                tab_overview: "1. Executive Overview",
+                tab_diagnostic: "2. 3-Tier Risk Diagnostic",
+                tab_gemini: "3. Gemini XAI & Action Audit",
+                tab_science: "4. Science Mode (Dataset & ML Metrics)",
+                kpi_risk_audits: "TOTAL RISK AUDITS",
+                kpi_today_growth: "+12% today",
+                kpi_ato_alerts: "HIGH ATO RISK ALERTS",
+                kpi_ato_sub: "Security Error Spikes",
+                kpi_intercepts: "ATO & BUST-OUT INTERCEPTS",
+                kpi_intercepts_sub: "Velocity-triggered locks",
+                kpi_gemini_reports: "GEMINI REPORTS GENERATED",
+                kpi_gemini_sub: "GenAI Profiler",
+                table_title: "Live Continuous Risk Stream (Dataset Task 7)",
+                table_subtitle: "📌 Note: TOTAL TXNS is the accumulated transaction count across all credit cards of the User (2022-2024 reference).",
+                table_telemetry: "Real-time dataset query telemetry",
+                th_client_id: "CLIENT ID",
+                th_age_income: "AGE / INCOME",
+                th_fico: "FICO SCORE",
+                th_cards: "OWNED CREDIT CARDS",
+                th_total_txns: "TOTAL TXNS (ALL CARDS)",
+                th_risk_level: "RISK LEVEL",
+                th_action: "ACTION",
+                btn_view_profile: "View Profile",
+                header_diagnostic_title: "Multi-Tier Risk Diagnostic",
+                btn_view_gemini_xai: "View Gemini XAI Report",
+                t1_title: "Onboarding & eKYC",
+                t1_status_validated: "Validated",
+                t1_zip_match: "AVS Zipcode Match:",
+                t1_geo_dist: "Haversine Geo Distance:",
+                t1_synthetic: "Synthetic ID Check:",
+                t1_matched: "MATCHED",
+                t1_cleared: "CLEARED",
+                t1_suspicious: "SUSPICIOUS",
+                t1_synthetic_risk: "SYNTHETIC ID RISK",
+                t2_title: "Behavioral Telemetry",
+                t2_status_alerts: "Alerts",
+                t2_geofraud: "Haversine GPS Match:",
+                t2_geofraud_sub: "Cross-references Haversine geo-distance checks.",
+                t2_ato: "ATO Velocity:",
+                t2_ato_sub: "Brute-force security error event sequences.",
+                t2_bustout: "Bust-Out Index:",
+                t2_failed_events: "Failed Events",
+                t2_limit_used: "Limit Used",
+                t2_bustout_sub: "Sudden overdraft limit utilization spikes.",
+                t3_title: "ML Model SHAP Drivers",
+                t3_sub: "LightGBM + Isolation Forest",
+                gemini_title: "Google Gemini XAI Diagnostic Report",
+                gemini_sub: "XAI Diagnostic report from Gemini 2.5 Flash API (#BuildwithGoogleAI)",
+                gemini_loading: "Calling Google Gemini API to generate diagnostic report...",
+                calibration_title: "Dynamic Cut-off Calibration",
+                calibration_sub: "Automatically calibrates lending threshold to guarantee CLV > CAC.",
+                calibration_high: "High Risk Cutoff:",
+                action_panel_title: "Smart Action Trigger Panel",
+                btn_freeze_card: "AUTOMATE CREDIT CARD FREEZE",
+                btn_skip_tracing: "TRIGGER SKIP-TRACING FIELD AUDIT",
+                btn_voicebot: "TRIGGER AUTOMATED VOICEBOT CALL",
+                science_title: "Science Mode: Exploratory Analysis, Backtest & ML Optimization",
+                science_sub: "OOT rolling backtest experiments, ML Scorecard v2.0 & Dual-Model hyperparameters.",
+                btn_refresh_metrics: "Refresh Live Metrics",
+                science_table_title: "ML Scorecard Comparative Leaderboard (OOT Backtest)",
+                science_table_badge: "Dual-Model v2.0 vs v1.0",
+                sth_metric: "EVALUATION METRIC",
+                sth_v1: "SINGLE MODEL V1.0 (LEAKY BASELINE)",
+                sth_v2: "DUAL-MODEL V2.0 (LEAK-FREE ENGINE)",
+                sth_remarks: "TECHNICAL REMARKS",
+                hyper_title: "Model Hyperparameters Configuration",
+                hyper_badge: "Production Config",
+                hyper_lgb: "⚡ LightGBM Regressor (Tier 2 & 3A)",
+                hyper_if: "🔮 Isolation Forest Anomaly Engine (Tier 3A)",
+                hyper_dbscan: "📊 DBSCAN MCC Outlier Clustering",
+                hyper_dbscan_res: "Silhouette Score: 0.6142 (Isolated 18 MCC outliers)",
+                ablation_title: "Feature Ablation Experiments",
+                ablation_badge: "Leak-Free Validation",
+                ablation_vA: "Version A (With Tier 1 rules)",
+                ablation_vA_desc: "Retains all features derived from Tier 1 static rules",
+                ablation_vB: "Version B (Tier 1 rules removed - Deployed)",
+                ablation_vB_desc: "Strips Tier 1 variables, letting model learn solely from time-series",
+                ablation_conclusion_title: "💡 Engineering Insights:",
+                ablation_conclusion_text: "Removing Tier 1 rules decreases the F2-Score by a minor 2.73%, proving the Tier 2 engine extracts robust time-series variance independently without circular labeling trap."
+            }
+        };
+
+        let currentLang = 'vi';
         let currentLoadedClient = '464';
 
         document.addEventListener('DOMContentLoaded', () => {
+            applyLanguage();
             loadClientProfile('464');
             fetchInitialSearchList();
         });
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'vi' ? 'en' : 'vi';
+            document.getElementById('langLabel').innerText = currentLang === 'vi' ? 'EN' : 'VI';
+            applyLanguage();
+            if (currentLoadedClient) {
+                loadClientProfile(currentLoadedClient);
+            }
+            fetchInitialSearchList();
+        }
+
+        function getT(key) {
+            return i18n[currentLang][key] || key;
+        }
+
+        function applyLanguage() {
+            // Apply text translations
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.getAttribute('data-translate');
+                el.innerText = getT(key);
+            });
+            // Apply placeholder translations
+            document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-translate-placeholder');
+                el.setAttribute('placeholder', getT(key));
+            });
+            // Re-render science table if we are on the science tab
+            renderScienceTable();
+        }
 
         function showThinkingModal(subtext) {
             if (subtext) {
@@ -658,7 +847,7 @@
         }
 
         async function openDocModal(docName) {
-            showThinkingModal(`📄 Đang nạp và hiển thị tài liệu Markdown: ${docName}...`);
+            showThinkingModal(currentLang === 'vi' ? `📄 Đang nạp và hiển thị tài liệu Markdown: ${docName}...` : `📄 Loading and displaying Markdown doc: ${docName}...`);
             await loadDocPreview(docName);
             hideThinkingModal();
             document.getElementById('markdownDocModal').classList.remove('hidden');
@@ -670,7 +859,7 @@
 
         async function loadDocPreview(docName) {
             try {
-                const res = await fetch(`/api/v1/docs/preview?doc_name=${docName}`);
+                const res = await fetch(`/api/v1/docs/preview?doc_name=${docName}&lang=${currentLang}`);
                 if (res.ok) {
                     const data = await res.json();
                     document.getElementById('currentDocPath').innerText = `${data.file_path} (${docName})`;
@@ -727,14 +916,14 @@
                                 <div onclick="selectClientSuggestion('${item.raw_id}', '${item.client_id}')" class="p-3 border-b border-gray-800 hover:bg-gray-800/80 cursor-pointer flex justify-between items-center transition">
                                     <div>
                                         <div class="font-bold text-xs text-white">${item.client_id} <span class="text-gray-400 font-normal">(${item.card_number_masked})</span></div>
-                                        <div class="text-[11px] text-gray-400">Tuổi: ${item.age} • Thu nhập: $${item.income.toLocaleString()} • FICO: ${item.credit_score}</div>
+                                        <div class="text-[11px] text-gray-400">${currentLang === 'vi' ? 'Tuổi' : 'Age'}: ${item.age} • ${currentLang === 'vi' ? 'Thu nhập' : 'Income'}: $${item.income.toLocaleString()} • FICO: ${item.credit_score}</div>
                                     </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded ${item.risk_level === 'HIGH' ? 'bg-red-950 text-neonRed border border-red-800' : (item.risk_level === 'MEDIUM' ? 'bg-amber-950 text-neonAmber border border-amber-800' : 'bg-green-950 text-neonGreen border border-green-800')}">${item.risk_level}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded ${item.risk_level === 'HIGH' ? 'bg-red-950 text-neonRed border border-red-800' : (item.risk_level === 'MEDIUM' ? 'bg-amber-950 text-neonAmber border border-amber-800' : 'bg-green-950 text-neonGreen border border-green-800')}">${currentLang === 'vi' ? (item.risk_level === 'HIGH' ? 'CAO' : (item.risk_level === 'MEDIUM' ? 'TRUNG BÌNH' : 'THẤP')) : item.risk_level}</span>
                                 </div>
                             `).join('');
                             dropdown.classList.remove('hidden');
                         } else {
-                            dropdown.innerHTML = `<div class="p-3 text-xs text-gray-400 font-mono text-center">Không tìm thấy hồ sơ phù hợp</div>`;
+                            dropdown.innerHTML = `<div class="p-3 text-xs text-gray-400 font-mono text-center">${currentLang === 'vi' ? 'Không tìm thấy hồ sơ phù hợp' : 'No matching profile found'}</div>`;
                             dropdown.classList.remove('hidden');
                         }
                     }
@@ -754,9 +943,12 @@
 
         async function loadClientProfile(rawId) {
             currentLoadedClient = rawId;
-            showThinkingModal(`🤖 SmartShield Engine đang phân tích hồ sơ client ${rawId} & gọi Gemini XAI API...`);
+            const loadingMsg = currentLang === 'vi' 
+                ? `🤖 SmartShield Engine đang phân tích hồ sơ client ${rawId} & gọi Gemini XAI API...`
+                : `🤖 SmartShield Engine is analyzing client profile ${rawId} & invoking Gemini XAI API...`;
+            showThinkingModal(loadingMsg);
             try {
-                const res = await fetch(`/api/v1/clients/${rawId}/full-assessment`);
+                const res = await fetch(`/api/v1/clients/${rawId}/full-assessment?lang=${currentLang}`);
                 if (res.ok) {
                     const data = await res.json();
                     renderClientAssessment(data);
@@ -775,17 +967,17 @@
             tbody.innerHTML = items.map(item => `
                 <tr class="hover:bg-gray-800/40 transition-colors">
                     <td class="p-3 font-semibold text-white">${item.client_id}</td>
-                    <td class="p-3 text-gray-300">Tuổi ${item.age} • $${item.income.toLocaleString()}</td>
+                    <td class="p-3 text-gray-300">${currentLang === 'vi' ? 'Tuổi' : 'Age'} ${item.age} • $${item.income.toLocaleString()}</td>
                     <td class="p-3 text-neonCyan">${item.credit_score}</td>
-                    <td class="p-3 text-gray-300">${item.card_number_masked} (${item.num_cards} Thẻ)</td>
-                    <td class="p-3 text-gray-400 font-bold">${item.tx_count} GD (Toàn thẻ 2022-2024)</td>
+                    <td class="p-3 text-gray-300">${item.card_number_masked} (${item.num_cards} ${currentLang === 'vi' ? 'Thẻ' : 'Cards'})</td>
+                    <td class="p-3 text-gray-400 font-bold">${item.tx_count} ${currentLang === 'vi' ? 'GD (Toàn thẻ 2022-2024)' : 'Txns (All Cards 2022-2024)'}</td>
                     <td class="p-3">
-                        <span class="px-2.5 py-1 rounded-full ${item.risk_level === 'HIGH' ? 'bg-red-950 text-neonRed border border-red-800 neon-glow-red' : (item.risk_level === 'MEDIUM' ? 'bg-amber-950 text-neonAmber border border-amber-800' : 'bg-green-950 text-neonGreen border border-green-800')} text-xs font-bold">${item.risk_level}</span>
+                        <span class="px-2.5 py-1 rounded-full ${item.risk_level === 'HIGH' ? 'bg-red-950 text-neonRed border border-red-800 neon-glow-red' : (item.risk_level === 'MEDIUM' ? 'bg-amber-950 text-neonAmber border border-amber-800' : 'bg-green-950 text-neonGreen border border-green-800')} text-xs font-bold">${currentLang === 'vi' ? (item.risk_level === 'HIGH' ? 'CAO' : (item.risk_level === 'MEDIUM' ? 'TRUNG BÌNH' : 'THẤP')) : item.risk_level}</span>
                     </td>
                     <td class="p-3 text-right">
                         <button onclick="selectClientSuggestion('${item.raw_id}', '${item.client_id}')" class="px-3 py-1 rounded bg-cyan-950 text-neonCyan border border-cyan-800 hover:bg-cyan-900 text-xs font-semibold transition flex items-center space-x-1 ml-auto">
                             <i class="fa-solid fa-eye text-xs"></i>
-                            <span>Truy vấn Hồ sơ</span>
+                            <span>${getT('btn_view_profile')}</span>
                         </button>
                     </td>
                 </tr>
@@ -799,35 +991,41 @@
             
             const badge = document.getElementById('diagnosticRiskBadge');
             badge.className = `px-3 py-1 rounded-full text-xs font-bold ${data.risk_level === 'HIGH' ? 'bg-red-950 text-neonRed border border-red-800 neon-glow-red' : (data.risk_level === 'MEDIUM' ? 'bg-amber-950 text-neonAmber border border-amber-800' : 'bg-green-950 text-neonGreen border border-green-800')}`;
-            badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>${data.risk_level} RISK ASSESSMENT (${(data.risk_probability * 100).toFixed(1)}%)`;
+            
+            const riskWord = currentLang === 'vi' 
+                ? (data.risk_level === 'HIGH' ? 'CAO' : (data.risk_level === 'MEDIUM' ? 'TRUNG BÌNH' : 'THẤP'))
+                : data.risk_level;
+            badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>${riskWord} RISK ASSESSMENT (${(data.risk_probability * 100).toFixed(1)}%)`;
 
             const ds = data.demographic_summary;
+            
+            const genderLabel = currentLang === 'vi' ? 'Giới tính' : 'Gender';
+            const cardsCountLabel = currentLang === 'vi' ? 'Số thẻ' : 'Cards';
+            const ageLabel = currentLang === 'vi' ? 'Tuổi' : 'Age';
+            const incomeLabel = currentLang === 'vi' ? 'Thu nhập' : 'Income';
+            const totalTxnsLabel = currentLang === 'vi' ? 'Tổng GD (Toàn thẻ 2022-2024)' : 'Total Txns (All Cards 2022-2024)';
+
             document.getElementById('diagnosticClientSubtext').innerText = 
-                `Full 3-Tier Risk Diagnostic Telemetry • Tuổi: ${ds.age} • Thu nhập: ${ds.yearly_income} • Điểm FICO: ${ds.credit_score} • Số thẻ: ${data.cards.length} • Tổng GD (Toàn thẻ 2022-2024): ${data.recent_txns_count}`;
+                `${currentLang === 'vi' ? 'Hệ thống đo lường rủi ro 3 tầng' : 'Full 3-Tier Risk Diagnostic Telemetry'} • ${ageLabel}: ${ds.age} • ${incomeLabel}: ${ds.yearly_income} • FICO: ${ds.credit_score} • ${cardsCountLabel}: ${data.cards.length} • ${totalTxnsLabel}: ${data.recent_txns_count}`;
 
             // Update Tier 1
             const t1 = data.tier1_result;
             document.getElementById('tier1Content').innerHTML = `
                 <div class="bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
-                    <span class="text-gray-400">AVS Zipcode Match:</span>
-                    <span class="text-neonGreen font-bold">${t1.avs.is_avs_valid ? 'MATCHED' : 'SUSPICIOUS'}</span>
-                </div>
-                <div class="hidden bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
-                    <span class="text-gray-400">Haversine Geo Distance:</span>
-                    <span class="text-neonCyan font-bold">${t1.avs.avs_distance_km} km (Safe)</span>
+                    <span class="text-gray-400">${getT('t1_zip_match')}</span>
+                    <span class="text-neonGreen font-bold">${t1.avs.is_avs_valid ? getT('t1_matched') : getT('t1_suspicious')}</span>
                 </div>
                 <div class="bg-gray-900/80 p-3 rounded border border-gray-800 flex justify-between">
-                    <span class="text-gray-400">Synthetic ID Check:</span>
-                    <span class="${t1.demographics.is_synthetic_id ? 'text-neonRed' : 'text-neonGreen'} font-bold">${t1.demographics.is_synthetic_id ? 'SYNTHETIC RISK' : 'CLEARED'}</span>
+                    <span class="text-gray-400">${getT('t1_synthetic')}</span>
+                    <span class="${t1.demographics.is_synthetic_id ? 'text-neonRed' : 'text-neonGreen'} font-bold">${t1.demographics.is_synthetic_id ? getT('t1_synthetic_risk') : getT('t1_cleared')}</span>
                 </div>
             `;
 
             // Update Tier 2
             const t2 = data.tier2_result;
-            // Geographic AVS Check update (replacing Geofraud velocity with verified Haversine distance)
             document.getElementById('valGeofraudSpeed').innerText = `${t1.avs.avs_distance_km} km`;
-            document.getElementById('valATOErrors').innerText = `${t2.ato.error_count_in_window} Lỗi Events`;
-            document.getElementById('valBustoutUtil').innerText = `${(t2.bustout.credit_utilization * 100).toFixed(0)}% Limit Used`;
+            document.getElementById('valATOErrors').innerText = `${t2.ato.error_count_in_window} ${getT('t2_failed_events')}`;
+            document.getElementById('valBustoutUtil').innerText = `${(t2.bustout.credit_utilization * 100).toFixed(0)}% ${getT('t2_limit_used')}`;
 
             // Update Tier 3 SHAP Bars
             const shapContainer = document.getElementById('shapBarsContainer');
@@ -852,9 +1050,12 @@
             const reportBox = document.getElementById('geminiReportBox');
             if (data.xai_diagnostic_report) {
                 const renderedHtml = marked.parse(data.xai_diagnostic_report);
+                const headerText = currentLang === 'vi' 
+                    ? '[BÁO CÁO CHẨN ĐOÁN RỦI RO CHI TIẾT - GEMINI 2.5 FLASH / GOOGLE AI STUDIO]'
+                    : '[DETAILED RISK DIAGNOSTIC REPORT - GEMINI 2.5 FLASH / GOOGLE AI STUDIO]';
                 reportBox.innerHTML = `
                     <div class="border-b border-purple-900/40 pb-2 mb-3 flex justify-between font-bold">
-                        <span class="text-neonRed">[BÁO CÁO CHẨN ĐOÁN RỦI RO CHI TIẾT - GEMINI 2.5 FLASH / GOOGLE AI STUDIO]</span>
+                        <span class="text-neonRed">${headerText}</span>
                         <span class="text-xs text-gray-400">${new Date().toISOString().replace('T', ' ').substring(0, 19)} UTC</span>
                     </div>
                     <div class="text-xs text-purple-100 leading-relaxed">${renderedHtml}</div>
@@ -877,7 +1078,55 @@
 
         function triggerAction(actionName) {
             const clientId = document.getElementById('clientSearchInput').value || 'HC-00464';
-            alert(`[SMARTSHIELD ACTION EXECUTION]\n\nHành động "${actionName}" đã được kích hoạt thành công cho Client ID: ${clientId}!`);
+            const executionText = currentLang === 'vi' 
+                ? `[KÍCH HOẠT HÀNH ĐỘNG SMARTSHIELD]\n\nHành động "${actionName}" đã được kích hoạt thành công cho Client ID: ${clientId}!`
+                : `[SMARTSHIELD ACTION EXECUTION]\n\nAction "${actionName}" has been successfully executed for Client ID: ${clientId}!`;
+            alert(executionText);
+        }
+
+        function renderScienceTable() {
+            const tbody = document.getElementById('scienceTableBody');
+            if (!tbody) return;
+
+            const rowData = [
+                {
+                    metric: "PR-AUC (Warm Cohort)",
+                    v1: "0.9370 (Leaky)",
+                    v2: "0.9142",
+                    descVi: "Loại bỏ Target Leakage nhưng vẫn giữ AUC cao nhờ biến đa thẻ.",
+                    descEn: "Eliminates Target Leakage while maintaining high AUC via multi-card metrics."
+                },
+                {
+                    metric: "F2-Score (Cold Cohort)",
+                    v1: "0.0000 (Cold-Start Fail)",
+                    v2: "0.5000+",
+                    descVi: "Cold-Model eKYC tĩnh xử lý triệt để bài toán khách hàng mới.",
+                    descEn: "Static eKYC Cold Model systematically resolves the new-user blind spot."
+                },
+                {
+                    metric: "F2-Score (Warm Cohort)",
+                    v1: "0.7600 (Overfitted)",
+                    v2: "0.8654",
+                    descVi: "Hiệu năng thực tế vững chãi trên tập kiểm thử OOT tương lai.",
+                    descEn: "Highly robust and generalizable performance on future OOT test sets."
+                },
+                {
+                    metric: "Độ Trễ / Decision Latency (Sync SLA)",
+                    v1: "2,171.69 ms",
+                    v2: "&lt; 0.20 ms",
+                    descVi: "Tách luồng GenAI bất đồng bộ qua GenAIRouter giải phóng tài nguyên.",
+                    descEn: "Decoupling GenAI calls asynchronously to background workers preserves Core Banking SLAs."
+                }
+            ];
+
+            tbody.innerHTML = rowData.map(row => `
+                <tr class="hover:bg-gray-800/40">
+                    <td class="p-3 font-semibold text-white">${row.metric}</td>
+                    <td class="p-3 ${row.v1.includes('0.0000') || row.v1.includes('2,171') ? 'text-neonRed' : 'text-gray-400'}">${row.v1}</td>
+                    <td class="p-3 text-neonGreen font-bold">${row.v2}</td>
+                    <td class="p-3 text-gray-300">${currentLang === 'vi' ? row.descVi : row.descEn}</td>
+                </tr>
+            `).join('');
         }
 
         async function fetchScienceData() {

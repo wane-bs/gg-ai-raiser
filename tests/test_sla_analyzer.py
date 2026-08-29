@@ -13,6 +13,7 @@ def test_sla():
 def test_enqueue_async_report():
     from src.models.genai_router import GenAIRouter
     router = GenAIRouter()
+    router.client = None  # Force offline mocking to bypass network and prevent TimeoutError
     
     user_profile = {"id": 1, "yearly_income": 50000}
     ml_result = {"risk_score": 12.5}
