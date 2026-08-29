@@ -26,6 +26,12 @@ class GeminiRiskProfiler:
         self.genai_client = None
 
         if self.api_key:
+            # Ngăn chặn cuộc gọi mạng HTTP bên ngoài trong quá trình chạy Pytest để đảm bảo tốc độ và tránh Timeout
+            if "PYTEST_CURRENT_TEST" in os.environ:
+                self.is_configured = False
+                logger.info("Đang chạy trong môi trường kiểm thử Pytest. Đã vô hiệu hóa cuộc gọi mạng Gemini API.")
+                return
+
             # 1. Thử nghiệm kết nối qua SDK mới google.genai (Google AI Studio)
             try:
                 from google import genai

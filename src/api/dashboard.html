@@ -8,6 +8,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Marked.js Markdown Parser -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
     <!-- FontAwesome -->
@@ -671,7 +675,21 @@
                     const data = await res.json();
                     document.getElementById('currentDocPath').innerText = `${data.file_path} (${docName})`;
                     const htmlContent = marked.parse(data.content);
-                    document.getElementById('markdownModalContent').innerHTML = htmlContent;
+                    const modalContentEl = document.getElementById('markdownModalContent');
+                    modalContentEl.innerHTML = htmlContent;
+                    
+                    // Render KaTeX formulas in document modal
+                    if (typeof renderMathInElement === 'function') {
+                        renderMathInElement(modalContentEl, {
+                            delimiters: [
+                                {left: '$$', right: '$$', display: true},
+                                {left: '$', right: '$', display: false},
+                                {left: '\\(', right: '\\)', display: false},
+                                {left: '\\[', right: '\\]', display: true}
+                            ],
+                            throwOnError: false
+                        });
+                    }
                 }
             } catch (err) {
                 console.error("Failed to load doc preview", err);
@@ -840,6 +858,19 @@
                     </div>
                     <div class="text-xs text-purple-100 leading-relaxed">${renderedHtml}</div>
                 `;
+                
+                // Render KaTeX formulas in Gemini XAI report box
+                if (typeof renderMathInElement === 'function') {
+                    renderMathInElement(reportBox, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '$', right: '$', display: false},
+                            {left: '\\(', right: '\\)', display: false},
+                            {left: '\\[', right: '\\]', display: true}
+                        ],
+                        throwOnError: false
+                    });
+                }
             }
         }
 
