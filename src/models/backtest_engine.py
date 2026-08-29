@@ -13,7 +13,7 @@ import pandas as pd
 
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, precision_recall_curve, auc, fbeta_score
 from sklearn.ensemble import IsolationForest
-from sklearn.cluster import KMeans
+from sklearn.cluster import KMeans, DBSCAN
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
 import lightgbm as lgb
@@ -34,6 +34,8 @@ class BacktestEngine:
         self.df_mcc_cluster = None
         self.user_features_df = None
         self.results_history = []
+        self.high_priority_anomaly_list = []
+
 
     def load_and_clean_data(self):
         """Nạp dữ liệu và làm sạch tập ACT (Lọc Ghost Users)."""
@@ -84,18 +86,23 @@ class BacktestEngine:
         mcc_stats_valid = mcc_stats[mcc_stats['tx_count'] >= 10]
         self.dynamic_red_mccs = mcc_stats_valid[(mcc_stats_valid['error_rate'] > 0.03) | (mcc_stats_valid['mean_credit_score'] < 710)].index.tolist()
 
-        # Phân cụm Red MCCs từ lịch sử (Kế thừa Cell 24)
+        # Phân cụm Red MCCs từ lịch sử bằng DBSCAN thay thế KMeans
         self.df_mcc_cluster = mcc_stats_valid.loc[self.dynamic_red_mccs].copy()
         X_mcc = StandardScaler().fit_transform(self.df_mcc_cluster[['mean_dit', 'mean_age']])
-        kmeans_mcc = KMeans(n_clusters=3, random_state=42, n_init=10)
-        self.df_mcc_cluster['cluster'] = kmeans_mcc.fit_predict(X_mcc)
+        dbscan_mcc = DBSCAN(eps=0.5, min_samples=5)
+        self.df_mcc_cluster['cluster'] = dbscan_mcc.fit_predict(X_mcc)
 
         # Gán cụm
         self.df_tx_clean['mcc_cluster'] = self.df_tx_clean['mcc'].map(self.df_mcc_cluster['cluster']).fillna(-1)
         self.df_tx_clean['is_mcc_c0'] = (self.df_tx_clean['mcc_cluster'] == 0).astype(int)
         self.df_tx_clean['is_mcc_c1'] = (self.df_tx_clean['mcc_cluster'] == 1).astype(int)
         self.df_tx_clean['is_mcc_c2'] = (self.df_tx_clean['mcc_cluster'] == 2).astype(int)
+        self.df_tx_clean['is_mcc_anomaly_outlier'] = (self.df_tx_clean['mcc_cluster'] == -1).astype(int)
         self.df_tx_clean['is_red_mcc'] = self.df_tx_clean['mcc'].isin(self.dynamic_red_mccs).astype(int)
+
+        # Lưu danh sách Client IDs rủi ro bất thường cao (High-Priority Anomaly List)
+        self.high_priority_anomaly_list = self.df_tx_clean[self.df_tx_clean['is_mcc_anomaly_outlier'] > 0]['client_id'].unique().tolist()
+
 
         self.df_tx_clean['is_insufficient_balance'] = self.df_tx_clean['errors'].astype(str).str.contains('Insufficient Balance', na=False).astype(int)
         self.df_tx_clean['is_ato_error'] = self.df_tx_clean['errors'].astype(str).apply(lambda x: any(err in x for err in ['Bad PIN', 'Bad CVV', 'Bad Expiration'])).astype(int)
@@ -155,6 +162,12 @@ class BacktestEngine:
 
         self.user_features_df = self.user_features_df.merge(latest_hist_features[rolling_cols], on='client_id', how='left').fillna(0)
 
+        # Tích hợp Card Spending Skewness và Credit Camouflage (Hạng mục 1)
+        from src.features.card_portfolio_features import build_card_portfolio_features
+        portfolio_feats = build_card_portfolio_features(self.df_tx_clean, self.df_cards, pd.to_datetime('2024-06-30'))
+        self.user_features_df = self.user_features_df.merge(portfolio_feats, on='client_id', how='left').fillna(0)
+
+
         # 2. Xây dựng nhãn mục tiêu tương lai Y dựa trên chuỗi H2/2024
         fut_agg = tx_fut.groupby('client_id').agg(
             insufficient_balance_count=('is_insufficient_balance', 'sum'),
@@ -190,7 +203,7 @@ class BacktestEngine:
 
         print("Temporal Out-of-Time Forecasting feature matrix built successfully.")
 
-    def run_experiment(self, framework_id=1, window_size=90, imbalance_strategy='class_weight'):
+    def run_experiment(self, framework_id=1, window_size=90, imbalance_strategy='class_weight', leak_free=True):
         """Thực thi backtest trên một cửa sổ cụ thể (7d, 30d, 60d, 90d, 'multi') không rò rỉ."""
         df_data = self.user_features_df.copy()
         
@@ -215,7 +228,18 @@ class BacktestEngine:
                 f'rolling_mcc_c0_cnt_{w_str}', f'rolling_mcc_c1_cnt_{w_str}', f'rolling_mcc_c2_cnt_{w_str}'
             ]
 
+        # Tích hợp Card Spending Skewness và Credit Camouflage nếu có
+        for f in ['card_spending_skewness', 'max_single_card_utilization', 'portfolio_utilization', 'is_credit_camouflage_flag']:
+            if f in df_data.columns and f not in feature_cols:
+                feature_cols.append(f)
+
+        if leak_free:
+            # Xóa các biến rò rỉ hoặc thiếu độ trễ time-lag
+            leaky_to_remove = ['max_utilization_hist', 'total_spend_hist', 'avg_tx_amount_hist']
+            feature_cols = [f for f in feature_cols if f not in leaky_to_remove]
+
         target_col = f'target_fw{framework_id}'
+
         
         X = df_data[feature_cols].fillna(0)
         y = df_data[target_col].values

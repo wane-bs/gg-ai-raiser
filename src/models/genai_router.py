@@ -7,6 +7,7 @@ Tích hợp cơ chế tự động Fallback Mocking khi API Key gặp lỗi hạ
 import os
 import json
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from google import genai
 from google.genai import types
 
@@ -19,8 +20,17 @@ class GenAIRouter:
         self.client = None
         if self.api_key:
             self.client = genai.Client(api_key=self.api_key)
+        self.executor = ThreadPoolExecutor(max_workers=2)
+
+    def enqueue_async_report(self, user_profile: dict, ml_result: dict, operational_context: dict):
+        """
+        Xếp hàng bất đồng bộ cho việc định tuyến GenAI và tạo báo cáo vào một nhóm luồng nền, đảm bảo các yêu cầu giao dịch không bị chặn và đáp ứng SLA < 50ms.
+        """
+        future = self.executor.submit(self.route_and_generate, user_profile, ml_result, operational_context)
+        return future
 
     def route_and_generate(self, user_profile: dict, ml_result: dict, operational_context: dict) -> tuple:
+
         """
         Định tuyến tự động dựa trên dự báo ML và gọi Gemini API.
         Tự động kích hoạt cơ chế fallback sinh báo cáo mẫu nếu gọi API thất bại.

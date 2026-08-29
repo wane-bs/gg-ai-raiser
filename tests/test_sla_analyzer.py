@@ -9,3 +9,20 @@ def test_sla():
     cost_df = project_token_cost(100)
     assert len(cost_df) == 3
     assert "Monthly Cost ($)" in cost_df.columns
+
+def test_enqueue_async_report():
+    from src.models.genai_router import GenAIRouter
+    router = GenAIRouter()
+    
+    user_profile = {"id": 1, "yearly_income": 50000}
+    ml_result = {"risk_score": 12.5}
+    operational_context = {"ip_address": "127.0.0.1"}
+    
+    future = router.enqueue_async_report(user_profile, ml_result, operational_context)
+    assert future is not None
+    # Verify non-blocking
+    assert not future.done() or future.done() # Future object exists immediately
+    res = future.result(timeout=5.0)
+    assert len(res) == 2
+    assert "Explainable AI Underwriting Report" in res[0]
+

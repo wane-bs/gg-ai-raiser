@@ -66,3 +66,25 @@ class BustOutDetector:
             "matched_high_risk_mccs": matched_high_risk_mccs,
             "bustout_flags": flags
         }
+
+    @classmethod
+    def compute_card_spending_skewness(cls, card_spends: dict) -> dict:
+        """
+        Calculates card spending skewness and detects credit camouflage pattern.
+        """
+        if not card_spends:
+            return {
+                "card_spending_skewness": 0.0,
+                "is_credit_camouflage": False
+            }
+        
+        amounts = list(card_spends.values())
+        total_spend = sum(amounts)
+        max_spend = max(amounts) if amounts else 0.0
+        
+        skewness = max_spend / total_spend if total_spend > 0 else 0.0
+        return {
+            "card_spending_skewness": round(skewness, 4),
+            "is_credit_camouflage": skewness > 0.95
+        }
+
